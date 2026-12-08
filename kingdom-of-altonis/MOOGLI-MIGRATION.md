@@ -1,0 +1,31 @@
+# Move Moogli’s services into the Kingdom
+
+Moogli is the temporary service NPC at Selbina I-7. His job is to make missing or broken content earnable today. The expansion’s roadmap takes everything built into his NPC or tied to his location and makes it part of the world. Preserve an adventurer’s earned progress when introducing a new character or location.
+
+## Current services
+
+| Service | Where it lives in 4.4.5 | What to bring forward |
+| --- | --- | --- |
+| Shop shelves for all 22 jobs | `server/modules/power_up/lua/power_up_vendor.lua`, `server/modules/power_up/vendor_data.lua`, job pack `vendor.json` files | Shop supplies, gil purchases, spell scrolls, direct spell lessons, claims, unlock menus, pagination, and confirmation. Preserve job and level eligibility and the existing purchase outcome. |
+| GEO and RUN onboarding | `power_up_vendor.lua` `jobOptions`, and `server/modules/mastery75/lua/power_up_trials75.lua` | Optional job unlock at level 30 that leaves the original quests available. Level-75 Idris and Epeolatry offers still require the respective Adoulin job quests and correct main job. Eligible weapon skill trials use the owned weapon and existing trial routes. |
+| Early Relic +2 | `power_up_vendor.lua` `upgradeRelic` and the active World Lua recipe data | Exact predecessor, permitted single-coin denomination, and 50 coins from an original piece or 30 from +1. Preserve all 22 paths, the starting shelves, and earned gear access. |
+| Wings replacement chapters and missing memory | `server/modules/world41/wings431.lua` and `wings431_data.lua`, `!wings` | Nine Windurst replacements, earned victories and choices, the three past-zone memory visits and return step, and persistent completion through Moonshade replay. Preserve the working Bastok and San d’Oria routes as well. |
+| Wings Finale orders | Active `altonis_world.lua`, `server/modules/world41/recipes.lua`, `!wings ITEMID` | Alternate earned upgrades, exact equipment and marks or coins, and staged GEO and RUN commissions. Check Shinryu, Twilight, and optional Moonshade credit paths if a move touches them. Shinryu entry and combat already live at the crag and arena. |
+| Opening reward delivery | `server/modules/world41/adoulin_rewards.lua` and `adoulin_rewards_data.lua`, `!adoulin ITEMID` | Cash-in for Sparks, Coalition, Reive, cape, Wildskeeper, Skirmish, and early reforge routes as applicable. Brenton, the surveys, and the earned combat credit remain separate from spending it. |
+| Finale orders | `server/modules/world41/adoulin_finale_rewards.lua` and `adoulin_finale_catalogue.lua`, `!finale ITEMID` | The Delve, Alluvion, and Vagary requirements and exact predecessor trades. The Adoulin ending-ring choice is already with Ploh Trishbahk. |
+| Job Breaker | `server/scripts/commands/capacity.lua` and Moogli’s era-specific hints | Preserve the one-time 10-Merit purchase, `AltonisJobBreaker`, level and World State gates, earning modes, saved Job Points and Gifts. Change the contact without forcing anyone to repurchase. |
+| Later Artifact, Relic and Empyrean reforges | `server/modules/world41/reforge.lua` and `reforge_catalogue.lua`, `!reforge ITEMID` | Preserve the 885 orders and the exact predecessor, cost, era, and earned clear for each. Keep existing GEO and RUN paths and both DNC Artifact appearances. |
+| Reisenjima expedition, report, and engraving | `server/modules/world41/reisenjima_route.lua`, `!reisenjima dispatch`, `report`, `finish`, and `engrave` | Keep Holla passage, actual landfall, earned report, and Aeonic Vigil eligibility correct. The report currently completes the Altonis Rhapsodies route. Engraving spends summit marks and preserves the owned item’s slot and other engraving rules. Claims and hunts already use Reisenjima Ingresses. |
+
+The sealed vendor’s trade dispatch order is reforge, Finale, Opening, Wings order, then direct Relic +2. Keep that precedence while sharing the transaction code. It stops a trade for one pending upgrade from being consumed by another handler. The shop defers its interface dispatch until the normal NPC release, which matters when wiring those menus to another contact. The archive contains `baseline/MOOGLI-REFERENCES.json`, a scan of explicit references in the released scripts. Commands with coordinate checks or neutral names can also be coupled to Selbina, so trace the owning handlers before calling a service fully migrated.
+
+## How to migrate a service
+
+1. Keep the existing eligibility, receipt, recipe, and reward code authoritative. Give the new Altonis interaction a way to call it. Test both routes on the same disposable character before changing where players go.
+2. Use the same durable completion and acquisition identifiers when the activity is still the same. Treat pending selections as transient. Preserve exact item IDs, marks, learned spells, Job Breaker, rank data, inventory, augment rules, Squad ownership checks, and earned story proof.
+3. A trade should grant exactly one valid reward and spend exactly one set of costs. Test two attempts through different entry points, a wrong predecessor, insufficient materials, a full inventory, timeout, a cancel, a downgrade, and a successful retry. Preserve the old contact for players who have yet to earn passage when removing it would break their level-75 route.
+4. Update the relevant offline guide with the new quest or NPC, location, World State, cost, predecessor, and any remaining alternate path. A later transport or story decision may change when a service moves, so make the move in reviewable steps.
+
+## Save data to protect
+
+Keep the Guardian world run and milestone proofs. Preserve Wings ending proof around Moonshade replay. Keep the Adoulin finale receipt `AltonisFinaleEnding433` and Reisenjima’s separate arrival, pending report, and ending records `AltonisReisenArrival441`, `AltonisReisenPending441`, and `AltonisReisenEnding441`. Follow the active code for the remaining character-variable names, encounter receipts, mark balances, and replay conditions. New Kingdom keys should use their own prefix and have an explicit migration only where the existing keys cannot represent the same earned progress.

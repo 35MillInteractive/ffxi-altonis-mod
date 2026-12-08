@@ -13,7 +13,11 @@ Altonis is a level-75 progression mod for XI Forever Offline. Its goal is to mak
 | IV · Adoulin Finale | Finale story and rewards, Job Point ranks 11–15, and Dunna |
 | V · Reisenjima | Island trials, earned endgame weapons, and Job Mastery at rank 20 |
 
-Guardian backs up and restores a local server, reapplies compatible changes after updates, and verifies milestones before the player advances the world. The equipment, job, combat, and world route guides work offline with the full local build. [World route](WORLD-ROUTE-75.html) · [Job Points](CAPACITY-75.html) · [Geomancer handbells](HANDBELLS-75.html)
+Guardian backs up and restores a local server, reapplies compatible gameplay patches, and verifies milestones before the player advances the world. The equipment, job, combat, and world route guides work offline with the full local build. [Geomancer handbells](power-up-plan/handbells445/README.md)
+
+## Guardian updates
+
+Guardian 2.9 adds **Settings → Check for updates**. After this version is installed, Guardian can download and verify later launcher updates directly from GitHub. [Install Guardian 2.9 and use the update channel](updates/README.md)
 
 ## Kingdom of Altonis
 
@@ -21,6 +25,6 @@ The next project is a custom expansion with a new continent, multiple biomes, an
 
 ## Source and build inputs
 
-Guardian 2.8 and gameplay patch 4.4.5 give each GEO handbell a distinct use. Dunna stays in Adoulin Finale and wards a newly placed Luopan against bursts of damage. [Handbell balance and behavior](power-up-plan/handbells445/)
+Gameplay patch 4.4.5 gives each GEO handbell a distinct use. Dunna stays in Adoulin Finale and wards a newly placed Luopan against bursts of damage. [Handbell balance and behavior](power-up-plan/handbells445/)
 
-The repository contains Altonis source, guides, and prototypes. Local builds use a matching XI Forever Offline 0.4.16 installation and privately generated client inputs. The Guardian installer, game media, client files, and player data are distributed separately or generated locally. See the build notes for the available source paths and dependencies. [Guardian build notes](guardian/BUILD.md) · [Upstream native code license](power-up-plan/mastery75/source/LICENSE)
+The repository contains reviewed Guardian source, the handbell implementation, progression documentation, and original harbor prototypes. A complete local build uses a matching XI Forever Offline 0.4.16 installation and locally generated guide inputs. The GitHub update contains the Guardian executable. [Upstream native code license](power-up-plan/mastery75/source/LICENSE)
