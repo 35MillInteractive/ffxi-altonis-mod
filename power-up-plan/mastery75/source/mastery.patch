@@ -1,0 +1,2949 @@
+--- a/data/enums/skillchain_type.yaml
++++ b/data/enums/skillchain_type.yaml
+@@ -24,3 +24,5 @@
+   darkness:      14 # Lv3 Dark, Earth, Water, Ice
+   light_ii:      15 # Lv4 Light
+   darkness_ii:   16 # Lv4 Darkness
++  radiance:       17
++  umbra:          18
+--- a/modules/custom/cpp/squad.cpp
++++ b/modules/custom/cpp/squad.cpp
+@@ -436,7 +436,39 @@
+ 
+     // The appearance is handed to the spawn itself, so the very first message the game receives already shows the right race,
+     // face and armor. (Changing it afterwards does not work: a renamed character's update packets garble the armor.)
+-    const sol::optional<sol::table> equip = spec.get<sol::optional<sol::table>>("equip");
++    // A saved outfit can skip the picker entirely. Filter a private copy before
++    // appearance, hand state, ammo or stat handling. Keep the stored outfit.
++    sol::optional<sol::table> equip = spec.get<sol::optional<sol::table>>("equip");
++    if (equip)
++    {
++        auto allowed = ::lua.create_table();
++        for (const auto& entry : *equip)
++        {
++            const int slot = entry.first.as<int>();
++            const auto rawId = entry.second.as<uint32>();
++            if (slot < 0 || slot >= 16 || rawId == 0 || rawId >= MAX_ITEMID)
++            {
++                continue;
++            }
++            const auto itemId = static_cast<uint16>(rawId);
++            const auto* item = xi::items::lookup<CItemEquipment>(itemId);
++            if (!item || !itemutils::altonisSquad(PChar, squadSpec.squadId, itemId))
++            {
++                continue;
++            }
++            // Preserve stock level-sync behavior for existing Base equipment.
++            // Newly approved gear must also fit this actual job, slot and level.
++            if (itemutils::altonisAccess(itemId) > 1 &&
++                (item->getReqLvl() > mLevel || !(item->getJobs() & (1u << (mJob - 1))) ||
++                 !(item->getEquipSlotId() & (1u << slot)) ||
++                 !item->isEquippableByRace(squadSpec.race ? squadSpec.race : 1)))
++            {
++                continue;
++            }
++            allowed[slot] = itemId;
++        }
++        equip = allowed;
++    }
+     OutfitLook                      outfit = equip ? outfitLook(*equip) : OutfitLook{};
+ 
+     // (2026-11-18) lockstyle: the look the player chose for this mate replaces what its gear shows, slot by slot.
+@@ -640,6 +672,7 @@
+         if (!granted && ws->getUnlockId() != 0)
+         {
+             if (owner == nullptr || !charutils::hasLearnedWeaponskill(owner, ws->getUnlockId()) ||
++                (owner->PMeritPoints && !owner->PMeritPoints->HasWeaponSkillRank(ws->getUnlockId(), PTrust)) ||
+                 (ws->getSkillLevel() == 0 && PTrust->GetMLevel() < 75))
+             {
+                 continue;
+@@ -1169,7 +1202,7 @@
+     const auto rset = db::preparedStmt("SELECT name, level, jobs, slot, rslot, shieldSize FROM item_equipment WHERE itemId = ?", itemId);
+     FOR_DB_SINGLE_RESULT(rset)
+     {
+-        info["valid"]  = true;
++        info["valid"]  = itemutils::altonisAccess(itemId) != 0;
+         info["name"]   = rset->get<std::string>("name");
+         info["level"]  = rset->get<uint8>("level");
+         info["jobs"]   = rset->get<uint32>("jobs");
+@@ -1219,11 +1252,15 @@
+     const uint32 count = std::clamp<uint32>(limit, 1, 200);
+     const auto   rset  = db::preparedStmt("SELECT itemId, level, name FROM item_equipment "
+                                           "WHERE (slot & ?) <> 0 AND (jobs & ?) <> 0 AND level <= ? AND ilevel = 0 "
+-                                          "ORDER BY level DESC, name ASC LIMIT 200",
++                                          "ORDER BY level DESC, name ASC",
+                                           1u << equipSlot, 1u << (job - 1), level);
+     int index = 1;
+     FOR_DB_MULTIPLE_RESULTS(rset)
+     {
++        if (!itemutils::altonisFree(rset->get<uint32>("itemId")))
++        {
++            continue;
++        }
+         if (index > static_cast<int>(count))
+         {
+             break;
+@@ -1260,6 +1297,10 @@
+     FOR_DB_MULTIPLE_RESULTS(rset)
+     {
+         const auto itemId = rset->get<uint32>("itemId");
++        if (!itemutils::altonisFree(itemId))
++        {
++            continue;
++        }
+         auto       info   = ::lua.create_table();
+         info["valid"]     = true;
+         info["name"]      = rset->get<std::string>("name");
+@@ -2562,6 +2603,8 @@
+         ::lua.set_function("DeleteSquadMate", deleteSquadMate);
+         ::lua.set_function("SetSquadEquip", setSquadEquip);
+         ::lua.set_function("FindSquadItem", findSquadItem);
++        ::lua.set_function("GetAltonisWorld", itemutils::altonisStage);
++        ::lua.set_function("GetAltonisGearAccess", itemutils::altonisAccess);
+         ::lua.set_function("GetSquadItemInfo", getSquadItemInfo);
+         ::lua.set_function("GetSquadGearChoices", getSquadGearChoices); // "Squad gets all gear" in the gear picker
+         ::lua.set_function("GetSquadGearPool", getSquadGearPool);       // ...and for auto-equip: everything a job can wear
+@@ -2593,3 +2636,5 @@
+ };
+ 
+ REGISTER_CPP_MODULE(SquadModule);
++
++// Altonis world gate 4.1
+--- a/src/map/action/action.cpp
++++ b/src/map/action/action.cpp
+@@ -24,9 +24,17 @@
+ #include "enums/four_cc.h"
+ #include "utils/battleutils.h"
+ 
+-void action_result_t::recordSkillchain(const ActionProcSkillChain effect, const int16_t dmg)
++void action_result_t::recordSkillchain(const ActionProcSkillChain effect, const int32_t dmg)
+ {
+-    if (dmg < 0)
++    if (effect == ActionProcSkillChain::Radiance || effect == ActionProcSkillChain::Umbra)
++    {
++        const bool radiance = effect == ActionProcSkillChain::Radiance;
++        this->addEffectParam = std::abs(static_cast<int32_t>(dmg));
++        this->addEffectMessage = dmg < 0
++            ? (radiance ? xi::MsgBasic::SkillchainRadianceTargetRecoversNumberHitPoints : xi::MsgBasic::SkillchainUmbraTargetRecoversNumberHitPoints)
++            : (radiance ? xi::MsgBasic::SkillchainRadianceTargetTakesNumberPointsDamage : xi::MsgBasic::SkillchainUmbraTargetTakesNumberPointsDamage);
++    }
++    else if (dmg < 0)
+     {
+         // Absorbs damage
+         this->addEffectParam   = -dmg;
+--- a/src/map/action/action.h
++++ b/src/map/action/action.h
+@@ -67,7 +67,7 @@
+     uint16           spikesParam{ 0 };                       // result.react_value (14 bits)
+     xi::MsgBasic     spikesMessage{ xi::MsgBasic::None };    // result.react_message (10 bits)
+ 
+-    void recordSkillchain(ActionProcSkillChain effect, int16_t dmg);
++    void recordSkillchain(ActionProcSkillChain effect, int32_t dmg);
+     auto recordDamage(const attack_outcome_t& outcome) -> action_result_t&;
+ 
+     inline auto hasAdditionalEffect() const -> bool
+--- a/src/map/ai/controllers/automaton_controller.cpp
++++ b/src/map/ai/controllers/automaton_controller.cpp
+@@ -281,9 +281,12 @@
+ {
+     auto* PTarget = target().resolve<CBattleEntity>();
+ 
++    // Chainspell bypasses the elapsed-time checks only. Keep head permissions,
++    // target selection, spell availability and the normal AI decision interval.
+     // Apparently the automaton has nothing in its spell list, so CanCastSpells must ignore spell lists and recasts?
+-    if (!PAutomaton->PMaster || m_magicCooldown == 0s ||
+-        m_Tick <= m_LastMagicTime + (m_magicCooldown + std::chrono::seconds(PAutomaton->getMod(xi::Mod::AUTO_MAGIC_COOLDOWN))) || !CanCastSpells(IgnoreRecastsAndCosts::Yes))
++    if (!PAutomaton->PMaster || m_magicCooldown == 0s || !CanCastSpells(IgnoreRecastsAndCosts::Yes) ||
++        (m_Tick <= m_LastMagicTime + (m_magicCooldown + std::chrono::seconds(PAutomaton->getMod(xi::Mod::AUTO_MAGIC_COOLDOWN))) &&
++         !PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell)))
+     {
+         return false;
+     }
+@@ -429,7 +432,8 @@
+     auto* PTarget = target().resolve<CBattleEntity>();
+ 
+     if (!PAutomaton->PMaster || m_healCooldown == 0s ||
+-        m_Tick <= m_LastHealTime + (m_healCooldown - std::chrono::seconds(PAutomaton->getMod(xi::Mod::AUTO_HEALING_DELAY))))
++        (m_Tick <= m_LastHealTime + (m_healCooldown - std::chrono::seconds(PAutomaton->getMod(xi::Mod::AUTO_HEALING_DELAY))) &&
++         !PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell)))
+     {
+         return false;
+     }
+@@ -619,7 +623,9 @@
+ 
+ auto CAutomatonController::Cast(const EntityId target, SpellID spellid) -> bool
+ {
+-    if (!automaton::CanUseSpell(PAutomaton, spellid) || PAutomaton->PRecastContainer->HasRecast(xi::RecastType::Magic, static_cast<xi::Recast>(spellid), 0s))
++    if (!automaton::CanUseSpell(PAutomaton, spellid) ||
++        (!PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell) &&
++         PAutomaton->PRecastContainer->HasRecast(xi::RecastType::Magic, static_cast<xi::Recast>(spellid), 0s)))
+     {
+         return false;
+     }
+@@ -640,7 +646,8 @@
+ {
+     auto* PTarget = target().resolve<CBattleEntity>();
+ 
+-    if (!PAutomaton->PMaster || m_elementalCooldown == 0s || m_Tick <= m_LastElementalTime + m_elementalCooldown)
++    if (!PAutomaton->PMaster || m_elementalCooldown == 0s || (m_Tick <= m_LastElementalTime + m_elementalCooldown &&
++         !PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell)))
+     {
+         return false;
+     }
+@@ -650,7 +657,9 @@
+ 
+     int8        tier   = 4;
+     const int32 hp     = PTarget->health.hp;
+-    const int32 selfmp = PAutomaton->health.mp; // Shortcut for wasting less time
++    // Manafont already bypasses actual costs in CanAffordSpell and SpendCost.
++    // Do not let the AI discard spells merely because current MP is low.
++    const int32 selfmp = PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Manafont) ? 9999 : PAutomaton->health.mp;
+     if (selfmp < 4)
+     {
+         return false;
+@@ -775,7 +784,8 @@
+ {
+     auto* PTarget = target().resolve<CBattleEntity>();
+ 
+-    if (!PAutomaton->PMaster || m_enfeebleCooldown == 0s || m_Tick <= m_LastEnfeebleTime + m_enfeebleCooldown)
++    if (!PAutomaton->PMaster || m_enfeebleCooldown == 0s || (m_Tick <= m_LastEnfeebleTime + m_enfeebleCooldown &&
++         !PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell)))
+     {
+         return false;
+     }
+@@ -1143,7 +1153,8 @@
+ 
+ auto CAutomatonController::TryStatusRemoval(const CurrentManeuvers& maneuvers) -> bool
+ {
+-    if (!PAutomaton->PMaster || m_statusCooldown == 0s || m_Tick <= m_LastStatusTime + m_statusCooldown)
++    if (!PAutomaton->PMaster || m_statusCooldown == 0s || (m_Tick <= m_LastStatusTime + m_statusCooldown &&
++         !PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell)))
+     {
+         return false;
+     }
+@@ -1233,7 +1244,8 @@
+ {
+     auto* PTarget = target().resolve<CBattleEntity>();
+ 
+-    if (!PAutomaton->PMaster || m_enhanceCooldown == 0s || m_Tick <= m_LastEnhanceTime + m_enhanceCooldown)
++    if (!PAutomaton->PMaster || m_enhanceCooldown == 0s || (m_Tick <= m_LastEnhanceTime + m_enhanceCooldown &&
++         !PAutomaton->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell)))
+     {
+         return false;
+     }
+--- a/src/map/ai/states/magic_state.cpp
++++ b/src/map/ai/states/magic_state.cpp
+@@ -530,6 +530,12 @@
+ 
+ auto CMagicState::GetRecast() const -> timer::duration
+ {
++    if ((GetSpell()->getRequirements() & SPELLREQ_UNBRIDLED_LEARNING) != 0 &&
++        m_PEntity->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::UnbridledWisdom))
++    {
++        return 0s;
++    }
++
+     if (!m_PEntity->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Chainspell) && !m_PEntity->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Spontaneity) &&
+         !m_instantCast)
+     {
+--- a/src/map/ai/states/range_state.cpp
++++ b/src/map/ai/states/range_state.cpp
+@@ -84,6 +84,11 @@
+         // Do not apply Rapid Shot to throwing weapons (Covers both Chakrams and Shurikens)
+         if (!isThrowing)
+         {
++            if (m_PEntity->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Overkill))
++            {
++                delay /= 2;
++            }
++
+             auto chance{ m_PEntity->getMod(xi::Mod::RAPID_SHOT) };
+ 
+             if (PChar)
+--- a/src/map/attackround.cpp
++++ b/src/map/attackround.cpp
+@@ -317,10 +317,23 @@
+     // Daken is handled separately in CreateDakenAttack() and Zanshin in src/map/entities/battle_entity.cpp#L1768
+ 
+     // Checking Mikage Effect - Hits Vary With Num of Utsusemi Shadows for Main Weapon
+-    if (m_attacker->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Mikage) && m_attacker->m_Weapons[SLOT_MAIN] && m_attacker->m_Weapons[SLOT_MAIN]->getID() == PWeapon->getID())
++    if (m_attackSwings.empty() && m_attacker->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Mikage))
+     {
+         auto shadows = (uint8)m_attacker->getMod(xi::Mod::UTSUSEMI);
+         AddAttackSwing(PHYSICAL_ATTACK_TYPE::NORMAL, direction, shadows);
++    }
++    // Flourishes III force only the first hand of the next round.
++    else if (m_attackSwings.empty() && m_attacker->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::TernaryFlourish))
++    {
++        AddAttackSwing(PHYSICAL_ATTACK_TYPE::TRIPLE, direction, 3);
++        multiHitOccurred = true;
++        m_attacker->StatusEffectContainer->DelStatusEffect(xi::StatusEffect::TernaryFlourish);
++    }
++    else if (m_attackSwings.empty() && m_attacker->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::StrikingFlourish))
++    {
++        AddAttackSwing(PHYSICAL_ATTACK_TYPE::DOUBLE, direction, 2);
++        multiHitOccurred = true;
++        m_attacker->StatusEffectContainer->DelStatusEffect(xi::StatusEffect::StrikingFlourish);
+     }
+     // Quad/Triple/Double Attack
+     else if (xirand::GetRandomNumber(100) < quadAttack)
+--- a/src/map/char_recast_container.cpp
++++ b/src/map/char_recast_container.cpp
+@@ -93,7 +93,10 @@
+ void CCharRecastContainer::Del(xi::RecastType type, xi::Recast id)
+ {
+     CRecastContainer::Del(type, id);
+-    db::preparedStmt("DELETE FROM char_recast WHERE charid = ? AND id = ?", m_PChar->id, id);
++    if (type == xi::RecastType::Ability)
++    {
++        db::preparedStmt("DELETE FROM char_recast WHERE charid = ? AND id = ?", m_PChar->id, id);
++    }
+ }
+ 
+ /************************************************************************
+@@ -125,7 +128,7 @@
+ void CCharRecastContainer::ResetAbilities()
+ {
+     CRecastContainer::ResetAbilities();
+-    db::preparedStmt("DELETE FROM char_recast WHERE charid = ? AND id != 0", m_PChar->id);
++    db::preparedStmt("DELETE FROM char_recast WHERE charid = ? AND id NOT IN (?, ?)", m_PChar->id, xi::Recast::Special, xi::Recast::Special2);
+ }
+ 
+ /************************************************************************
+@@ -144,7 +147,7 @@
+                       return recast.ID != xi::Recast::Special && recast.ID != xi::Recast::Special2;
+                   });
+ 
+-    db::preparedStmt("DELETE FROM char_recast WHERE charid = ? AND id != 0", m_PChar->id);
++    db::preparedStmt("DELETE FROM char_recast WHERE charid = ? AND id NOT IN (?, ?)", m_PChar->id, xi::Recast::Special, xi::Recast::Special2);
+ }
+ 
+ auto CCharRecastContainer::GetRecastList(xi::RecastType type) -> RecastList_t*
+--- a/src/map/entities/battle_entity.cpp
++++ b/src/map/entities/battle_entity.cpp
+@@ -272,6 +272,12 @@
+     health.modhp = baseHPBonus + foodHPBonus;
+     health.modmp = baseMPBonus + foodMPBonus;
+ 
++    // Altonis 3.7. Double the final figure, including percentage gear and food.
++    if (StatusEffectContainer && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::InnerStrength))
++    {
++        health.modhp *= 2;
++    }
++
+     // (XI: Forever Offline, 2026-11-19, Meli) squad mates too: a -MP item on a job with no MP made modmp negative,
+     // and clamping mp to [0, -1] below is undefined (the mate showed -1 / 0 / -1 MP)
+     if (dynamic_cast<const CCharEntity*>(this) != nullptr || objtype == TYPE_TRUST)
+@@ -1222,6 +1228,12 @@
+ {
+     TracyZoneScoped;
+ 
++    // Calculate this dynamically so stat changes during Intervene survive expiry.
++    if (StatusEffectContainer && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Intervene))
++    {
++        return 1;
++    }
++
+     int32 ATT           = 8 + getMod(xi::Mod::ATT);
+     auto  ATTP          = getMod(xi::Mod::ATTP);
+     auto* weapon        = dynamic_cast<CItemWeapon*>(m_Weapons[slot]);
+@@ -1526,6 +1538,12 @@
+ auto CBattleEntity::ACC(uint8 attackNumber, uint16 offsetAccuracy) -> uint16
+ {
+     TracyZoneScoped;
++
++    // Calculate this dynamically so stat changes during Intervene survive expiry.
++    if (StatusEffectContainer && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Intervene))
++    {
++        return 1;
++    }
+ 
+     int32 ACC = 0;
+ 
+@@ -2558,6 +2576,7 @@
+ 
+     xi::MsgBasic msg                 = xi::MsgBasic::None;
+     xi::MsgBasic initialSpellMessage = PSpell->getMessage();
++    bool         enfeebleLanded      = false;
+ 
+     for (auto* PTarget : PAI->TargetFind->m_targets)
+     {
+@@ -2596,9 +2615,12 @@
+         {
+             damage = luautils::OnSpellCast(this, PTarget, PSpell, &action);
+ 
+-            // Remove Saboteur
+             if (PSpell->getSkillType() == xi::SkillType::EnfeeblingMagic)
+             {
++                // Any successful target spends Stymie, even if the last one resists.
++                enfeebleLanded = enfeebleLanded || PSpell->tookEffect();
++
++                // Remove Saboteur
+                 StatusEffectContainer->DelStatusEffect(xi::StatusEffect::Saboteur);
+             }
+ 
+@@ -2759,8 +2781,8 @@
+         StatusEffectContainer->DelStatusEffect(xi::StatusEffect::DivineEmblem);
+     }
+ 
+-    // Remove Stymie effect.
+-    if (PSpell->getSkillType() == xi::SkillType::EnfeeblingMagic && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Stymie))
++    // A resisted or ineffective spell leaves Stymie available.
++    if (enfeebleLanded && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Stymie))
+     {
+         StatusEffectContainer->DelStatusEffect(xi::StatusEffect::Stymie);
+     }
+@@ -3414,6 +3436,11 @@
+         {
+             hitCount = PAmmo->getQuantity();
+         }
++    }
++    else if (isChar && PItem && PAmmo && !ammoThrowing && !rangedThrowing && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Overkill))
++    {
++        // Use the normal shot loop for accuracy, Recycle and ammunition accounting.
++        hitCount = std::min<uint32>(PAmmo->getQuantity(), xirand::GetRandomNumber(100) < 33 ? 3 : 2);
+     }
+     else if ((isChar || isTrust) && StatusEffectContainer->HasStatusEffect(xi::StatusEffect::TripleShot) && xirand::GetRandomNumber(100) < getMod(xi::Mod::TRIPLE_SHOT_RATE))
+     {
+@@ -4015,6 +4042,21 @@
+                 SLOTTYPE weaponSlot = static_cast<SLOTTYPE>(attack.GetWeaponSlot());
+                 // Set this attack's critical flag.
+                 attack.SetCritical(xirand::GetRandomNumber(100) < battleutils::GetCritHitRate(this, PTarget, !attack.IsFirstSwing(), weaponSlot));
++                if (attack.IsFirstSwing())
++                {
++                    if (auto* flourish = StatusEffectContainer->GetStatusEffect(xi::StatusEffect::ClimacticFlourish))
++                    {
++                        attack.SetCritical(true);
++                        if (flourish->GetPower() > 1)
++                        {
++                            flourish->SetPower(flourish->GetPower() - 1);
++                        }
++                        else
++                        {
++                            StatusEffectContainer->DelStatusEffect(xi::StatusEffect::ClimacticFlourish);
++                        }
++                    }
++                }
+ 
+                 this->PAI->EventHandler.triggerListener("MELEE_SWING_HIT", this, PTarget, &attack);
+ 
+--- a/src/map/entities/char_entity.cpp
++++ b/src/map/entities/char_entity.cpp
+@@ -106,6 +106,7 @@
+ #include "unitychat.h"
+ #include "universal_container.h"
+ #include "utils/battleutils.h"
++#include "utils/altonis_aeonic.h"
+ #include "utils/charutils.h"
+ #include "utils/gardenutils.h"
+ #include "utils/messageutils.h"
+@@ -1792,7 +1793,11 @@
+ 
+             actionResult.resolution                         = ActionResolution::Hit;
+             actionResult.animation                          = PWeaponSkill->getAnimationId();
++            SetLocalVar("AltonisAftermathSpentTP", primary ? state.GetSpentTP() : 1);
++            SetLocalVar("AltonisAftermathSkill", PWeaponSkill->getID());
+             std::tie(damage, tpHitsLanded, extraHitsLanded) = luautils::OnUseWeaponSkill(this, PTarget, PWeaponSkill, tp, primary, action, taChar);
++            SetLocalVar("AltonisAftermathSpentTP", 0);
++            SetLocalVar("AltonisAftermathSkill", 0);
+ 
+             if (!battleutils::isValidSelfTargetWeaponskill(PWeaponSkill->getID()))
+             {
+@@ -1824,14 +1829,11 @@
+                     {
+                         // NOTE: GetSkillChainEffect is INSIDE this if statement because it
+                         //  ALTERS the state of the resonance, which misses and non-elemental skills should NOT do.
+-                        const auto effect = battleutils::GetSkillChainEffect(
+-                            PBattleTarget,
+-                            PWeaponSkill->getPrimarySkillchain(),
+-                            PWeaponSkill->getSecondarySkillchain(),
+-                            PWeaponSkill->getTertiarySkillchain());
++                        const auto effect = battleutils::ResolveWeaponSkillChain(this, PBattleTarget, PWeaponSkill, state.GetSpentTP());
+                         if (effect != ActionProcSkillChain::None)
+                         {
+                             actionResult.recordSkillchain(effect, battleutils::TakeSkillchainDamage(this, PBattleTarget, damage, taChar));
++                            battleutils::ConsumeAeonicAftermath(this, effect);
+ 
+                             // Despite appearances, ws_points_skillchain is not a multiplier it is just an amount "per skillchain level"
+                             const auto wsPointsSkillchain = settings::get<uint8>("map.WS_POINTS_SKILLCHAIN");
+@@ -1974,7 +1976,10 @@
+             int16 bloodPactDelayReduction = favorReduction + std::min<int16>(bloodPact_I_Reduction + bloodPact_II_Reduction + bloodPact_III_Reduction, 30);
+ 
+             // Snapshot BP recast here so we can carry it into Paralyze check
+-            bloodPactRecast = std::max<timer::duration>(0s, action.recast - std::chrono::seconds(bloodPactDelayReduction));
++            if (!StatusEffectContainer->HasStatusEffect(xi::StatusEffect::AstralConduit))
++            {
++                bloodPactRecast = std::max<timer::duration>(0s, action.recast - std::chrono::seconds(bloodPactDelayReduction));
++            }
+ 
+             // Localvar will set the BP ability timer when the move consumes MP
+             // The delay is snapshot when the player uses the ability: https://www.bg-wiki.com/ffxi/Blood_Pact_Ability_Delay
+@@ -2036,6 +2041,14 @@
+         else if (PAbility->getID() == ABILITY_READY || PAbility->getID() == ABILITY_SIC)
+         {
+             action.recast = std::max<timer::duration>(0s, action.recast - std::chrono::seconds(getMod(xi::Mod::SIC_READY_RECAST)));
++        }
++
++        // Ready moves have separate ability IDs but share Sic's charge pool.
++        if ((PAbility->getID() == ABILITY_CALL_BEAST || PAbility->getRecastId() == xi::Recast::Sic) &&
++            StatusEffectContainer->HasStatusEffect(xi::StatusEffect::Unleash))
++        {
++            action.recast  = 0s;
++            baseChargeTime = 0s;
+         }
+ 
+         action.actorId    = this->id;
+--- a/src/map/entities/trust_entity.cpp
++++ b/src/map/entities/trust_entity.cpp
+@@ -41,6 +41,7 @@
+ #include "recast_container.h"
+ #include "status_effect_container.h"
+ #include "utils/battleutils.h"
++#include "utils/altonis_aeonic.h"
+ #include "utils/itemutils.h"  // F12: the WS gear set's items
+ #include "utils/trustutils.h" // F12: BuildSquadSkills after a gear swap
+ #include "items/item_equipment.h"
+@@ -417,7 +418,11 @@
+ 
+             actionResult.resolution                         = ActionResolution::Hit;
+             actionResult.animation                          = PWeaponSkill->getAnimationId();
++            SetLocalVar("AltonisAftermathSpentTP", primary ? state.GetSpentTP() : 1);
++            SetLocalVar("AltonisAftermathSkill", PWeaponSkill->getID());
+             std::tie(damage, tpHitsLanded, extraHitsLanded) = luautils::OnUseWeaponSkill(this, PTarget, PWeaponSkill, tp, primary, action, taChar);
++            SetLocalVar("AltonisAftermathSpentTP", 0);
++            SetLocalVar("AltonisAftermathSkill", 0);
+ 
+             if (!battleutils::isValidSelfTargetWeaponskill(PWeaponSkill->getID()))
+             {
+@@ -442,14 +447,11 @@
+                     {
+                         // NOTE: GetSkillChainEffect is INSIDE this if statement because it
+                         //  ALTERS the state of the resonance, which misses and non-elemental skills should NOT do.
+-                        const auto effect = battleutils::GetSkillChainEffect(
+-                            PBattleTarget,
+-                            PWeaponSkill->getPrimarySkillchain(),
+-                            PWeaponSkill->getSecondarySkillchain(),
+-                            PWeaponSkill->getTertiarySkillchain());
++                        const auto effect = battleutils::ResolveWeaponSkillChain(this, PBattleTarget, PWeaponSkill, state.GetSpentTP());
+                         if (effect != ActionProcSkillChain::None)
+                         {
+                             actionResult.recordSkillchain(effect, battleutils::TakeSkillchainDamage(this, PBattleTarget, damage, taChar));
++                            battleutils::ConsumeAeonicAftermath(this, effect);
+                         }
+                     }
+                 }
+@@ -524,11 +526,12 @@
+     const uint32 jobBit = 1u << (static_cast<uint8>(GetMJob()) - 1);
+     const auto   plan   = squad::wsset::MakePlan(
+         squadWsSet_, outfit,
+-        [level, jobBit](const uint16 itemId)
++        [this, level, jobBit](const uint16 itemId)
+         {
+             // (checked again here: a Level Sync or a level drop since the set was saved)
+             const auto* item = xi::items::lookup<CItemEquipment>(itemId);
+-            return item != nullptr && item->getReqLvl() <= level && (item->getJobs() & jobBit) != 0;
++            return item != nullptr && item->getReqLvl() <= level && (item->getJobs() & jobBit) != 0 &&
++                   itemutils::altonisSquad(dynamic_cast<CCharEntity*>(PMaster), squadId(), itemId);
+         },
+         [](const uint16 itemId)
+         {
+@@ -574,3 +577,5 @@
+ 
+     return done;
+ }
++
++// Altonis world gate 4.1
+--- a/src/map/job_points.cpp
++++ b/src/map/job_points.cpp
+@@ -18,13 +18,35 @@
+ #include "entities/battle_entity.h"
+ #include "entities/char_entity.h"
+ 
++#include "merit.h"
+ #include "packets/s2c/0x0aa_magic_data.h"
++#include "utils/itemutils.h"
+ #include "spell.h"
+ #include "utils/charutils.h"
+ 
++namespace
++{
++const std::string JobBreakerReceipt = "AltonisJobBreaker";
++const std::string CapacityMode = "AltonisCapacityMode";
++constexpr uint8 UnlockMerits = 10;
++constexpr uint32 CapacityPerPoint = 30000;
++constexpr uint16 MaximumSavedPoints = 500;
++constexpr auto LastJob = static_cast<uint8>(xi::Job::RUN);
++} // namespace
++
+ CJobPoints::CJobPoints(CCharEntity* PChar)
+ : m_PChar(PChar)
+ {
++    for (uint8 job = 1; job <= LastJob; ++job)
++    {
++        auto& points = m_jobPoints[job];
++        points.jobId = job;
++        points.jobCategory = JobPointsCategoryByJobId(job);
++        for (uint8 slot = 0; slot < JOBPOINTS_JPTYPE_PER_CATEGORY; ++slot)
++        {
++            points.job_point_types[slot].id = points.jobCategory + slot;
++        }
++    }
+     this->LoadJobPoints();
+ }
+ 
+@@ -94,47 +116,43 @@
+     return nullptr;
+ }
+ 
+-void CJobPoints::RaiseJobPoint(JOBPOINT_TYPE jpType)
+-{
+-    JobPoints_t*    job      = GetJobPointsByType(jpType);
+-    JobPointType_t* jobPoint = GetJobPointType(jpType);
+-
+-    if (!job || !jobPoint)
+-    {
+-        return;
+-    }
+-
+-    uint8 cost = JobPointCost(jobPoint->value);
+-
+-    if (cost != 0 && job->currentJp >= cost)
+-    {
+-        job->currentJp -= cost;
+-        job->totalJpSpent += cost;
+-        jobPoint->value++;
+-
+-        const auto& types = job->job_point_types;
+-        db::preparedStmt("UPDATE char_job_points SET "
+-                         "jptype0 = ?, jptype1 = ?, jptype2 = ?, jptype3 = ?, jptype4 = ?, "
+-                         "jptype5 = ?, jptype6 = ?, jptype7 = ?, jptype8 = ?, jptype9 = ?, "
+-                         "job_points = ?, job_points_spent = ? "
+-                         "WHERE charid = ? AND jobid = ?",
+-                         types[0].value,
+-                         types[1].value,
+-                         types[2].value,
+-                         types[3].value,
+-                         types[4].value,
+-                         types[5].value,
+-                         types[6].value,
+-                         types[7].value,
+-                         types[8].value,
+-                         types[9].value,
+-                         job->currentJp,
+-                         job->totalJpSpent,
+-                         m_PChar->id,
+-                         job->jobId);
+-
+-        jobpointutils::RefreshGiftMods(m_PChar);
+-    }
++auto CJobPoints::RaiseJobPoint(JOBPOINT_TYPE jpType) -> bool
++{
++    auto* job = GetJobPointsByType(jpType);
++    const auto currentJob = static_cast<uint8>(m_PChar->GetMJob());
++    if (!Eligible() || m_PChar->isDead() || !job || job->jobId != currentJob)
++    {
++        return false;
++    }
++
++    const auto slot = JobPointTypeIndex(jpType);
++    auto updated = *job;
++    const auto cost = NextCost(updated.job_point_types[slot].value);
++    if (cost == 0 || updated.currentJp < cost)
++    {
++        return false;
++    }
++    updated.currentJp -= cost;
++    updated.totalJpSpent += cost;
++    ++updated.job_point_types[slot].value;
++
++    const auto& types = updated.job_point_types;
++    const auto saved = db::preparedStmt("UPDATE char_job_points SET "
++                                       "jptype0=?, jptype1=?, jptype2=?, jptype3=?, jptype4=?, "
++                                       "jptype5=?, jptype6=?, jptype7=?, jptype8=?, jptype9=?, "
++                                       "job_points=?, job_points_spent=? "
++                                       "WHERE charid=? AND jobid=? AND job_points=? AND job_points_spent=?",
++                                       types[0].value, types[1].value, types[2].value, types[3].value, types[4].value,
++                                       types[5].value, types[6].value, types[7].value, types[8].value, types[9].value,
++                                       updated.currentJp, updated.totalJpSpent, m_PChar->id, currentJob,
++                                       job->currentJp, job->totalJpSpent);
++    if (!saved || saved->rowsAffected() != 1)
++    {
++        return false;
++    }
++    *job = updated;
++    jobpointutils::RefreshGiftMods(m_PChar);
++    return true;
+ }
+ 
+ auto CJobPoints::GetJobPoints() -> uint16
+@@ -219,34 +237,34 @@
+ 
+ auto CJobPoints::AddCapacityPoints(uint16 amount) -> bool
+ {
+-    uint32 adjustedCapacity = m_jobPoints[static_cast<uint8>(m_PChar->GetMJob())].capacityPoints + amount * settings::get<float>("map.CAPACITY_RATE");
+-    uint16 currentJobPoints = this->GetJobPoints();
+-
+-    if (adjustedCapacity >= 30000)
+-    {
+-        // check if player has reached cap
+-        if (currentJobPoints == 500)
+-        {
+-            this->SetCapacityPoints(30000 - 1);
+-            return false;
+-        }
+-
+-        uint16 jobPoints = std::min((int)(currentJobPoints + adjustedCapacity / 30000), 500);
+-
+-        this->SetCapacityPoints(adjustedCapacity % 30000);
+-
+-        if (currentJobPoints != jobPoints)
+-        {
+-            this->SetJobPoints(jobPoints);
+-            return true;
+-        }
+-    }
+-    else
+-    {
+-        this->SetCapacityPoints(adjustedCapacity);
+-    }
+-
+-    return false;
++    if (!WantsCapacity() || amount == 0)
++    {
++        return false;
++    }
++
++    const auto currentJob = static_cast<uint8>(m_PChar->GetMJob());
++    auto& job = m_jobPoints[currentJob];
++    const auto adjusted = job.capacityPoints + static_cast<uint32>(amount);
++    const auto unspent = job.currentJp + adjusted / CapacityPerPoint;
++    const auto points = static_cast<uint16>(std::min<uint32>(unspent, MaximumSavedPoints));
++    auto remainder = static_cast<uint16>(adjusted % CapacityPerPoint);
++    if (unspent > MaximumSavedPoints)
++    {
++        remainder = CapacityPerPoint - 1;
++    }
++
++    const auto saved = db::preparedStmt("INSERT INTO char_job_points (charid,jobid,capacity_points,job_points) "
++                                       "VALUES (?,?,?,?) ON DUPLICATE KEY UPDATE capacity_points=?, job_points=?",
++                                       m_PChar->id, currentJob, remainder, points, remainder, points);
++    if (!saved)
++    {
++        return false;
++    }
++
++    const bool earned = points > job.currentJp;
++    job.capacityPoints = remainder;
++    job.currentJp = points;
++    return earned;
+ }
+ 
+ auto CJobPoints::GetCapacityPoints() -> uint32
+@@ -269,11 +287,97 @@
+                      amount);
+ }
+ 
++auto CJobPoints::Eligible() const -> bool
++{
++    const auto job = static_cast<uint8>(m_PChar->GetMJob());
++    return jobpointutils::RankCap() > 0 && job > 0 && job <= LastJob &&
++           m_PChar->m_PMonstrosity == nullptr && m_PChar->GetMLevel() == 75 &&
++           m_PChar->jobs.job[job] == 75 && m_PChar->getCharVar(JobBreakerReceipt) == 1;
++}
++
++auto CJobPoints::WantsCapacity() const -> bool
++{
++    return Eligible() && m_PChar->getCharVar(CapacityMode) != 1;
++}
++
++auto CJobPoints::CapacityOnly() const -> bool
++{
++    return Eligible() && m_PChar->getCharVar(CapacityMode) == 2;
++}
++
++auto CJobPoints::NextCost(uint8 rank) const -> uint8
++{
++    if (!Eligible() || rank >= jobpointutils::RankCap())
++    {
++        return 0;
++    }
++    return rank + 1;
++}
++
++auto CJobPoints::EffectiveSpent(uint8 job) const -> uint16
++{
++    if (!Eligible() || job == 0 || job > LastJob)
++    {
++        return 0;
++    }
++
++    const auto cap = jobpointutils::RankCap();
++    uint16 spent = 0;
++    for (const auto& type : m_jobPoints[job].job_point_types)
++    {
++        const auto rank = std::min(type.value, cap);
++        spent += rank * (rank + 1) / 2;
++    }
++    return std::min(spent, m_jobPoints[job].totalJpSpent);
++}
++
++auto CJobPoints::UnlockCapacity() -> std::string
++{
++    if (m_PChar->getCharVar(JobBreakerReceipt) == 1)
++    {
++        return "You already bought Job Breaker.";
++    }
++    const auto job = static_cast<uint8>(m_PChar->GetMJob());
++    if (jobpointutils::RankCap() == 0 || job == 0 || job > LastJob ||
++        m_PChar->GetMLevel() != 75 || m_PChar->jobs.job[job] != 75 ||
++        m_PChar->m_PMonstrosity || m_PChar->isDead() || m_PChar->isInEvent())
++    {
++        return "You need Adoulin Opening or later and an active level 75 main job.";
++    }
++
++    const auto merits = m_PChar->PMeritPoints->GetMeritPoints();
++    if (merits < UnlockMerits)
++    {
++        return "Job Breaker costs 10 Merit Points.";
++    }
++
++    // Commit the debit and permanent receipt in one InnoDB statement.
++    const auto initialized = db::preparedStmt("INSERT IGNORE INTO char_vars (charid,varname,value,expiry) VALUES (?,?,0,0)",
++                                             m_PChar->id, JobBreakerReceipt);
++    if (!initialized)
++    {
++        return "Could not prepare your Job Breaker purchase. Your Merits were kept.";
++    }
++    const auto saved = db::preparedStmt("UPDATE char_exp e JOIN char_vars v ON e.charid=v.charid "
++                                       "SET e.merits=e.merits-?, v.value=1, v.expiry=0 "
++                                       "WHERE e.charid=? AND v.varname=? AND v.value=0 AND e.merits=?",
++                                       UnlockMerits, m_PChar->id, JobBreakerReceipt, merits);
++    if (!saved || saved->rowsAffected() != 2)
++    {
++        return "Could not confirm your purchase. Check !capacity before retrying.";
++    }
++
++    m_PChar->PMeritPoints->SetMeritPoints(merits - UnlockMerits);
++    m_PChar->updateCharVarCache(JobBreakerReceipt, 1);
++    jobpointutils::RefreshGiftMods(m_PChar);
++    return {};
++}
++
+ auto CJobPoints::GetJobPointValue(JOBPOINT_TYPE jpType) -> uint8
+ {
+-    if (IsJobPointExist(jpType) && m_PChar->GetMLevel() >= 99 && static_cast<uint8>(m_PChar->GetMJob()) == JobPointsCategoryIndexByJpType(jpType))
+-    {
+-        return GetJobPointType(jpType)->value;
++    if (IsJobPointExist(jpType) && Eligible() && static_cast<uint8>(m_PChar->GetMJob()) == JobPointsCategoryIndexByJpType(jpType))
++    {
++        return std::min(GetJobPointType(jpType)->value, jobpointutils::RankCap());
+     }
+ 
+     return 0;
+@@ -281,6 +385,20 @@
+ 
+ namespace jobpointutils
+ {
++
++auto RankCap() -> uint8
++{
++    constexpr std::array<uint8, 6> caps{ 0, 0, 0, 10, 15, 20 };
++    static_assert(caps[3] * (caps[3] + 1) * JOBPOINTS_JPTYPE_PER_CATEGORY / 2 == 550);
++    static_assert(caps[4] * (caps[4] + 1) * JOBPOINTS_JPTYPE_PER_CATEGORY / 2 == 1200);
++    static_assert(caps[5] * (caps[5] + 1) * JOBPOINTS_JPTYPE_PER_CATEGORY / 2 == 2100);
++    const auto stage = itemutils::altonisStage();
++    if (stage < 0 || static_cast<size_t>(stage) >= caps.size())
++    {
++        return 0;
++    }
++    return caps[stage];
++}
+ 
+ std::vector<JobPointGifts_t> jpGifts[MAX_JOBTYPE] = {};
+ 
+@@ -300,12 +418,25 @@
+ 
+         jpGifts[jobId].emplace_back(gift);
+     }
++    // THF must earn Superior 5 at 2100 JP along with the other jobs.
++    constexpr uint16 mastery = 2100;
++    constexpr auto superior = static_cast<uint16>(xi::Mod::SUPERIOR_LEVEL);
++    auto& thief = jpGifts[static_cast<uint8>(xi::Job::THF)];
++    std::erase_if(thief, [](const auto& gift)
++    {
++        return gift.jpRequired == 2000 && gift.modId == superior;
++    });
++    if (std::ranges::none_of(thief, [](const auto& gift)
++        { return gift.jpRequired == mastery && gift.modId == superior; }))
++    {
++        thief.emplace_back(JobPointGifts_t{ mastery, superior, 1 });
++    }
+ }
+ 
+ void RefreshGiftMods(CCharEntity* PChar)
+ {
+-    uint16 totalJpSpent = PChar->PJobPoints->GetJobPointsSpent();
+-    uint8  jobId        = static_cast<uint8>(PChar->GetMJob());
++    const auto jobId = static_cast<uint8>(PChar->GetMJob());
++    const auto totalJpSpent = PChar->PJobPoints->EffectiveSpent(jobId);
+ 
+     auto* currentGifts = &PChar->PJobPoints->current_gifts;
+     if (!currentGifts->empty())
+@@ -316,7 +447,7 @@
+ 
+     for (auto&& gift : jpGifts[jobId])
+     {
+-        if (gift.jpRequired > totalJpSpent || PChar->GetMLevel() < 99)
++        if (gift.jpRequired > totalJpSpent)
+         {
+             break;
+         }
+@@ -527,6 +658,25 @@
+             }
+             break;
+ 
++        case xi::Job::SCH:
++            if (totalJpSpent >= 1200)
++            {
++                constexpr std::array helices{ SpellID::Pyrohelix_II, SpellID::Cryohelix_II, SpellID::Anemohelix_II,
++                                              SpellID::Geohelix_II, SpellID::Ionohelix_II, SpellID::Hydrohelix_II,
++                                              SpellID::Luminohelix_II, SpellID::Noctohelix_II };
++                for (const auto spell : helices)
++                {
++                    const auto id = static_cast<uint16>(spell);
++                    if (!charutils::hasSpell(PChar, id))
++                    {
++                        charutils::addSpell(PChar, id);
++                        charutils::SaveSpell(PChar, id);
++                        sendUpdate = true;
++                    }
++                }
++            }
++            break;
++
+         case xi::Job::WHM:
+             if (totalJpSpent >= 100 && !charutils::hasSpell(PChar, (uint16)SpellID::Reraise_IV))
+             {
+--- a/src/map/job_points.h
++++ b/src/map/job_points.h
+@@ -378,7 +378,7 @@
+ public:
+     CJobPoints(CCharEntity* PChar);
+     auto IsJobPointExist(JOBPOINT_TYPE jpType) -> bool;  // Check to see if JP exists
+-    void RaiseJobPoint(JOBPOINT_TYPE jpType);            // Add upgrade
++    auto RaiseJobPoint(JOBPOINT_TYPE jpType) -> bool;            // Add upgrade
+     auto GetJobPoints() -> uint16;                       // Get unspent job points for current job
+     auto GetJobPointsByJob(uint8 jobID) const -> uint16; // get current job points for a players specified job
+     void SetJobPoints(int16 amount);                     // Set job points for current job
+@@ -394,6 +394,12 @@
+     auto GetAllJobPoints() -> JobPoints_t*;
+ 
+     auto GetJobPointsSpent() const -> uint16;
++    auto EffectiveSpent(uint8 job) const -> uint16;
++    auto Eligible() const -> bool;
++    auto WantsCapacity() const -> bool;
++    auto CapacityOnly() const -> bool;
++    auto UnlockCapacity() -> std::string;
++    auto NextCost(uint8 rank) const -> uint8;
+ 
+     auto AddCapacityPoints(uint16 amount) -> bool; // Add Capacity Points for current job, and increase JP as needed
+     auto GetCapacityPoints() -> uint32;            // Get Capacity Points for Character's Current Job
+@@ -413,6 +419,7 @@
+ namespace jobpointutils
+ {
+ 
++auto RankCap() -> uint8;
+ void                                LoadGifts();
+ void                                RefreshGiftMods(CCharEntity* PChar);
+ extern std::vector<JobPointGifts_t> jpGifts[MAX_JOBTYPE];
+--- a/src/map/lua/lua_base_entity.cpp
++++ b/src/map/lua/lua_base_entity.cpp
+@@ -151,6 +151,7 @@
+ #include "packets/s2c/0x075_battlefield.h"
+ #include "packets/s2c/0x077_entity_vis.h"
+ #include "packets/s2c/0x086_guild_open.h"
++#include "packets/s2c/0x08d_job_points.h"
+ #include "packets/s2c/0x0aa_magic_data.h"
+ #include "packets/s2c/0x0ac_command_data.h"
+ #include "packets/s2c/0x0ae_mount_data.h"
+@@ -5790,7 +5791,7 @@
+     {
+         return false;
+     }
+-    if (checkLevel && (PItem->getReqLvl() > PChar->GetMLevel()))
++    if (!itemutils::altonisAccess(itemID) || (checkLevel && (PItem->getReqLvl() > PChar->GetMLevel())))
+     {
+         return false;
+     }
+@@ -10097,6 +10098,33 @@
+     charutils::SaveCharExp(PChar, PChar->GetMJob());
+ }
+ 
++// Check or edit one real weapon skill merit. Return the failure reason (empty
++// on success), current rank and next cost. Zero cost means the rank is capped.
++auto CLuaBaseEntity::weaponSkillMerit(const uint16 merit, const int32 change) -> std::tuple<std::string, uint8, uint8>
++{
++    if (m_PBaseEntity->objtype != TYPE_PC)
++    {
++        return { "Only players can use merits.", 0, 0 };
++    }
++    auto* points = static_cast<CCharEntity*>(m_PBaseEntity)->PMeritPoints.get();
++    if (!points)
++    {
++        return { "Merits are unavailable.", 0, 0 };
++    }
++    const auto  id   = static_cast<xi::Merit>(merit);
++    const auto  reason = points->EditWeaponSkillMerit(id, change);
++    const auto* entry = points->GetMerit(id);
++    if (!entry || entry->category != xi::MeritCategory::WeaponSkills)
++    {
++        return { reason, 0, 0 };
++    }
++    if (entry->count >= entry->upgrade)
++    {
++        return { reason, entry->count, 0 };
++    }
++    return { reason, entry->count, entry->next };
++}
++
+ /************************************************************************
+  *  Function: getSpentJobPoints()
+  *  Purpose : Returns the total value of all job points spent
+@@ -10109,11 +10137,7 @@
+     {
+         CCharEntity* PChar = static_cast<CCharEntity*>(m_PBaseEntity);
+ 
+-        if (PChar->GetMLevel() < 99) // account for Level Sync
+-        {
+-            return 0;
+-        }
+-        return PChar->PJobPoints->GetJobPointsSpent();
++        return PChar->PJobPoints->EffectiveSpent(static_cast<uint8>(PChar->GetMJob()));
+     }
+ 
+     return 0;
+@@ -10241,6 +10265,60 @@
+  *  Notes   : Used in GM command
+  ************************************************************************/
+ 
++auto CLuaBaseEntity::unlockAltonisCapacity() -> std::string
++{
++    if (m_PBaseEntity->objtype != TYPE_PC)
++    {
++        return "Only players can unlock Job Breaker.";
++    }
++    auto* PChar = static_cast<CCharEntity*>(m_PBaseEntity);
++    const auto error = PChar->PJobPoints->UnlockCapacity();
++    if (PChar->getCharVar("AltonisJobBreaker") == 1)
++    {
++        if (!charutils::hasKeyItem(PChar, xi::KeyItem::JobBreaker))
++        {
++            addKeyItem(xi::KeyItem::JobBreaker);
++        }
++        PChar->pushPacket<GP_SERV_COMMAND_MISCDATA::MERITS>(PChar);
++        PChar->pushPacket<GP_SERV_COMMAND_MISCDATA::JOB_POINTS>(PChar);
++        PChar->pushPacket<GP_SERV_COMMAND_JOB_POINTS>(PChar);
++    }
++    return error;
++}
++
++auto CLuaBaseEntity::altonisCapacityStatus() -> std::tuple<uint8, uint32, uint16, uint16>
++{
++    if (m_PBaseEntity->objtype != TYPE_PC)
++    {
++        return {};
++    }
++    auto* PChar = static_cast<CCharEntity*>(m_PBaseEntity);
++    const auto* points = PChar->PJobPoints.get();
++    return { jobpointutils::RankCap(), PChar->PJobPoints->GetCapacityPoints(),
++             PChar->PJobPoints->GetJobPoints(), points->EffectiveSpent(static_cast<uint8>(PChar->GetMJob())) };
++}
++
++auto CLuaBaseEntity::spendAltonisJobPoint(uint8 slot) -> bool
++{
++    if (m_PBaseEntity->objtype != TYPE_PC || slot == 0 || slot > JOBPOINTS_JPTYPE_PER_CATEGORY)
++    {
++        return false;
++    }
++    auto* PChar = static_cast<CCharEntity*>(m_PBaseEntity);
++    if (!PChar->inMogHouse() || PChar->isInEvent() || PChar->isDead())
++    {
++        return false;
++    }
++    const auto type = static_cast<JOBPOINT_TYPE>(JobPointsCategoryByJobId(static_cast<uint8>(PChar->GetMJob())) + slot - 1);
++    if (!PChar->PJobPoints->RaiseJobPoint(type))
++    {
++        return false;
++    }
++    PChar->pushPacket<GP_SERV_COMMAND_MISCDATA::JOB_POINTS>(PChar);
++    PChar->pushPacket<GP_SERV_COMMAND_JOB_POINTS>(PChar, type);
++    return true;
++}
++
+ void CLuaBaseEntity::masterJob()
+ {
+     if (m_PBaseEntity->objtype != TYPE_PC)
+@@ -10250,12 +10328,17 @@
+     }
+ 
+     CCharEntity* PChar = static_cast<CCharEntity*>(m_PBaseEntity);
++
++    if (!PChar->PJobPoints->Eligible())
++    {
++        return;
++    }
+ 
+     auto jpCategory = 0x020 * static_cast<uint8>(PChar->GetMJob());
+     for (auto i = jpCategory; i < jpCategory + 0xA; i++)
+     {
+         auto points       = PChar->PJobPoints->GetJobPointType((JOBPOINT_TYPE)i);
+-        auto pointsNeeded = 20 - points->value;
++        auto pointsNeeded = std::max(0, jobpointutils::RankCap() - points->value);
+         auto currentJP    = PChar->PJobPoints->GetJobPoints();
+ 
+         for (auto x = 0; x < pointsNeeded; x++)
+@@ -11552,7 +11635,9 @@
+             PChar->delModifier(Mod::ACC, PChar->GetSkill(skill));
+         }
+         */
+-        uint16 maxSkill                   = 10 * battleutils::GetMaxSkill((xi::SkillType)skill, PChar->GetMJob(), PChar->GetMLevel());
++        uint16 maxSkill                   = 10 * ((skill >= 22 && skill <= 24 && PChar->GetMJob() == xi::Job::PUP)
++                ? puppetutils::getSkillCap(PChar, static_cast<xi::SkillType>(skill), PChar->GetMLevel())
++                : battleutils::GetPlayerMaxSkill((xi::SkillType)skill, PChar->GetMJob(), PChar->GetMLevel()));
+         PChar->RealSkills.skill[skill]    = maxSkill; // set to capped
+         PChar->WorkingSkills.skill[skill] = maxSkill / 10;
+         PChar->WorkingSkills.skill[skill] |= 0x8000; // set blue capped flag
+@@ -11593,7 +11678,9 @@
+ 
+             db::preparedStmt(query, PChar->id, i, 5000, PChar->RealSkills.rank[i], 5000, PChar->RealSkills.rank[i]);
+ 
+-            uint16 maxSkill               = 10 * battleutils::GetMaxSkill(static_cast<xi::SkillType>(i), PChar->GetMJob(), PChar->GetMLevel());
++            uint16 maxSkill               = 10 * ((i >= 22 && i <= 24 && PChar->GetMJob() == xi::Job::PUP)
++                ? puppetutils::getSkillCap(PChar, static_cast<xi::SkillType>(i), PChar->GetMLevel())
++                : battleutils::GetPlayerMaxSkill(static_cast<xi::SkillType>(i), PChar->GetMJob(), PChar->GetMLevel()));
+             PChar->RealSkills.skill[i]    = maxSkill; // set to capped
+             PChar->WorkingSkills.skill[i] = maxSkill / 10;
+             PChar->WorkingSkills.skill[i] |= 0x8000; // set blue capped flag
+@@ -11671,6 +11758,11 @@
+     auto skill = static_cast<xi::SkillType>(skillId);
+     auto job   = static_cast<xi::Job>(jobId);
+ 
++    if (m_PBaseEntity->objtype == TYPE_PC || IsSquadMate(m_PBaseEntity))
++    {
++        return battleutils::GetPlayerMaxSkill(skill, job, level);
++    }
++
+     return battleutils::GetMaxSkill(skill, job, level);
+ }
+ 
+@@ -11827,7 +11919,7 @@
+     }
+ 
+     bool forceSkillUp = (forceSkillUpObj != sol::lua_nil) ? forceSkillUpObj.as<bool>() : false;
+-    bool useSubSkill  = (useSubSkillObj != sol::lua_nil) ? forceSkillUpObj.as<bool>() : false;
++    bool useSubSkill  = (useSubSkillObj != sol::lua_nil) ? useSubSkillObj.as<bool>() : false;
+ 
+     auto* PChar = static_cast<CCharEntity*>(m_PBaseEntity);
+     charutils::TrySkillUP(PChar, static_cast<xi::SkillType>(skill), level, forceSkillUp, useSubSkill);
+@@ -12146,6 +12238,12 @@
+ 
+ void CLuaBaseEntity::recalculateSkillsTable()
+ {
++    if (IsSquadMate(m_PBaseEntity))
++    {
++        trustutils::BuildSquadSkills(static_cast<CTrustEntity*>(m_PBaseEntity));
++        return;
++    }
++
+     if (m_PBaseEntity->objtype != TYPE_PC)
+     {
+         ShowWarning("Invalid entity type calling function (%s).", m_PBaseEntity->getName());
+@@ -13820,6 +13918,33 @@
+     }
+ 
+     return hasRecast;
++}
++
++// Cutting Cards shortens only running SP timers. Reuse Add so a zone
++// transition or relog loads the same remaining time from char_recast.
++void CLuaBaseEntity::altonisReduceSpecialRecasts(uint8 percent)
++{
++    auto* PChar = dynamic_cast<CCharEntity*>(m_PBaseEntity);
++    if (!PChar || percent == 0 || percent > 100)
++    {
++        return;
++    }
++
++    const auto now = timer::now();
++    for (const auto id : { xi::Recast::Special, xi::Recast::Special2 })
++    {
++        if (const auto* recast = PChar->PRecastContainer->GetRecast(xi::RecastType::Ability, id))
++        {
++            const auto remaining = recast->TimeStamp + recast->RecastTime - now;
++            if (remaining > 0s)
++            {
++                PChar->PRecastContainer->Add(xi::RecastType::Ability, id, remaining * (100 - percent) / 100);
++            }
++        }
++    }
++
++    PChar->pushPacket<GP_SERV_COMMAND_CLISTATUS2>(PChar);
++    PChar->pushPacket<GP_SERV_COMMAND_ABIL_RECAST>(PChar);
+ }
+ 
+ /************************************************************************
+@@ -21786,12 +21911,16 @@
+     SOL_REGISTER("addExp", CLuaBaseEntity::addExp);
+     SOL_REGISTER("delExp", CLuaBaseEntity::delExp);
+     SOL_REGISTER("getMerit", CLuaBaseEntity::getMerit);
++    SOL_REGISTER("weaponSkillMerit", CLuaBaseEntity::weaponSkillMerit);
+     SOL_REGISTER("getMeritCount", CLuaBaseEntity::getMeritCount);
+     SOL_REGISTER("setMerits", CLuaBaseEntity::setMerits);
+     SOL_REGISTER("getMeritUpgrade", CLuaBaseEntity::getMeritUpgrade);
+     SOL_REGISTER("raiseMerit", CLuaBaseEntity::raiseMerit);
+ 
+     SOL_REGISTER("getSpentJobPoints", CLuaBaseEntity::getSpentJobPoints);
++    SOL_REGISTER("unlockAltonisCapacity", CLuaBaseEntity::unlockAltonisCapacity);
++    SOL_REGISTER("altonisCapacityStatus", CLuaBaseEntity::altonisCapacityStatus);
++    SOL_REGISTER("spendAltonisJobPoint", CLuaBaseEntity::spendAltonisJobPoint);
+     SOL_REGISTER("getJobPointLevel", CLuaBaseEntity::getJobPointLevel);
+     SOL_REGISTER("addCapacityPoints", CLuaBaseEntity::addCapacityPoints);
+     SOL_REGISTER("setCapacityPoints", CLuaBaseEntity::setCapacityPoints);
+@@ -21966,6 +22095,7 @@
+     SOL_REGISTER("queue", CLuaBaseEntity::queue);
+     SOL_REGISTER("addRecast", CLuaBaseEntity::addRecast);
+     SOL_REGISTER("hasRecast", CLuaBaseEntity::hasRecast);
++    SOL_REGISTER("altonisReduceSpecialRecasts", CLuaBaseEntity::altonisReduceSpecialRecasts);
+     SOL_REGISTER("resetRecast", CLuaBaseEntity::resetRecast);
+     SOL_REGISTER("resetRecasts", CLuaBaseEntity::resetRecasts);
+ 
+@@ -22397,3 +22527,5 @@
+ }
+ 
+ //==========================================================//
++
++// Altonis world gate 4.1
+--- a/src/map/lua/lua_base_entity.h
++++ b/src/map/lua/lua_base_entity.h
+@@ -498,6 +498,10 @@
+     void addCapacityPoints(uint32 capacity);
+     void delExp(uint32 exp);
+     auto getMerit(uint16 merit) -> int32;
++    auto unlockAltonisCapacity() -> std::string;
++    auto altonisCapacityStatus() -> std::tuple<uint8, uint32, uint16, uint16>;
++    auto spendAltonisJobPoint(uint8 slot) -> bool;
++    auto weaponSkillMerit(uint16 merit, int32 change) -> std::tuple<std::string, uint8, uint8>;
+     auto getMeritCount() -> uint8;
+     void setMerits(uint8 numPoints);
+     auto getMeritUpgrade(uint16 merit) -> sol::object;                 // XI: Forever Offline (2026-12-07) !merits
+@@ -679,6 +683,7 @@
+     void queue(int ms, sol::function func);
+     void addRecast(uint8 recastCont, uint16 recastID, uint32 duration);
+     auto hasRecast(uint8 rType, uint16 recastID, const sol::object& arg2) -> bool;
++    void altonisReduceSpecialRecasts(uint8 percent);
+     void resetRecast(uint8 rType, uint16 recastID); // Reset one recast ID
+     void resetRecasts();                            // Reset recasts for the caller
+ 
+--- a/src/map/merit.cpp
++++ b/src/map/merit.cpp
+@@ -24,6 +24,9 @@
+ 
+ #include "data/datasets/merits/dataset.h"
+ #include "data/datasets/weapon_skills/dataset.h"
++#include "data/enums/key_item.h"
++#include "packets/s2c/0x063_miscdata_merits.h"
++#include "packets/s2c/0x08c_merit.h"
+ #include "packets/s2c/0x0aa_magic_data.h"
+ #include "packets/s2c/0x0ac_command_data.h"
+ #include "utils/charutils.h"
+@@ -48,6 +51,8 @@
+ std::unordered_map<uint16, xi::data::MeritCategoryData> categoryById;
+ std::unordered_map<uint16, uint16>                      meritIndexById;
+ Merit_t                                                 meritDefaults[kMeritPacketSlots]{};
++std::unordered_map<uint16, std::pair<xi::SkillType, uint16>> weaponSkillRequirements;
++std::unordered_map<uint16, xi::Merit> weaponSkillMerits;
+ 
+ // (XI: Forever Offline, 2026-12-06, Penta, JDHenry86, Hexblood, krazy; the user chose "expanded caps, earned", a world
+ // setting, hardcore always era) map.MERIT_CAPS_EXPANDED: the era module (modules/era/data/merits.yaml) cuts every merit
+@@ -362,6 +367,87 @@
+     return &merits[index->second];
+ }
+ 
++auto CMeritPoints::HasWeaponSkillRank(const uint16 unlockId, const CBattleEntity* actor) -> bool
++{
++    const auto found = weaponSkillMerits.find(unlockId);
++    return found == weaponSkillMerits.end() || GetMeritValueFor(found->second, actor) > 0;
++}
++
++// The original client may stop offering upgrades at its own level or group cap.
++// The menu and !wsmerit both use the same checks, costs, unlock bits and saves.
++// A change of zero only checks eligibility.
++auto CMeritPoints::EditWeaponSkillMerit(const xi::Merit merit, const int32 change) -> std::string
++{
++    const auto* entry = GetMerit(merit);
++    if (!entry || entry->category != xi::MeritCategory::WeaponSkills || change < -1 || change > 1)
++    {
++        return "Invalid weapon skill merit.";
++    }
++    if (!m_PChar || !m_PChar->inMogHouse() || m_PChar->isInEvent())
++    {
++        return "Use weapon skill merits in your Mog House outside a cutscene.";
++    }
++    if (m_PChar->GetMLevel() < 75 || !charutils::hasKeyItem(m_PChar, xi::KeyItem::HeartOfTheBushin))
++    {
++        return "Reach level 75 and complete Martial Mastery with the Nomad Moogle.";
++    }
++    const auto job = std::to_underlying(m_PChar->GetMJob());
++    if (job == 0 || job > 32 || (entry->jobs & (1u << (job - 1))) == 0)
++    {
++        return "Choose a main job that can learn this weapon skill.";
++    }
++    const auto required = weaponSkillRequirements.find(entry->wsunlockid);
++    if (required == weaponSkillRequirements.end() || required->second.second == 0)
++    {
++        return "Missing weapon skill data.";
++    }
++    const auto [skill, level] = required->second;
++    if (m_PChar->GetSkill(skill) < level)
++    {
++        return "Raise the matching weapon skill to " + std::to_string(level) + ".";
++    }
++    if (change == 0)
++    {
++        return {};
++    }
++    if (settings::get<uint8>("map.FULL_MERITS") != 0)
++    {
++        return "Full Merits is enabled. Temporary ranks cannot be edited here.";
++    }
++
++    const auto before = entry->count;
++    if (change > 0)
++    {
++        if (before >= entry->upgrade)
++        {
++            return "Already at maximum rank.";
++        }
++        if (entry->next == 0 || m_MeritPoints < entry->next)
++        {
++            return "Insufficient merit points.";
++        }
++        RaiseMerit(merit);
++    }
++    else
++    {
++        if (before == 0)
++        {
++            return "No rank to remove.";
++        }
++        LowerMerit(merit);
++    }
++    if (entry->count == before)
++    {
++        return "No change. Check the weapon skill merit category limit.";
++    }
++
++    charutils::SaveCharExp(m_PChar, m_PChar->GetMJob());
++    SaveMeritPoints(m_PChar->id);
++    m_PChar->pushPacket<GP_SERV_COMMAND_MISCDATA::MERITS>(m_PChar);
++    m_PChar->pushPacket<GP_SERV_COMMAND_MERIT>(m_PChar, merit);
++    return {};
++}
++
+ void CMeritPoints::RaiseMerit(const xi::Merit merit)
+ {
+     Merit_t* PMerit = GetMeritPointer(merit);
+@@ -402,16 +488,20 @@
+             }
+         }
+ 
+-        if (PMerit->wsunlockid != 0 && !charutils::hasLearnedWeaponskill(m_PChar, PMerit->wsunlockid))
+-        {
+-            charutils::addLearnedWeaponskill(m_PChar, PMerit->wsunlockid);
+-            charutils::BuildingCharWeaponSkills(m_PChar);
+-            charutils::SaveLearnedAbilities(m_PChar);
+-            m_PChar->pushPacket<GP_SERV_COMMAND_COMMAND_DATA>(m_PChar);
+-        }
+-
++        // The command list checks the active rank, so publish it before rebuilding.
+         PMerit->count++;
+         PMerit->next = nextUpgradeCost(*PMerit);
++
++        if (PMerit->wsunlockid != 0)
++        {
++            if (!charutils::hasLearnedWeaponskill(m_PChar, PMerit->wsunlockid))
++            {
++                charutils::addLearnedWeaponskill(m_PChar, PMerit->wsunlockid);
++                charutils::SaveLearnedAbilities(m_PChar);
++            }
++            charutils::BuildingCharWeaponSkills(m_PChar);
++            m_PChar->pushPacket<GP_SERV_COMMAND_COMMAND_DATA>(m_PChar);
++        }
+ 
+         // Reset traits
+         charutils::BuildingCharTraitsTable(m_PChar);
+@@ -479,11 +569,6 @@
+             }
+         }
+ 
+-        if (PMerit->category == xi::MeritCategory::WeaponSkills && PChar->GetMLevel() < 96)
+-        {
+-            meritValue = 0;
+-        }
+-
+         meritValue *= PMerit->value;
+     }
+ 
+@@ -518,11 +603,14 @@
+     const auto spells = loadNameLookup(db::preparedStmt("SELECT name, spellid FROM spell_list"), "spellid");
+ 
+     std::unordered_map<std::string, uint16> wsUnlocks;
++    weaponSkillRequirements.clear();
++    weaponSkillMerits.clear();
+     for (const auto& weaponSkill : xi::data::loadDataset<xi::data::datasets::weapon_skills::Dataset>())
+     {
+         if (weaponSkill.Unlock != xi::WsUnlock::None)
+         {
+             wsUnlocks.emplace(weaponSkill.Name, std::to_underlying(weaponSkill.Unlock));
++            weaponSkillRequirements.emplace(std::to_underlying(weaponSkill.Unlock), std::pair{ weaponSkill.Skill, weaponSkill.Level });
+         }
+     }
+ 
+@@ -583,6 +671,11 @@
+             .costs      = entry.UpgradeCosts.data(),
+         };
+ 
++        if (merit.category == xi::MeritCategory::WeaponSkills && merit.wsunlockid != 0)
++        {
++            weaponSkillMerits.emplace(merit.wsunlockid, entry.Id);
++        }
++
+         merit.id   = std::to_underlying(entry.Id);
+         merit.next = nextUpgradeCost(merit);
+ 
+--- a/src/map/merit.h
++++ b/src/map/merit.h
+@@ -27,6 +27,7 @@
+ #include "data/enums/skill_type.h"
+ 
+ #include <optional>
++#include <string>
+ #include <unordered_map>
+ 
+ constexpr uint16 kMeritPacketSlots = 305; // 5 full packages of 61 elements
+@@ -75,6 +76,8 @@
+ 
+     void RaiseMerit(xi::Merit merit);
+     void LowerMerit(xi::Merit merit);
++    auto EditWeaponSkillMerit(xi::Merit merit, int32 change) -> std::string;
++    auto HasWeaponSkillRank(uint16 unlockId, const CBattleEntity* actor) -> bool;
+ 
+     void SetLimitPoints(uint16 points); // used for loading player limit points on login
+     void SetMeritPoints(uint16 points); // used for loading player merit points on login
+--- a/src/map/packets/c2s/0x0be_merits.cpp
++++ b/src/map/packets/c2s/0x0be_merits.cpp
+@@ -23,9 +23,11 @@
+ 
+ #include "data/enums/msg_basic.h"
+ #include "entities/char_entity.h"
++#include "enums/chat_message_type.h"
+ #include "packets/c2s/validation.h"
+ #include "packets/char_status.h"
+ #include "packets/char_sync.h"
++#include "packets/s2c/0x017_chat_std.h"
+ #include "packets/s2c/0x029_battle_message.h"
+ #include "packets/s2c/0x061_clistatus.h"
+ #include "packets/s2c/0x062_clistatus2.h"
+@@ -70,6 +72,30 @@
+                 {
+                     const Merit_t* PMerit = PChar->PMeritPoints->GetMerit(merit);
+ 
++                    if (PMerit->category == xi::MeritCategory::WeaponSkills)
++                    {
++                        const auto raising = static_cast<GP_CLI_COMMAND_MERITS_PARAM1>(this->Param1) == GP_CLI_COMMAND_MERITS_PARAM1::Raise;
++                        int32      change  = -1;
++                        if (raising)
++                        {
++                            change = 1;
++                        }
++                        if (const auto error = PChar->PMeritPoints->EditWeaponSkillMerit(merit, change); !error.empty())
++                        {
++                            PChar->pushPacket<GP_SERV_COMMAND_CHAT_STD>(PChar, MESSAGE_SYSTEM_3, error.c_str());
++                            return;
++                        }
++                        if (raising)
++                        {
++                            PChar->pushPacket<GP_SERV_COMMAND_BATTLE_MESSAGE>(PChar, PChar, this->Param2, PMerit->count, xi::MsgBasic::MeritIncrease);
++                        }
++                        else
++                        {
++                            PChar->pushPacket<GP_SERV_COMMAND_BATTLE_MESSAGE>(PChar, PChar, this->Param2, PMerit->count, xi::MsgBasic::MeritDecrease);
++                        }
++                        return;
++                    }
++
+                     switch (static_cast<GP_CLI_COMMAND_MERITS_PARAM1>(this->Param1))
+                     {
+                         case GP_CLI_COMMAND_MERITS_PARAM1::Lower:
+--- a/src/map/packets/c2s/0x0bf_job_points_spend.cpp
++++ b/src/map/packets/c2s/0x0bf_job_points_spend.cpp
+@@ -39,7 +39,12 @@
+ void GP_CLI_COMMAND_JOB_POINTS_SPEND::process(MapSession* PSession, CCharEntity* PChar) const
+ {
+     auto jpType = static_cast<JOBPOINT_TYPE>(this->Index);
+-    PChar->PJobPoints->RaiseJobPoint(jpType);
++    if (!PChar->PJobPoints->RaiseJobPoint(jpType))
++    {
++        PChar->pushPacket<GP_SERV_COMMAND_MISCDATA::JOB_POINTS>(PChar);
++        PChar->pushPacket<GP_SERV_COMMAND_JOB_POINTS>(PChar, jpType);
++        return;
++    }
+     auto newLevel = PChar->PJobPoints->GetJobPointType(jpType)->value;
+ 
+     PChar->pushPacket<GP_SERV_COMMAND_MISCDATA::JOB_POINTS>(PChar);
+--- a/src/map/packets/s2c/0x063_miscdata_job_points.cpp
++++ b/src/map/packets/s2c/0x063_miscdata_job_points.cpp
+@@ -33,7 +33,7 @@
+     packet.type      = GP_SERV_COMMAND_MISCDATA_TYPE::JobPoints;
+     packet.unknown06 = sizeof(PacketData);
+ 
+-    packet.access = charutils::hasKeyItem(PChar, xi::KeyItem::JobBreaker);
++    packet.access = PChar->PJobPoints->Eligible();
+ 
+     const JobPoints_t* PJobPoints = PChar->PJobPoints->GetAllJobPoints();
+ 
+@@ -42,6 +42,6 @@
+     {
+         packet.jobs[i].capacityPoints = PJobPoints[i].capacityPoints;
+         packet.jobs[i].currentJp      = PJobPoints[i].currentJp;
+-        packet.jobs[i].totalJpSpent   = PJobPoints[i].totalJpSpent;
++        packet.jobs[i].totalJpSpent   = PChar->PJobPoints->EffectiveSpent(i);
+     }
+ }
+--- a/src/map/packets/s2c/0x08d_job_points.cpp
++++ b/src/map/packets/s2c/0x08d_job_points.cpp
+@@ -51,8 +51,8 @@
+                 packet.points[pointIndex] = {
+                     .index  = static_cast<uint16_t>(currentType.id & 0x1F), // Lower 5 bits
+                     .job_no = static_cast<uint16_t>(currentType.id >> 5),   // Upper 11 bits
+-                    .next   = static_cast<uint16_t>(JobPointCost(currentType.value)),
+-                    .level  = static_cast<uint16_t>(currentType.value),
++                    .next   = static_cast<uint16_t>(PChar->PJobPoints->NextCost(currentType.value)),
++                    .level  = static_cast<uint16_t>(std::min(currentType.value, jobpointutils::RankCap())),
+                 };
+                 pointIndex++;
+             }
+@@ -80,8 +80,8 @@
+     packet.points[0] = {
+         .index  = static_cast<uint16_t>(PJobPoint->id & 0x1F), // Lower 5 bits
+         .job_no = static_cast<uint16_t>(PJobPoint->id >> 5),   // Upper 11 bits
+-        .next   = static_cast<uint16_t>(JobPointCost(PJobPoint->value)),
+-        .level  = static_cast<uint16_t>(PJobPoint->value),
++        .next   = static_cast<uint16_t>(PChar->PJobPoints->NextCost(PJobPoint->value)),
++        .level  = static_cast<uint16_t>(std::min(PJobPoint->value, jobpointutils::RankCap())),
+     };
+ 
+     // Retail sends full size packet even for single updates
+--- a/src/map/spell.cpp
++++ b/src/map/spell.cpp
+@@ -652,6 +652,16 @@
+ 
+ auto GetSpellByMonsterSkillId(uint16 SkillID) -> CSpell*
+ {
++    // Forever maps only Ouryu's version of Absolute Terror. Other wyrms
++    // perform the same move under different IDs. Use the normal BLU skill,
++    // defeat and learning roll for those versions too.
++    switch (SkillID)
++    {
++        case 957: case 1045: case 1285: case 1295: case 1315: case 1412:
++            SkillID = 1305;
++            break;
++    }
++
+     std::map<uint16, uint16>::iterator it = PMobSkillToBlueSpell.find(SkillID);
+     if (it == PMobSkillToBlueSpell.end())
+     {
+--- a/src/map/status_effect_container.cpp
++++ b/src/map/status_effect_container.cpp
+@@ -984,6 +984,11 @@
+ {
+     TracyZoneScoped;
+ 
++    if (flag == xi::StatusEffectFlag::Dispelable && HasStatusEffect(xi::StatusEffect::Asylum))
++    {
++        return xi::StatusEffect::None;
++    }
++
+     std::vector<CStatusEffect*> dispelableList;
+     for (const auto& PStatusEffect : m_StatusEffectSet)
+     {
+@@ -1008,6 +1013,11 @@
+ */
+ auto CStatusEffectContainer::DispelAllStatusEffect(xi::StatusEffectFlag flag) -> uint8
+ {
++    if (flag == xi::StatusEffectFlag::Dispelable && HasStatusEffect(xi::StatusEffect::Asylum))
++    {
++        return 0;
++    }
++
+     uint8 count = 0;
+     for (const auto& PStatusEffect : m_StatusEffectSet)
+     {
+@@ -2098,7 +2108,10 @@
+ 
+         if (poison)
+         {
+-            int16 damage = battleutils::HandleStoneskin(m_POwner, poison);
++            // Altonis Dunna protects against hits. Luopan decay and periodic loss still tick.
++            const auto* stoneskin = GetStatusEffect(xi::StatusEffect::Stoneskin);
++            const bool dunnaWard = stoneskin && stoneskin->GetSubPower() == 21372;
++            int16 damage = dunnaWard ? poison : battleutils::HandleStoneskin(m_POwner, poison);
+ 
+             if (damage > 0)
+             {
+--- /dev/null
++++ b/src/map/utils/altonis_aeonic.h
+@@ -0,0 +1,13 @@
++#pragma once
++
++#include "enums/action/proc_kind.h"
++
++class CBattleEntity;
++class CWeaponSkill;
++
++namespace battleutils
++{
++auto ResolveWeaponSkillChain(CBattleEntity* attacker, const CBattleEntity* target,
++                             const CWeaponSkill* skill, int16_t spentTP) -> ActionProcSkillChain;
++void ConsumeAeonicAftermath(CBattleEntity* attacker, ActionProcSkillChain effect);
++}
+--- a/src/map/utils/battleutils.cpp
++++ b/src/map/utils/battleutils.cpp
+@@ -20,6 +20,7 @@
+ */
+ 
+ #include "battleutils.h"
++#include "itemutils.h"
+ 
+ #include "common/logging.h"
+ #include "common/settings.h"
+@@ -245,6 +246,17 @@
+         PMobSkill->setSecondarySkillchain(rset->get<uint8>("secondary_sc"));
+         PMobSkill->setTertiarySkillchain(rset->get<uint8>("tertiary_sc"));
+         PMobSkill->setMsg(xi::MsgBasic::Damage); // standard damage message. Scripters will change this.
++        // These are issued exclusively by Heady Artifice. Keep the native
++        // target and cost handlers, correcting the two incomplete stock rows.
++        if (mobSkillId == 2941 && PMobSkill->getName() == "eagle_eye_shot_automaton")
++        {
++            PMobSkill->setFlag((PMobSkill->getFlag() & ~SKILLFLAG_ASTRAL_FLOW) | SKILLFLAG_NO_TP_COST);
++        }
++        else if (mobSkillId == 2943 && PMobSkill->getName() == "benediction_automaton")
++        {
++            PMobSkill->setAoeRadius(20.0f);
++        }
++
+         g_PMobSkillList[PMobSkill->getID()] = PMobSkill;
+ 
+         auto filename = fmt::format("./scripts/actions/mobskills/{}.lua", PMobSkill->getName());
+@@ -350,6 +362,38 @@
+     return skills().Caps[std::min<uint8>(level, 99)][GetSkillRank(SkillID, JobID)];
+ }
+ 
++auto GetPlayerMaxSkill(xi::SkillType skill, xi::Job job, uint8 level) -> uint16
++{
++    // Altonis 4.2.2. Automata use their own frame/head ranks below.
++    const bool melee = skill >= xi::SkillType::HandToHand && skill <= xi::SkillType::Staff;
++    const bool other = skill >= xi::SkillType::Archery && skill <= xi::SkillType::Handbell;
++    if (!melee && !other)
++    {
++        return GetMaxSkill(skill, job, level);
++    }
++    return PlayerRankCap(GetSkillRank(skill, job), level);
++}
++
++auto PlayerRankCap(uint8 rank, uint8 level) -> uint16
++{
++    if (!level || !rank)
++    {
++        return 0;
++    }
++    constexpr uint32 span = 74;
++    const uint32 position = (std::min<uint32>(level, 75) - 1) * 98;
++    const auto lowerLevel = static_cast<uint8>(1 + position / span);
++    const auto remainder  = position % span;
++    const auto lower      = GetMaxSkill(rank, lowerLevel);
++    if (remainder == 0)
++    {
++        return lower;
++    }
++
++    const auto upper = GetMaxSkill(rank, static_cast<uint8>(lowerLevel + 1));
++    return static_cast<uint16>((lower * (span - remainder) + upper * remainder) / span);
++}
++
+ auto GetMaxSkill(uint8 rank, uint8 level) -> uint16
+ {
+     const auto& caps = skills().Caps;
+@@ -376,6 +420,14 @@
+ 
+ auto CanUseWeaponskill(CCharEntity* PChar, CWeaponSkill* PSkill) -> bool
+ {
++    // A learned merit flag survives level sync. Require an active rank too.
++    // Equipment-specific grants are handled independently by the caller.
++    if (PSkill->getUnlockId() != 0 && PChar->PMeritPoints &&
++        !PChar->PMeritPoints->HasWeaponSkillRank(PSkill->getUnlockId(), PChar))
++    {
++        return false;
++    }
++
+     return ((PSkill->getSkillLevel() > 0 && PChar->GetSkill(static_cast<xi::SkillType>(PSkill->getType())) >= PSkill->getSkillLevel() &&
+              (PSkill->getUnlockId() == 0 || charutils::hasLearnedWeaponskill(PChar, PSkill->getUnlockId()))) ||
+             (PSkill->getSkillLevel() == 0 && (PSkill->getUnlockId() == 0 ||
+@@ -999,7 +1051,7 @@
+             }
+         }
+ 
+-        // Check for status effect proc. Todo: move to scripts soon™ after item additionalEffect refactor Teo is working on
++        // Check for status effect proc. Todo: move to scripts soonâ„¢ after item additionalEffect refactor Teo is working on
+         HandleSpikesStatusEffect(PAttacker, PDefender, Action);
+ 
+         battleutils::DirtyExp(PAttacker, PDefender);
+@@ -1200,6 +1252,16 @@
+ void HandleEnspell(CBattleEntity* PAttacker, CBattleEntity* PDefender, action_result_t* Action, bool isFirstSwing, CItemWeapon* weapon, int32 finaldamage, CAttack& attack)
+ {
+     auto* PChar = dynamic_cast<CCharEntity*>(PAttacker);
++
++    // Soul Enslavement can overlap Blood Weapon or a higher-priority proc.
++    // Resolve both effects even though only one extra message fits per hit.
++    const bool soulEnslavement = PAttacker->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::SoulEnslavement);
++    int16      drained         = 0;
++    if (soulEnslavement && finaldamage > 0 && PDefender->health.tp > 0)
++    {
++        drained = PDefender->addTP(-50);
++        PAttacker->addTP(drained);
++    }
+ 
+     if (PChar)
+     {
+@@ -1410,7 +1472,8 @@
+ 
+         uint8 enspell = (uint8)PAttacker->getMod(xi::Mod::ENSPELL);
+ 
+-        if (enspell == ENSPELL_BLOOD_WEAPON && PDefender->m_EcoSystem != xi::Ecosystem::Undead)
++        if ((enspell == ENSPELL_BLOOD_WEAPON || (soulEnslavement && PAttacker->StatusEffectContainer->HasStatusEffect(xi::StatusEffect::BloodWeapon))) &&
++            PDefender->m_EcoSystem != xi::Ecosystem::Undead)
+         {
+             Action->additionalEffect = ActionProcAddEffect::HPDrain;
+             Action->addEffectMessage = xi::MsgBasic::AddEffectHpDrain;
+@@ -1428,6 +1491,15 @@
+             if (PChar != nullptr)
+             {
+                 PChar->updatemask |= UPDATE_HP;
++            }
++        }
++        else if (soulEnslavement)
++        {
++            if (drained > 0)
++            {
++                Action->additionalEffect = ActionProcAddEffect::TPDrain;
++                Action->addEffectMessage = xi::MsgBasic::AddEffectTpDrain;
++                Action->addEffectParam   = drained;
+             }
+         }
+         else if (PAttacker->StatusEffectContainer->GetActiveRuneCount() > 0) // Rune Enhancement enspell damage, takes priority over all but blood weapon.
+@@ -1939,13 +2011,13 @@
+ 
+     if (auto* PChar = dynamic_cast<CCharEntity*>(PDefender))
+     {
+-        float skillCap   = GetMaxSkill(PSpell->getSkillType(), PChar->GetMJob(), PChar->GetMLevel());
++        float skillCap   = GetPlayerMaxSkill(PSpell->getSkillType(), PChar->GetMJob(), PChar->GetMLevel());
+         float skillLevel = PChar->GetSkill(PSpell->getSkillType());
+ 
+         // If skill cap is 0, player may be using a spell from their subjob.
+         if (skillCap == 0)
+         {
+-            skillCap = GetMaxSkill(PSpell->getSkillType(), PChar->GetSJob(), PChar->GetMLevel()); // This may need to be re-investigated in the future.
++            skillCap = GetPlayerMaxSkill(PSpell->getSkillType(), PChar->GetSJob(), PChar->GetSLevel());
+         }
+ 
+         // If skill level is 0, set ratio to 10.
+@@ -3304,7 +3376,7 @@
+ 
+ auto GetSkillchainSubeffect(const xi::SkillchainType skillchain) -> ActionProcSkillChain
+ {
+-    if (skillchain < xi::SkillchainType::None || skillchain > xi::SkillchainType::DarknessIi)
++    if (skillchain < xi::SkillchainType::None || skillchain > xi::SkillchainType::Umbra)
+     {
+         ShowWarning("battleutils::GetSkillchainSubeffect() - Invalid Element passed to function.");
+         return ActionProcSkillChain::None;
+@@ -3328,6 +3400,8 @@
+         ActionProcSkillChain::Darkness,      // Darkness
+         ActionProcSkillChain::Light,         // LightIi
+         ActionProcSkillChain::Darkness,      // DarknessIi
++        ActionProcSkillChain::Radiance,
++        ActionProcSkillChain::Umbra,
+     };
+ 
+     return effects[std::to_underlying(skillchain)];
+@@ -3335,7 +3409,7 @@
+ 
+ auto GetSkillchainTier(xi::SkillchainType skillchain) -> uint8
+ {
+-    if (skillchain < xi::SkillchainType::None || skillchain > xi::SkillchainType::DarknessIi)
++    if (skillchain < xi::SkillchainType::None || skillchain > xi::SkillchainType::Umbra)
+     {
+         ShowWarning("battleutils::GetSkillchainTier() - Invalid Element passed to function.");
+         return 0;
+@@ -3359,6 +3433,8 @@
+         3, // Darkness
+         4, // LightIi
+         4, // DarknessIi
++        4, // Radiance
++        4, // Umbra
+     };
+ 
+     return tiers[std::to_underlying(skillchain)];
+@@ -3429,7 +3505,8 @@
+     return xi::SkillchainType::None;
+ }
+ 
+-auto GetSkillChainEffect(const CBattleEntity* PDefender, uint8 primary, uint8 secondary, uint8 tertiary) -> ActionProcSkillChain
++static auto resolveSkillchain(const CBattleEntity* PDefender, uint8 primary, uint8 secondary, uint8 tertiary,
++                              uint8 aftermathLevel) -> ActionProcSkillChain
+ {
+     CStatusEffect*     PSCEffect           = PDefender->StatusEffectContainer->GetStatusEffect(xi::StatusEffect::Skillchain, 0);
+     CStatusEffect*     PCBEffect           = PDefender->StatusEffectContainer->GetStatusEffect(xi::StatusEffect::Chainbound, 0);
+@@ -3509,6 +3586,18 @@
+ 
+     if (skillchain != xi::SkillchainType::None)
+     {
++        const auto steps = PSCEffect->GetSubPower() + 2;
++        if (aftermathLevel && steps >= 5 - aftermathLevel)
++        {
++            if (skillchain == xi::SkillchainType::LightIi)
++            {
++                skillchain = xi::SkillchainType::Radiance;
++            }
++            else if (skillchain == xi::SkillchainType::DarknessIi)
++            {
++                skillchain = xi::SkillchainType::Umbra;
++            }
++        }
+         PSCEffect->SetStartTime(timer::now());
+         PSCEffect->SetDuration(PSCEffect->GetDuration() - 1s);
+         PSCEffect->SetTier(GetSkillchainTier(skillchain));
+@@ -3525,6 +3614,91 @@
+     PSCEffect->SetSubPower(0);
+ 
+     return ActionProcSkillChain::None;
++}
++
++auto GetSkillChainEffect(const CBattleEntity* target, uint8 primary, uint8 secondary, uint8 tertiary) -> ActionProcSkillChain
++{
++    return resolveSkillchain(target, primary, secondary, tertiary, 0);
++}
++
++// Aeonic weapon, linked weapon skill, and the extra skillchain property.
++struct AeonicSkill
++{
++    uint16 item;
++    uint16 skill;
++    xi::SkillchainType property;
++};
++
++static constexpr AeonicSkill aeonicSkills[] = {
++    { 20515, 15,  xi::SkillchainType::Light },     // Godhands
++    { 20594, 224, xi::SkillchainType::Light },     // Aeneas
++    { 20695, 226, xi::SkillchainType::Darkness },  // Sequence
++    { 20843, 93,  xi::SkillchainType::Light },     // Chango
++    { 20890, 109, xi::SkillchainType::Darkness },  // Anguta
++    { 20935, 125, xi::SkillchainType::Darkness },  // Trishula
++    { 20977, 141, xi::SkillchainType::Light },     // Heishi Shorinken
++    { 21025, 157, xi::SkillchainType::Light },     // Dojikiri Yasutsuna
++    { 21082, 174, xi::SkillchainType::Light },     // Tishtrya
++    { 21147, 191, xi::SkillchainType::Darkness },  // Khatvanga
++    { 21485, 221, xi::SkillchainType::Light },     // Fomalhaut
++    { 21694, 60,  xi::SkillchainType::Light },     // Lionheart
++    { 21753, 77,  xi::SkillchainType::Darkness },  // Tri-edge
++    { 22117, 203, xi::SkillchainType::Light },     // Fail-Not
++};
++
++auto ResolveWeaponSkillChain(CBattleEntity* attacker, const CBattleEntity* target,
++                             const CWeaponSkill* skill, int16 spentTP) -> ActionProcSkillChain
++{
++    auto primary = skill->getPrimarySkillchain();
++    auto secondary = skill->getSecondarySkillchain();
++    auto tertiary = skill->getTertiarySkillchain();
++    uint8 aftermathLevel = 0;
++
++    if (itemutils::altonisStage() == 5 && attacker->GetMLevel() >= 75 &&
++        (attacker->objtype == TYPE_PC || attacker->isSquadMate()))
++    {
++        const auto ws = skill->getID();
++        const auto slot = ws >= 192 && ws <= 221 ? SLOT_RANGED : SLOT_MAIN;
++        const auto* weapon = attacker->m_Weapons[slot];
++        if (const auto* squad = dynamic_cast<const CTrustEntity*>(attacker))
++        {
++            weapon = xi::items::lookup<CItemWeapon>(squad->squadEquip(slot));
++        }
++        if (weapon && weapon->getReqLvl() <= attacker->GetMLevel())
++        {
++            const auto item = weapon->getID();
++            for (const auto& aeonic : aeonicSkills)
++            {
++                if (item != aeonic.item)
++                {
++                    continue;
++                }
++                if (ws == aeonic.skill)
++                {
++                    tertiary = secondary;
++                    secondary = primary;
++                    primary = std::to_underlying(aeonic.property);
++                    luautils::callGlobal<void>("xi.aftermath.addAeonic", attacker, spentTP, item);
++                }
++                const auto* effect = attacker->StatusEffectContainer->GetStatusEffect(xi::StatusEffect::Aftermath);
++                if (effect && effect->GetTier() == 4 && effect->GetPower() == item)
++                {
++                    aftermathLevel = std::clamp<int>(effect->GetSubPower() / 1000, 1, 3);
++                }
++                break;
++            }
++        }
++    }
++
++    return resolveSkillchain(target, primary, secondary, tertiary, aftermathLevel);
++}
++
++void ConsumeAeonicAftermath(CBattleEntity* attacker, ActionProcSkillChain effect)
++{
++    if (effect == ActionProcSkillChain::Radiance || effect == ActionProcSkillChain::Umbra)
++    {
++        attacker->StatusEffectContainer->DelStatusEffect(xi::StatusEffect::Aftermath);
++    }
+ }
+ 
+ auto GetSkillchainMagicElement(xi::SkillchainType skillchain) -> std::vector<ELEMENT>
+@@ -3548,7 +3722,9 @@
+         { xi::SkillchainType::Light, { ELEMENT_LIGHT, ELEMENT_FIRE, ELEMENT_WIND, ELEMENT_THUNDER } },
+         { xi::SkillchainType::Darkness, { ELEMENT_DARK, ELEMENT_EARTH, ELEMENT_WATER, ELEMENT_ICE } },
+         { xi::SkillchainType::LightIi, { ELEMENT_LIGHT, ELEMENT_FIRE, ELEMENT_WIND, ELEMENT_THUNDER } },
+-        { xi::SkillchainType::DarknessIi, { ELEMENT_DARK, ELEMENT_EARTH, ELEMENT_WATER, ELEMENT_ICE } }
++        { xi::SkillchainType::DarknessIi, { ELEMENT_DARK, ELEMENT_EARTH, ELEMENT_WATER, ELEMENT_ICE } },
++        { xi::SkillchainType::Radiance, { ELEMENT_LIGHT, ELEMENT_FIRE, ELEMENT_WIND, ELEMENT_THUNDER } },
++        { xi::SkillchainType::Umbra, { ELEMENT_DARK, ELEMENT_EARTH, ELEMENT_WATER, ELEMENT_ICE } }
+     };
+ 
+     return resonanceToElement.at(skillchain);
+--- a/src/map/utils/battleutils.h
++++ b/src/map/utils/battleutils.h
+@@ -120,6 +120,8 @@
+ 
+ auto GetSkillRank(xi::SkillType SkillID, xi::Job JobID) -> uint8;
+ auto GetMaxSkill(xi::SkillType SkillID, xi::Job JobID, uint8 level) -> uint16;
++auto PlayerRankCap(uint8 rank, uint8 level) -> uint16;
++auto GetPlayerMaxSkill(xi::SkillType skill, xi::Job job, uint8 level) -> uint16;
+ auto GetMaxSkill(uint8 rank, uint8 level) -> uint16;
+ 
+ auto GetWeaponSkill(uint16 WSkillID) -> CWeaponSkill*;
+--- a/src/map/utils/charutils.cpp
++++ b/src/map/utils/charutils.cpp
+@@ -2111,7 +2111,8 @@
+         return false;
+     }
+ 
+-    if ((PChar->m_EquipBlock & (1 << equipSlotID)) || !(PItem->getJobs() & (1 << (static_cast<uint8>(PChar->GetMJob()) - 1))) ||
++    if (!itemutils::altonisAccess(PItem->getID()) ||
++        (PChar->m_EquipBlock & (1 << equipSlotID)) || !(PItem->getJobs() & (1 << (static_cast<uint8>(PChar->GetMJob()) - 1))) ||
+         (PItem->getSuperiorLevel() > PChar->getMod(xi::Mod::SUPERIOR_LEVEL)) ||
+         (PItem->getReqLvl() > (settings::get<bool>("map.DISABLE_GEAR_SCALING") ? PChar->GetMLevel() : PChar->jobs.job[static_cast<uint8>(PChar->GetMJob())])) ||
+         !PItem->isEquippableByRace(PChar->look.race))
+@@ -3232,7 +3233,8 @@
+             continue;
+         }
+ 
+-        if (PItem->getReqLvl() > (settings::get<bool>("map.DISABLE_GEAR_SCALING") ? PChar->GetMLevel() : PChar->jobs.job[static_cast<uint8>(PChar->GetMJob())]))
++        if (!itemutils::altonisAccess(PItem->getID()) ||
++            PItem->getReqLvl() > (settings::get<bool>("map.DISABLE_GEAR_SCALING") ? PChar->GetMLevel() : PChar->jobs.job[static_cast<uint8>(PChar->GetMJob())]))
+         {
+             UnequipItem(PChar, slotID, Recalculate::Yes, isDelevel);
+             continue;
+@@ -3545,55 +3547,16 @@
+ {
+     int16 skillBonus = 0;
+ 
+-    uint16 maxMainSkill = battleutils::GetMaxSkill(SkillID, PChar->GetMJob(), PChar->GetMLevel());
+-    uint16 maxSubSkill  = battleutils::GetMaxSkill(SkillID, PChar->GetSJob(), PChar->GetSLevel());
+-
+-    uint16 artsSkill    = battleutils::GetMaxSkill(xi::SkillType::EnhancingMagic, xi::Job::RDM, PChar->GetMLevel());                  // B+ skill
+-    uint16 skillCapD    = battleutils::GetMaxSkill(SkillID, xi::Job::SCH, PChar->GetMLevel());                                        // D skill cap
+-    uint16 skillCapE    = battleutils::GetMaxSkill(xi::SkillType::DarkMagic, xi::Job::RDM, PChar->GetMLevel());                       // E skill cap
+-    auto   currentSkill = std::clamp<uint16>((PChar->RealSkills.skill[(int32)SkillID] / 10), 0, std::max(maxMainSkill, maxSubSkill)); // working skill before bonuses
+-    uint16 artsBaseline = 0;                                                                                                          // Level based baseline to which to raise skills
+-    uint8  mLevel       = PChar->GetMLevel();
+-    if (mLevel < 51)
+-    {
+-        artsBaseline = (uint16)(5 + 2.7 * (mLevel - 1));
+-    }
+-    else if (mLevel < 61)
+-    {
+-        artsBaseline = (uint16)(137 + 4.7 * (mLevel - 50));
+-    }
+-    else if (mLevel < 71)
+-    {
+-        artsBaseline = (uint16)(184 + 3.7 * (mLevel - 60));
+-    }
+-    else if (mLevel < 75)
+-    {
+-        artsBaseline = (uint16)(221 + 5.0 * (mLevel - 70));
+-    }
+-    else // >= 75
+-    {
+-        artsBaseline = skillCapD + 36;
+-    }
+-
+-    if (currentSkill < skillCapE)
+-    {
+-        // If the player's skill is below the E cap
+-        // give enough bonus points to raise it to the arts baseline
+-        skillBonus += std::max(artsBaseline - currentSkill, 0);
+-    }
+-    else if (currentSkill < skillCapD)
+-    {
+-        // if the skill is at or above the E cap but below the D cap
+-        // raise it up to the B+ skill cap minus the difference between the current skill rank and the scholar base skill cap (D)
+-        // i.e. give a bonus of the difference between the B+ skill cap and the D skill cap
+-        skillBonus += std::max((artsSkill - skillCapD), 0);
+-    }
+-    else if (currentSkill < artsSkill)
+-    {
+-        // If the player's skill is at or above the D cap but below the B+ cap
+-        // give enough bonus points to raise it to the B+ cap
+-        skillBonus += std::max(artsSkill - currentSkill, 0);
+-    }
++    // Arts temporarily project D training onto B+. E is the training floor.
++    // Use the same effective job as BuildingCharSkillsTable, including sync.
++    const auto level = PChar->GetMLevel();
++    const auto mainCap = battleutils::GetPlayerMaxSkill(SkillID, PChar->GetMJob(), level);
++    const auto cap = mainCap ? mainCap : battleutils::GetPlayerMaxSkill(SkillID, PChar->GetSJob(), PChar->GetSLevel());
++    const int trained = std::min<int>(PChar->RealSkills.skill[static_cast<int32>(SkillID)] / 10, cap);
++    const int arts = battleutils::PlayerRankCap(3, level);  // B+
++    const int d = battleutils::PlayerRankCap(9, level);
++    const int e = battleutils::PlayerRankCap(10, level);
++    skillBonus = static_cast<int16>(std::max(0, arts - d + std::clamp(trained, e, d) - trained));
+ 
+     if (PChar->StatusEffectContainer->HasStatusEffect({ xi::StatusEffect::LightArts, xi::StatusEffect::AddendumWhite }))
+     {
+@@ -3628,8 +3591,8 @@
+             PChar->WorkingSkills.skill[i] = 0x8000;
+             continue;
+         }
+-        uint16 maxMainSkill = battleutils::GetMaxSkill((xi::SkillType)i, PChar->GetMJob(), PChar->GetMLevel());
+-        uint16 maxSubSkill  = battleutils::GetMaxSkill((xi::SkillType)i, PChar->GetSJob(), PChar->GetSLevel());
++        uint16 maxMainSkill = battleutils::GetPlayerMaxSkill((xi::SkillType)i, PChar->GetMJob(), PChar->GetMLevel());
++        uint16 maxSubSkill  = battleutils::GetPlayerMaxSkill((xi::SkillType)i, PChar->GetSJob(), PChar->GetSLevel());
+         int16  skillBonus   = 0;
+ 
+         // apply arts bonuses
+@@ -3640,7 +3603,7 @@
+         else if (i >= static_cast<int32>(xi::SkillType::AutomatonMelee) && i <= static_cast<int32>(xi::SkillType::AutomatonMagic))
+         {
+             // TODO: does this need to change if you are /PUP?
+-            maxMainSkill = battleutils::GetMaxSkill(1, PChar->GetMLevel()); // A+ capped down to the Automaton's rating
++            maxMainSkill = battleutils::PlayerRankCap(1, PChar->GetMLevel()); // A+ capped down to the Automaton's rating
+         }
+ 
+         if (const auto skillMerit = meritNameSpace::GetSkillMerit(static_cast<xi::SkillType>(i)))
+@@ -3842,10 +3805,10 @@
+     if (((PChar->WorkingSkills.rank[rawSkillID] != 0) && !(PChar->WorkingSkills.skill[rawSkillID] & 0x8000)) || useSubSkill)
+     {
+         uint16 CurSkill     = PChar->RealSkills.skill[rawSkillID];
+-        uint16 MainCapSkill = battleutils::GetMaxSkill(SkillID, PChar->GetMJob(), PChar->GetMLevel());
+-        uint16 SubCapSkill  = battleutils::GetMaxSkill(SkillID, PChar->GetSJob(), PChar->GetSLevel());
+-        uint16 MainMaxSkill = battleutils::GetMaxSkill(SkillID, PChar->GetMJob(), std::min(PChar->GetMLevel(), lvl));
+-        uint16 SubMaxSkill  = battleutils::GetMaxSkill(SkillID, PChar->GetSJob(), std::min(PChar->GetSLevel(), lvl));
++        uint16 MainCapSkill = battleutils::GetPlayerMaxSkill(SkillID, PChar->GetMJob(), PChar->GetMLevel());
++        uint16 SubCapSkill  = battleutils::GetPlayerMaxSkill(SkillID, PChar->GetSJob(), PChar->GetSLevel());
++        uint16 MainMaxSkill = battleutils::GetPlayerMaxSkill(SkillID, PChar->GetMJob(), std::min(PChar->GetMLevel(), lvl));
++        uint16 SubMaxSkill  = battleutils::GetPlayerMaxSkill(SkillID, PChar->GetSJob(), std::min(PChar->GetSLevel(), lvl));
+         uint16 MaxSkill     = 0;
+         uint16 CapSkill     = 0;
+ 
+@@ -3887,7 +3850,7 @@
+         {
+             SkillUpChance *= ((100.0f + PChar->getMod(xi::Mod::COMBAT_SKILLUP_RATE)) / 100.0f);
+         }
+-        else if (rawSkillID >= 32 && rawSkillID <= 44)
++        else if (rawSkillID >= 32 && rawSkillID <= 45)
+         {
+             SkillUpChance *= ((100.0f + PChar->getMod(xi::Mod::MAGIC_SKILLUP_RATE)) / 100.0f);
+         }
+@@ -4784,10 +4747,12 @@
+ {
+     TracyZoneScoped;
+ 
+-    // TODO: Capacity Points cannot be gained in Abyssea or Reives.  In addition, Gates areas,
+-    //       Ra'Kaznar, Escha, and Reisenjima reduce party penalty for capacity points earned.
+-    xi::ZoneId zone     = PChar->loc.zone->GetID();
+-    uint8      mobLevel = PMob->GetMLevel();
++    const auto zone = PChar->loc.zone->GetID();
++    const int16 mobLevel = PMob->GetMLevel() + PMob->getMod(xi::Mod::EXP_LVL_MOD);
++    if (mobLevel < 75)
++    {
++        return;
++    }
+ 
+     PChar->ForAlliance(
+         [&PMob, &zone, &mobLevel](CBattleEntity* PPartyMember)
+@@ -4800,50 +4765,24 @@
+                 return;
+             }
+ 
+-            // FFXIclopedia: Monipulators earn no capacity points.
+-            if (PMember->m_PMonstrosity != nullptr || !hasKeyItem(PMember, xi::KeyItem::JobBreaker) || PMember->GetMLevel() < 99)
+-            {
+-                // Do not grant Capacity points without Job Breaker or Level 99
++            if (!PMember->PJobPoints->WantsCapacity() || distance(PMember->loc.p, PMob->loc.p) > 100)
++            {
+                 return;
+             }
+ 
+-            bool  chainActive = false;
+-            int16 levelDiff   = mobLevel - 99; // Passed previous 99 check, no need to calculate
+-
+-            // Capacity Chains are only granted for Mobs level 100+
+-            // Ref: https://www.bg-wiki.com/ffxi/Job_Points
+-            float capacityPoints = 0;
+-
+-            if (mobLevel > 99)
+-            {
+-                // Base Capacity Point formula derived from the table located at:
+-                // https://ffxiclopedia.fandom.com/wiki/Job_Points#Capacity_Points
+-                capacityPoints = 0.0089 * std::pow(levelDiff, 3) + 0.0533 * std::pow(levelDiff, 2) + 3.7439 * levelDiff + 89.7;
+-
+-                if (PMember->capacityChain.chainTime > timer::now() || PMember->capacityChain.chainTime == timer::time_point::min())
+-                {
+-                    chainActive = true;
+-
+-                    // TODO: Needs verification, pulled from: https://www.bluegartr.com/threads/120445-Job-Points-discussion?p=6138288&viewfull=1#post6138288
+-                    // Assumption: Chain0 is no bonus, Chains 10+ capped at 1.5 value, f(chain) = 1 + 0.05 * chain
+-                    float chainModifier = std::min(1 + 0.05 * PMember->capacityChain.chainNumber, 1.5);
+-                    capacityPoints *= chainModifier;
+-                }
+-                else
+-                {
+-                    // TODO: Capacity Chain Timer is reduced after Chain 30
+-                    PMember->capacityChain.chainTime   = timer::now() + 30s;
+-                    PMember->capacityChain.chainNumber = 1;
+-                }
+-
+-                if (chainActive)
+-                {
+-                    PMember->capacityChain.chainTime = timer::now() + 30s;
+-                }
+-
+-                capacityPoints = AddCapacityBonus(PMember, capacityPoints);
+-                AddCapacityPoints(PMember, PMob, capacityPoints, levelDiff, chainActive);
+-            }
++            const auto now = timer::now();
++            auto& chain = PMember->capacityChain;
++            const bool continuing = chain.chainTime > now;
++            if (!continuing)
++            {
++                chain.chainNumber = 0;
++            }
++            chain.chainTime = now + 30s;
++            const int16 levelDiff = mobLevel - 74;
++            const auto base = 3000 + 400 * std::min<int16>(mobLevel - 75, 10);
++            const auto bonus = 100 + 5 * std::min<int>(chain.chainNumber, 10);
++            const auto award = AddCapacityBonus(PMember, static_cast<uint16>(base * bonus / 100));
++            AddCapacityPoints(PMember, PMob, award, levelDiff, true);
+         });
+ }
+ 
+@@ -4919,16 +4858,17 @@
+ {
+     TracyZoneScoped;
+ 
+-    if (PChar->isDead())
++    if (PChar->isDead() || !PChar->PJobPoints->WantsCapacity())
+     {
+         return;
+     }
+ 
+-    capacityPoints = (uint32)(capacityPoints * hardcoreutils::rate(PChar, "map.EXP_RATE")); // XI: Forever Offline: the character's own rate (Steel / Silver, a hub visitor)
++    capacityPoints = static_cast<uint32>(std::clamp(capacityPoints * settings::get<float>("map.CAPACITY_RATE"),
++                                                   0.0f, 65535.0f));
+ 
+     if (capacityPoints > 0)
+     {
+-        // Capacity Chains start at lv100 mobs
++        // Only qualifying kills advance a Capacity Chain.
+         if (levelDiff >= 1 && isCapacityChain)
+         {
+             if (PChar->capacityChain.chainNumber != 0)
+@@ -5111,7 +5051,7 @@
+     bool   onLimitMode = false;
+ 
+     // Incase player de-levels to 74 on the field
+-    if (PChar->MeritMode && PChar->jobs.job[static_cast<uint8>(PChar->GetMJob())] > 74 && !expFromRaise)
++    if (PChar->MeritMode && !PChar->PJobPoints->CapacityOnly() && PChar->jobs.job[static_cast<uint8>(PChar->GetMJob())] > 74 && !expFromRaise)
+     {
+         onLimitMode = true;
+     }
+@@ -5127,6 +5067,11 @@
+     if (!allowLimitPoints || PChar->m_PMonstrosity)
+     {
+         onLimitMode = false;
++    }
++
++    if (onLimitMode && !expFromRaise && PChar->PJobPoints->CapacityOnly())
++    {
++        return;
+     }
+ 
+     // exp added from raise shouldn't display a message. Don't need a message for zero exp either
+@@ -7970,3 +7915,5 @@
+ }
+ 
+ }; // namespace charutils
++
++// Altonis world gate 4.1
+--- a/src/map/utils/itemutils.cpp
++++ b/src/map/utils/itemutils.cpp
+@@ -20,6 +20,8 @@
+ */
+ 
+ #include "itemutils.h"
++#include "charutils.h"
++#include <fstream>
+ 
+ #include "map_engine.h"
+ 
+@@ -243,6 +245,602 @@
+ 
+ namespace itemutils
+ {
++// Altonis 4.1. The original post-75 set (excluding existing 3.7 gear)
++// is built into this binary. A missing or incomplete world file cannot
++// accidentally unlock those IDs, even if an old database lowered a level.
++namespace
++{
++struct AltonisWorld
++{
++    int stage = -1;
++    std::array<uint8, MAX_ITEMID> access{};
++
++    AltonisWorld()
++    {
++        access.fill(1);
++        for (const auto& range : locked)
++        {
++            std::fill(access.begin() + range.first, access.begin() + range.second + 1, static_cast<uint8>(0));
++        }
++    }
++
++    static constexpr std::pair<uint16, uint16> locked[] = {
++        { 10240, 10249 }, { 10255, 10255 }, { 10272, 10292 }, { 10295, 10329 }, { 10346, 10373 },
++        { 10392, 10398 }, { 10400, 10428 }, { 10434, 10445 }, { 10448, 10448 }, { 10450, 10592 },
++        { 10597, 10598 }, { 10600, 10646 }, { 10650, 10795 }, { 10797, 10806 }, { 10814, 10842 },
++        { 10844, 10846 }, { 10864, 10874 }, { 10876, 10917 }, { 10924, 10947 }, { 10957, 11001 },
++        { 11003, 11008 }, { 11010, 11010 }, { 11012, 11041 }, { 11044, 11263 }, { 11359, 11363 },
++        { 11413, 11462 }, { 11503, 11527 }, { 11548, 11576 }, { 11591, 11623 }, { 11625, 11627 },
++        { 11637, 11653 }, { 11656, 11665 }, { 11667, 11787 }, { 11789, 11810 }, { 11813, 11852 },
++        { 11855, 11860 }, { 11863, 11955 }, { 11958, 11964 }, { 11969, 11987 }, { 12008, 12107 },
++        { 12318, 12318 }, { 12320, 12320 }, { 12345, 12345 }, { 12488, 12489 }, { 12492, 12493 },
++        { 12613, 12613 }, { 12620, 12620 }, { 12622, 12623 }, { 12741, 12741 }, { 12745, 12747 },
++        { 12846, 12846 }, { 12920, 12921 }, { 12997, 12997 }, { 12999, 13001 }, { 13053, 13053 },
++        { 13146, 13146 }, { 13573, 13573 }, { 13619, 13619 }, { 13759, 13760 }, { 13778, 13778 },
++        { 13791, 13792 }, { 13852, 13853 }, { 14041, 14042 }, { 14060, 14060 }, { 14085, 14085 },
++        { 14210, 14210 }, { 14241, 14241 }, { 14257, 14258 }, { 14282, 14282 }, { 14336, 14337 },
++        { 14364, 14365 }, { 14369, 14369 }, { 14631, 14631 }, { 14633, 14633 }, { 14635, 14635 },
++        { 14637, 14637 }, { 14639, 14639 }, { 14641, 14641 }, { 14643, 14643 }, { 14645, 14645 },
++        { 14868, 14868 }, { 14887, 14888 }, { 15019, 15020 }, { 15060, 15065 }, { 15426, 15430 },
++        { 15474, 15474 }, { 15527, 15527 }, { 15856, 15858 }, { 15909, 15910 }, { 15922, 15922 },
++        { 15959, 15960 }, { 16059, 16059 }, { 16189, 16210 }, { 16259, 16260 }, { 16308, 16309 },
++        { 16379, 16383 }, { 16427, 16428 }, { 16481, 16481 }, { 16485, 16485 }, { 16488, 16488 },
++        { 16498, 16498 }, { 16500, 16500 }, { 16504, 16504 }, { 16540, 16540 }, { 16582, 16582 },
++        { 16630, 16630 }, { 16654, 16654 }, { 16660, 16660 }, { 16662, 16662 }, { 16756, 16756 },
++        { 16843, 16843 }, { 16854, 16854 }, { 16963, 16963 }, { 16971, 16971 }, { 16977, 16977 },
++        { 17022, 17023 }, { 17047, 17047 }, { 17057, 17057 }, { 17066, 17066 }, { 17069, 17069 },
++        { 17077, 17079 }, { 17105, 17105 }, { 17110, 17110 }, { 17112, 17113 }, { 17118, 17118 },
++        { 17131, 17131 }, { 17185, 17185 }, { 17273, 17273 }, { 17358, 17358 }, { 17360, 17360 },
++        { 17363, 17363 }, { 17626, 17626 }, { 17664, 17664 }, { 17668, 17669 }, { 17801, 17801 },
++        { 17806, 17806 }, { 17808, 17808 }, { 17855, 17856 }, { 17874, 17875 }, { 17878, 17879 },
++        { 17881, 17881 }, { 17883, 17883 }, { 17893, 17904 }, { 17907, 17923 }, { 18265, 18265 },
++        { 18271, 18271 }, { 18277, 18277 }, { 18283, 18283 }, { 18289, 18289 }, { 18295, 18295 },
++        { 18301, 18301 }, { 18307, 18307 }, { 18313, 18313 }, { 18319, 18319 }, { 18325, 18325 },
++        { 18331, 18331 }, { 18337, 18337 }, { 18343, 18343 }, { 18349, 18349 }, { 18442, 18442 },
++        { 18454, 18463 }, { 18465, 18466 }, { 18470, 18480 }, { 18510, 18525 }, { 18532, 18544 },
++        { 18546, 18547 }, { 18551, 18562 }, { 18564, 18566 }, { 18571, 18580 }, { 18619, 18631 },
++        { 18634, 18635 }, { 18637, 18678 }, { 18774, 18834 }, { 18839, 18840 }, { 18875, 18878 },
++        { 18882, 18888 }, { 18891, 18911 }, { 18914, 18916 }, { 18921, 18940 }, { 18961, 18961 },
++        { 18963, 18968 }, { 19050, 19050 }, { 19052, 19099 }, { 19129, 19149 }, { 19164, 19180 },
++        { 19182, 19185 }, { 19187, 19199 }, { 19209, 19209 }, { 19247, 19250 }, { 19253, 19270 },
++        { 19282, 19282 }, { 19284, 19302 }, { 19309, 19318 }, { 19397, 19410 }, { 19412, 19744 },
++        { 19746, 19775 }, { 19777, 19803 }, { 19805, 19967 }, { 20480, 20487 }, { 20505, 20512 },
++        { 20515, 20531 }, { 20534, 20564 }, { 20579, 20581 }, { 20583, 20587 }, { 20592, 20592 },
++        { 20594, 20655 }, { 20663, 20664 }, { 20672, 20673 }, { 20677, 20683 }, { 20685, 20690 },
++        { 20695, 20712 }, { 20715, 20752 }, { 20754, 20780 }, { 20782, 20782 }, { 20785, 20833 },
++        { 20835, 20840 }, { 20842, 20867 }, { 20869, 20885 }, { 20887, 20887 }, { 20889, 20901 },
++        { 20903, 20908 }, { 20910, 20930 }, { 20932, 20932 }, { 20935, 20952 }, { 20954, 20975 },
++        { 20977, 21001 }, { 21003, 21022 }, { 21025, 21069 }, { 21071, 21073 }, { 21075, 21080 },
++        { 21082, 21085 }, { 21088, 21094 }, { 21099, 21105 }, { 21109, 21112 }, { 21115, 21116 },
++        { 21119, 21145 }, { 21147, 21152 }, { 21155, 21189 }, { 21191, 21224 }, { 21226, 21269 },
++        { 21273, 21279 }, { 21281, 21345 }, { 21348, 21368 }, { 21371, 21396 }, { 21398, 21433 },
++        { 21438, 21459 }, { 21464, 21473 }, { 21476, 21485 }, { 21488, 21490 }, { 21492, 21499 },
++        { 21504, 21507 }, { 21510, 21519 }, { 21521, 21529 }, { 21531, 21535 }, { 21539, 21541 },
++        { 21544, 21549 }, { 21554, 21557 }, { 21559, 21570 }, { 21573, 21600 }, { 21602, 21607 },
++        { 21610, 21615 }, { 21617, 21622 }, { 21625, 21633 }, { 21635, 21635 }, { 21637, 21637 },
++        { 21640, 21657 }, { 21659, 21660 }, { 21662, 21665 }, { 21667, 21677 }, { 21683, 21691 },
++        { 21694, 21712 }, { 21715, 21739 }, { 21746, 21758 }, { 21762, 21769 }, { 21772, 21785 },
++        { 21788, 21795 }, { 21804, 21806 }, { 21808, 21810 }, { 21812, 21816 }, { 21818, 21819 },
++        { 21822, 21837 }, { 21841, 21848 }, { 21854, 21859 }, { 21864, 21866 }, { 21869, 21872 },
++        { 21876, 21885 }, { 21887, 21899 }, { 21904, 21910 }, { 21912, 21912 }, { 21915, 21922 },
++        { 21925, 21932 }, { 21935, 21948 }, { 21952, 21956 }, { 21960, 21961 }, { 21963, 21964 },
++        { 21968, 21976 }, { 21979, 21986 }, { 21990, 21992 }, { 21998, 22002 }, { 22006, 22006 },
++        { 22015, 22016 }, { 22021, 22031 }, { 22033, 22038 }, { 22040, 22042 }, { 22054, 22058 },
++        { 22060, 22064 }, { 22074, 22088 }, { 22091, 22111 }, { 22113, 22123 }, { 22125, 22131 },
++        { 22133, 22145 }, { 22147, 22152 }, { 22155, 22164 }, { 22166, 22190 }, { 22194, 22238 },
++        { 22249, 22271 }, { 22276, 22281 }, { 22284, 22287 }, { 22289, 22311 }, { 23040, 23729 },
++        { 23732, 23736 }, { 23738, 23752 }, { 23755, 23789 }, { 23797, 23799 }, { 23861, 23861 },
++        { 23895, 24270 }, { 24274, 24312 }, { 24318, 24322 }, { 24328, 24332 }, { 24338, 24342 },
++        { 25414, 25536 }, { 25539, 25542 }, { 25545, 25584 }, { 25588, 25593 }, { 25600, 25603 },
++        { 25609, 25631 }, { 25634, 25636 }, { 25640, 25644 }, { 25653, 25656 }, { 25659, 25668 },
++        { 25680, 25710 }, { 25716, 25721 }, { 25727, 25733 }, { 25745, 25754 }, { 25760, 25767 },
++        { 25779, 25813 }, { 25818, 25837 }, { 25840, 25844 }, { 25849, 25849 }, { 25852, 25856 },
++        { 25858, 25863 }, { 25865, 25908 }, { 25920, 25938 }, { 25940, 25998 }, { 26000, 26023 },
++        { 26026, 26043 }, { 26078, 26120 }, { 26160, 26163 }, { 26165, 26165 }, { 26170, 26218 },
++        { 26220, 26221 }, { 26225, 26236 }, { 26240, 26270 }, { 26274, 26276 }, { 26320, 26329 },
++        { 26331, 26351 }, { 26353, 26367 }, { 26400, 26403 }, { 26413, 26413 }, { 26417, 26417 },
++        { 26419, 26421 }, { 26487, 26488 }, { 26491, 26495 }, { 26498, 26503 }, { 26525, 26544 },
++        { 26624, 26663 }, { 26668, 26692 }, { 26695, 26702 }, { 26709, 26716 }, { 26721, 26727 },
++        { 26731, 26737 }, { 26740, 26787 }, { 26790, 26797 }, { 26800, 26839 }, { 26844, 26888 },
++        { 26891, 26945 }, { 26947, 26953 }, { 26958, 26963 }, { 26969, 26973 }, { 26976, 27015 },
++        { 27020, 27109 }, { 27113, 27143 }, { 27146, 27191 }, { 27196, 27280 }, { 27282, 27289 },
++        { 27295, 27295 }, { 27298, 27324 }, { 27328, 27367 }, { 27372, 27454 }, { 27457, 27464 },
++        { 27466, 27466 }, { 27469, 27499 }, { 27502, 27509 }, { 27511, 27518 }, { 27521, 27549 },
++        { 27552, 27555 }, { 27557, 27592 }, { 27594, 27596 }, { 27600, 27622 }, { 27624, 27624 },
++        { 27627, 27627 }, { 27629, 27630 }, { 27633, 27645 }, { 27648, 27657 }, { 27663, 27704 },
++        { 27708, 27713 }, { 27719, 27725 }, { 27728, 27732 }, { 27735, 27754 }, { 27761, 27764 },
++        { 27766, 27785 }, { 27788, 27797 }, { 27807, 27848 }, { 27851, 27853 }, { 27856, 27858 },
++        { 27861, 27865 }, { 27868, 27871 }, { 27874, 27878 }, { 27881, 27884 }, { 27886, 27897 },
++        { 27907, 27910 }, { 27912, 27922 }, { 27924, 27925 }, { 27928, 27937 }, { 27943, 27984 },
++        { 27987, 28022 }, { 28025, 28032 }, { 28034, 28044 }, { 28046, 28059 }, { 28061, 28062 },
++        { 28064, 28065 }, { 28068, 28080 }, { 28090, 28131 }, { 28134, 28146 }, { 28148, 28148 },
++        { 28151, 28174 }, { 28176, 28184 }, { 28188, 28201 }, { 28203, 28205 }, { 28208, 28217 },
++        { 28223, 28264 }, { 28273, 28301 }, { 28304, 28323 }, { 28327, 28340 }, { 28342, 28345 },
++        { 28350, 28369 }, { 28374, 28381 }, { 28383, 28389 }, { 28394, 28418 }, { 28420, 28424 },
++        { 28426, 28443 }, { 28445, 28453 }, { 28455, 28487 }, { 28489, 28496 }, { 28498, 28508 },
++        { 28512, 28527 }, { 28530, 28539 }, { 28542, 28561 }, { 28563, 28566 }, { 28569, 28569 },
++        { 28571, 28584 }, { 28588, 28649 }, { 28654, 28654 }, { 28656, 28660 }, { 28662, 28669 },
++        { 28671, 28671 },
++    };
++};
++
++AltonisWorld currentWorld;
++
++auto loadAltonisWorld() -> bool
++{
++    currentWorld = AltonisWorld{};
++    std::ifstream in("./modules/world41/policy.txt");
++    std::string version;
++    int stage = -1;
++    int count = -1;
++    if (!(in >> version >> stage >> count) || version != "ALTONIS41" ||
++        (stage < 0 || stage > 5) || count < 0 || count >= MAX_ITEMID || (stage == 0) != (count == 0))
++    {
++        return false;
++    }
++
++    auto staged = currentWorld;
++    for (int i = 0; i < count; ++i)
++    {
++        int id = 0;
++        int freeGear = -1;
++        if (!(in >> id >> freeGear) || id <= 0 || id >= MAX_ITEMID ||
++            staged.access[id] != 0 || (freeGear != 0 && freeGear != 1))
++        {
++            return false;
++        }
++        staged.access[id] = freeGear ? 3 : 2;
++    }
++    std::string end;
++    if (!(in >> end) || end != "END" || (in >> version) || !in.eof())
++    {
++        return false;
++    }
++
++    // Altonis finale 4.2. Require the exact reviewed cumulative roster.
++    if (stage >= 2)
++    {
++        constexpr std::array expectedCounts{ 0, 322, 1024, 1567, 2408, 3060 };
++        if (count != expectedCounts[stage])
++        {
++            return false;
++        }
++        static constexpr std::pair<uint16, uint8> expected[] = {
++            { 10650, 2 }, { 10651, 2 }, { 10652, 2 }, { 10653, 2 }, { 10654, 2 }, { 10655, 2 }, { 10656, 2 }, { 10657, 2 }, 
++            { 10658, 2 }, { 10659, 2 }, { 10660, 2 }, { 10661, 2 }, { 10662, 2 }, { 10663, 2 }, { 10664, 2 }, { 10665, 2 }, 
++            { 10666, 2 }, { 10667, 2 }, { 10668, 2 }, { 10669, 2 }, { 10670, 2 }, { 10671, 2 }, { 10672, 2 }, { 10673, 2 }, 
++            { 10674, 2 }, { 10675, 2 }, { 10676, 2 }, { 10677, 2 }, { 10678, 2 }, { 10679, 2 }, { 10680, 2 }, { 10681, 2 }, 
++            { 10682, 2 }, { 10683, 2 }, { 10684, 2 }, { 10685, 2 }, { 10686, 2 }, { 10687, 2 }, { 10688, 2 }, { 10689, 2 }, 
++            { 10690, 2 }, { 10691, 2 }, { 10692, 2 }, { 10693, 2 }, { 10694, 2 }, { 10695, 2 }, { 10696, 2 }, { 10697, 2 }, 
++            { 10698, 2 }, { 10699, 2 }, { 10700, 2 }, { 10701, 2 }, { 10702, 2 }, { 10703, 2 }, { 10704, 2 }, { 10705, 2 }, 
++            { 10706, 2 }, { 10707, 2 }, { 10708, 2 }, { 10709, 2 }, { 10710, 2 }, { 10711, 2 }, { 10712, 2 }, { 10713, 2 }, 
++            { 10714, 2 }, { 10715, 2 }, { 10716, 2 }, { 10717, 2 }, { 10718, 2 }, { 10719, 2 }, { 10720, 2 }, { 10721, 2 }, 
++            { 10722, 2 }, { 10723, 2 }, { 10724, 2 }, { 10725, 2 }, { 10726, 2 }, { 10727, 2 }, { 10728, 2 }, { 10729, 2 }, 
++            { 10730, 2 }, { 10731, 2 }, { 10732, 2 }, { 10733, 2 }, { 10734, 2 }, { 10735, 2 }, { 10736, 2 }, { 10737, 2 }, 
++            { 10738, 2 }, { 10739, 2 }, { 10740, 2 }, { 10741, 2 }, { 10742, 2 }, { 10743, 2 }, { 10744, 2 }, { 10745, 2 }, 
++            { 10746, 2 }, { 10747, 2 }, { 10748, 2 }, { 10749, 2 }, { 11359, 2 }, { 11360, 2 }, { 11361, 2 }, { 11413, 3 }, 
++            { 11414, 3 }, { 11415, 3 }, { 11416, 2 }, { 11417, 2 }, { 11418, 2 }, { 11419, 2 }, { 11420, 2 }, { 11421, 2 }, 
++            { 11430, 2 }, { 11431, 2 }, { 11432, 2 }, { 11433, 2 }, { 11434, 2 }, { 11503, 3 }, { 11504, 3 }, { 11505, 3 }, 
++            { 11506, 2 }, { 11507, 2 }, { 11508, 2 }, { 11509, 2 }, { 11510, 2 }, { 11512, 2 }, { 11513, 2 }, { 11514, 2 }, 
++            { 11515, 2 }, { 11516, 2 }, { 11517, 2 }, { 11518, 2 }, { 11519, 2 }, { 11520, 2 }, { 11521, 2 }, { 11522, 2 }, 
++            { 11524, 2 }, { 11525, 2 }, { 11526, 2 }, { 11527, 2 }, { 11548, 2 }, { 11549, 2 }, { 11550, 2 }, { 11551, 2 }, 
++            { 11552, 2 }, { 11553, 2 }, { 11556, 2 }, { 11557, 2 }, { 11558, 2 }, { 11559, 2 }, { 11561, 2 }, { 11562, 2 }, 
++            { 11563, 2 }, { 11564, 2 }, { 11604, 2 }, { 11605, 2 }, { 11606, 2 }, { 11608, 2 }, { 11621, 2 }, { 11623, 2 }, 
++            { 11637, 2 }, { 11638, 2 }, { 11640, 2 }, { 11641, 2 }, { 11642, 2 }, { 11643, 2 }, { 11647, 2 }, { 11648, 2 }, 
++            { 11649, 2 }, { 11650, 2 }, { 11664, 3 }, { 11665, 3 }, { 11694, 2 }, { 11695, 2 }, { 11696, 2 }, { 11728, 2 }, 
++            { 11729, 2 }, { 11730, 2 }, { 11731, 2 }, { 11732, 2 }, { 11733, 2 }, { 11734, 2 }, { 11735, 2 }, { 11740, 2 }, 
++            { 11741, 2 }, { 11742, 2 }, { 11743, 2 }, { 11744, 2 }, { 11745, 2 }, { 11752, 2 }, { 11753, 2 }, { 11754, 2 }, 
++            { 11784, 2 }, { 11785, 2 }, { 11786, 2 }, { 11787, 2 }, { 11884, 2 }, { 11885, 2 }, { 11886, 2 }, { 11934, 2 }, 
++            { 11935, 2 }, { 11936, 2 }, { 11937, 2 }, { 12320, 2 }, { 12741, 2 }, { 12745, 3 }, { 12746, 3 }, { 12747, 3 }, 
++            { 12920, 2 }, { 12921, 2 }, { 12997, 2 }, { 12999, 2 }, { 13000, 2 }, { 13001, 2 }, { 13573, 2 }, { 13759, 3 }, 
++            { 13760, 3 }, { 13778, 3 }, { 13791, 2 }, { 14041, 2 }, { 14060, 2 }, { 14085, 2 }, { 14210, 3 }, { 14257, 3 }, 
++            { 14258, 3 }, { 14337, 2 }, { 14365, 2 }, { 14887, 2 }, { 14888, 2 }, { 15019, 2 }, { 15020, 2 }, { 15060, 2 }, 
++            { 15426, 2 }, { 15427, 2 }, { 15429, 2 }, { 15430, 2 }, { 15474, 2 }, { 16059, 2 }, { 16190, 2 }, { 16210, 2 }, 
++            { 16379, 2 }, { 16381, 2 }, { 16428, 2 }, { 16488, 2 }, { 16540, 2 }, { 16654, 2 }, { 17047, 2 }, { 17066, 2 }, 
++            { 17113, 2 }, { 17185, 2 }, { 17626, 2 }, { 17808, 2 }, { 17855, 2 }, { 17856, 2 }, { 18454, 2 }, { 18455, 2 }, 
++            { 18456, 2 }, { 18510, 2 }, { 18513, 2 }, { 18514, 2 }, { 18532, 2 }, { 18533, 2 }, { 18619, 2 }, { 18620, 2 }, 
++            { 18776, 2 }, { 18778, 2 }, { 18801, 2 }, { 18802, 2 }, { 18803, 2 }, { 18833, 2 }, { 18834, 2 }, { 18891, 2 }, 
++            { 18892, 2 }, { 18893, 2 }, { 18894, 2 }, { 18961, 2 }, { 18966, 2 }, { 18967, 2 }, { 18968, 2 }, { 19052, 2 }, 
++            { 19053, 2 }, { 19054, 2 }, { 19055, 2 }, { 19056, 2 }, { 19057, 2 }, { 19058, 2 }, { 19059, 2 }, { 19129, 2 }, 
++            { 19130, 2 }, { 19131, 2 }, { 19167, 2 }, { 19187, 2 }, { 19189, 2 }, { 19190, 2 }, { 19191, 2 }, { 19193, 2 }, 
++            { 19194, 2 }, { 19249, 2 }, { 19250, 2 }, { 19257, 2 }, { 19258, 2 }, { 19259, 2 }, { 19261, 2 }, { 19282, 2 }, 
++            { 19287, 2 }, { 19288, 2 }, { 19289, 2 }, { 19312, 2 }, { 19313, 2 }, { 19314, 2 }, { 19315, 2 }, { 19316, 2 }, 
++            { 23083, 2 }, { 23084, 2 }, { 23150, 2 }, { 23151, 2 }, { 23217, 2 }, { 23218, 2 }, { 23284, 2 }, { 23285, 2 }, 
++            { 23351, 2 }, { 23352, 2 }, { 10754, 2 }, { 10755, 2 }, { 10756, 2 }, { 10757, 2 }, { 10758, 2 }, { 10759, 2 }, 
++            { 10760, 2 }, { 10761, 2 }, { 10817, 2 }, { 10818, 2 }, { 10932, 2 }, { 10933, 2 }, { 10940, 2 }, { 10941, 2 }, 
++            { 10942, 2 }, { 10943, 2 }, { 10944, 2 }, { 10972, 2 }, { 10973, 2 }, { 10974, 2 }, { 10975, 2 }, { 10983, 2 }, 
++            { 10984, 2 }, { 11030, 2 }, { 11031, 2 }, { 11032, 2 }, { 11064, 2 }, { 11065, 2 }, { 11066, 2 }, { 11067, 2 }, 
++            { 11068, 2 }, { 11069, 2 }, { 11070, 2 }, { 11071, 2 }, { 11072, 2 }, { 11073, 2 }, { 11074, 2 }, { 11075, 2 }, 
++            { 11076, 2 }, { 11077, 2 }, { 11078, 2 }, { 11079, 2 }, { 11080, 2 }, { 11081, 2 }, { 11082, 2 }, { 11083, 2 }, 
++            { 11084, 2 }, { 11085, 2 }, { 11086, 2 }, { 11087, 2 }, { 11088, 2 }, { 11089, 2 }, { 11090, 2 }, { 11091, 2 }, 
++            { 11092, 2 }, { 11093, 2 }, { 11094, 2 }, { 11095, 2 }, { 11096, 2 }, { 11097, 2 }, { 11098, 2 }, { 11099, 2 }, 
++            { 11100, 2 }, { 11101, 2 }, { 11102, 2 }, { 11103, 2 }, { 11104, 2 }, { 11105, 2 }, { 11106, 2 }, { 11107, 2 }, 
++            { 11108, 2 }, { 11109, 2 }, { 11110, 2 }, { 11111, 2 }, { 11112, 2 }, { 11113, 2 }, { 11114, 2 }, { 11115, 2 }, 
++            { 11116, 2 }, { 11117, 2 }, { 11118, 2 }, { 11119, 2 }, { 11120, 2 }, { 11121, 2 }, { 11122, 2 }, { 11123, 2 }, 
++            { 11124, 2 }, { 11125, 2 }, { 11126, 2 }, { 11127, 2 }, { 11128, 2 }, { 11129, 2 }, { 11130, 2 }, { 11131, 2 }, 
++            { 11132, 2 }, { 11133, 2 }, { 11134, 2 }, { 11135, 2 }, { 11136, 2 }, { 11137, 2 }, { 11138, 2 }, { 11139, 2 }, 
++            { 11140, 2 }, { 11141, 2 }, { 11142, 2 }, { 11143, 2 }, { 11144, 2 }, { 11145, 2 }, { 11146, 2 }, { 11147, 2 }, 
++            { 11148, 2 }, { 11149, 2 }, { 11150, 2 }, { 11151, 2 }, { 11152, 2 }, { 11153, 2 }, { 11154, 2 }, { 11155, 2 }, 
++            { 11156, 2 }, { 11157, 2 }, { 11158, 2 }, { 11159, 2 }, { 11160, 2 }, { 11161, 2 }, { 11162, 2 }, { 11163, 2 }, 
++            { 11164, 2 }, { 11165, 2 }, { 11166, 2 }, { 11167, 2 }, { 11168, 2 }, { 11169, 2 }, { 11170, 2 }, { 11171, 2 }, 
++            { 11172, 2 }, { 11173, 2 }, { 11174, 2 }, { 11175, 2 }, { 11176, 2 }, { 11177, 2 }, { 11178, 2 }, { 11179, 2 }, 
++            { 11180, 2 }, { 11181, 2 }, { 11182, 2 }, { 11183, 2 }, { 11184, 2 }, { 11185, 2 }, { 11186, 2 }, { 11187, 2 }, 
++            { 11188, 2 }, { 11189, 2 }, { 11190, 2 }, { 11191, 2 }, { 11192, 2 }, { 11193, 2 }, { 11194, 2 }, { 11195, 2 }, 
++            { 11196, 2 }, { 11197, 2 }, { 11198, 2 }, { 11199, 2 }, { 11200, 2 }, { 11201, 2 }, { 11202, 2 }, { 11203, 2 }, 
++            { 11204, 2 }, { 11205, 2 }, { 11206, 2 }, { 11207, 2 }, { 11208, 2 }, { 11209, 2 }, { 11210, 2 }, { 11211, 2 }, 
++            { 11212, 2 }, { 11213, 2 }, { 11214, 2 }, { 11215, 2 }, { 11216, 2 }, { 11217, 2 }, { 11218, 2 }, { 11219, 2 }, 
++            { 11220, 2 }, { 11221, 2 }, { 11222, 2 }, { 11223, 2 }, { 11224, 2 }, { 11225, 2 }, { 11226, 2 }, { 11227, 2 }, 
++            { 11228, 2 }, { 11229, 2 }, { 11230, 2 }, { 11231, 2 }, { 11232, 2 }, { 11233, 2 }, { 11234, 2 }, { 11235, 2 }, 
++            { 11236, 2 }, { 11237, 2 }, { 11238, 2 }, { 11239, 2 }, { 11240, 2 }, { 11241, 2 }, { 11242, 2 }, { 11243, 2 }, 
++            { 11244, 2 }, { 11245, 2 }, { 11246, 2 }, { 11247, 2 }, { 11248, 2 }, { 11249, 2 }, { 11250, 2 }, { 11251, 2 }, 
++            { 11252, 2 }, { 11253, 2 }, { 11254, 2 }, { 11255, 2 }, { 11256, 2 }, { 11257, 2 }, { 11258, 2 }, { 11259, 2 }, 
++            { 11260, 2 }, { 11261, 2 }, { 11262, 2 }, { 11263, 2 }, { 11362, 2 }, { 11363, 2 }, { 11444, 2 }, { 11445, 2 }, 
++            { 11446, 2 }, { 11456, 2 }, { 11461, 2 }, { 11554, 2 }, { 11555, 2 }, { 11572, 2 }, { 11573, 2 }, { 11574, 2 }, 
++            { 11591, 2 }, { 11592, 2 }, { 11593, 2 }, { 11594, 2 }, { 11595, 2 }, { 11596, 2 }, { 11597, 2 }, { 11598, 2 }, 
++            { 11599, 2 }, { 11600, 2 }, { 11601, 2 }, { 11602, 2 }, { 11603, 2 }, { 11615, 2 }, { 11616, 2 }, { 11617, 2 }, 
++            { 11618, 2 }, { 11619, 2 }, { 11620, 2 }, { 11625, 2 }, { 11626, 2 }, { 11627, 2 }, { 11651, 2 }, { 11652, 2 }, 
++            { 11653, 2 }, { 11670, 2 }, { 11671, 2 }, { 11672, 2 }, { 11673, 2 }, { 11674, 2 }, { 11697, 2 }, { 11698, 2 }, 
++            { 11699, 2 }, { 11700, 2 }, { 11701, 2 }, { 11702, 2 }, { 11703, 2 }, { 11704, 2 }, { 11705, 2 }, { 11706, 2 }, 
++            { 11707, 2 }, { 11708, 2 }, { 11709, 2 }, { 11710, 2 }, { 11711, 2 }, { 11712, 2 }, { 11713, 2 }, { 11714, 2 }, 
++            { 11715, 2 }, { 11716, 2 }, { 11717, 2 }, { 11718, 2 }, { 11719, 2 }, { 11720, 2 }, { 11721, 2 }, { 11722, 2 }, 
++            { 11736, 2 }, { 11737, 2 }, { 11738, 2 }, { 11739, 2 }, { 11750, 2 }, { 11751, 2 }, { 11755, 2 }, { 11756, 2 }, 
++            { 11757, 2 }, { 11758, 2 }, { 11759, 2 }, { 11760, 2 }, { 11761, 2 }, { 11762, 2 }, { 11772, 2 }, { 11773, 2 }, 
++            { 11774, 2 }, { 11775, 2 }, { 11776, 2 }, { 11777, 2 }, { 11798, 2 }, { 11799, 2 }, { 11800, 2 }, { 11801, 2 }, 
++            { 11816, 2 }, { 11817, 2 }, { 11818, 2 }, { 11819, 2 }, { 11820, 2 }, { 11821, 2 }, { 11843, 2 }, { 11896, 2 }, 
++            { 11897, 2 }, { 11898, 2 }, { 11899, 2 }, { 11900, 2 }, { 11901, 2 }, { 11902, 2 }, { 11903, 2 }, { 11904, 2 }, 
++            { 11905, 2 }, { 11906, 2 }, { 11907, 2 }, { 11908, 2 }, { 11909, 2 }, { 11910, 2 }, { 11918, 2 }, { 11919, 2 }, 
++            { 11923, 2 }, { 11924, 2 }, { 11947, 2 }, { 11948, 2 }, { 11949, 2 }, { 12008, 2 }, { 12009, 2 }, { 12010, 2 }, 
++            { 12011, 2 }, { 12012, 2 }, { 12013, 2 }, { 12014, 2 }, { 12015, 2 }, { 12016, 2 }, { 12017, 2 }, { 12018, 2 }, 
++            { 12019, 2 }, { 12020, 2 }, { 12021, 2 }, { 12022, 2 }, { 12023, 2 }, { 12024, 2 }, { 12025, 2 }, { 12026, 2 }, 
++            { 12027, 2 }, { 12028, 2 }, { 12029, 2 }, { 12030, 2 }, { 12031, 2 }, { 12032, 2 }, { 12033, 2 }, { 12034, 2 }, 
++            { 12035, 2 }, { 12036, 2 }, { 12037, 2 }, { 12038, 2 }, { 12039, 2 }, { 12040, 2 }, { 12041, 2 }, { 12042, 2 }, 
++            { 12043, 2 }, { 12044, 2 }, { 12045, 2 }, { 12046, 2 }, { 12047, 2 }, { 12048, 2 }, { 12049, 2 }, { 12050, 2 }, 
++            { 12051, 2 }, { 12052, 2 }, { 12053, 2 }, { 12054, 2 }, { 12055, 2 }, { 12056, 2 }, { 12057, 2 }, { 12058, 2 }, 
++            { 12059, 2 }, { 12060, 2 }, { 12061, 2 }, { 12062, 2 }, { 12063, 2 }, { 12064, 2 }, { 12065, 2 }, { 12066, 2 }, 
++            { 12067, 2 }, { 12068, 2 }, { 12069, 2 }, { 12070, 2 }, { 12071, 2 }, { 12072, 2 }, { 12073, 2 }, { 12074, 2 }, 
++            { 12075, 2 }, { 12076, 2 }, { 12077, 2 }, { 12078, 2 }, { 12079, 2 }, { 12080, 2 }, { 12081, 2 }, { 12082, 2 }, 
++            { 12083, 2 }, { 12084, 2 }, { 12085, 2 }, { 12086, 2 }, { 12087, 2 }, { 12088, 2 }, { 12089, 2 }, { 12090, 2 }, 
++            { 12091, 2 }, { 12092, 2 }, { 12093, 2 }, { 12094, 2 }, { 12095, 2 }, { 12096, 2 }, { 12097, 2 }, { 12098, 2 }, 
++            { 12099, 2 }, { 12100, 2 }, { 12101, 2 }, { 12102, 2 }, { 12103, 2 }, { 12104, 2 }, { 12105, 2 }, { 12106, 2 }, 
++            { 12107, 2 }, { 12318, 2 }, { 12345, 2 }, { 14241, 2 }, { 15909, 2 }, { 15910, 2 }, { 15959, 2 }, { 15960, 2 }, 
++            { 16192, 2 }, { 16193, 2 }, { 16195, 2 }, { 16196, 2 }, { 16197, 2 }, { 16203, 2 }, { 16204, 2 }, { 16205, 2 }, 
++            { 16206, 2 }, { 16207, 2 }, { 16208, 2 }, { 16209, 2 }, { 16259, 2 }, { 16260, 2 }, { 16308, 2 }, { 16309, 2 }, 
++            { 16843, 2 }, { 16854, 2 }, { 17069, 2 }, { 17077, 2 }, { 17078, 2 }, { 17079, 2 }, { 17105, 2 }, { 17110, 2 }, 
++            { 17358, 2 }, { 17669, 2 }, { 17801, 2 }, { 17806, 2 }, { 18265, 2 }, { 18271, 2 }, { 18277, 2 }, { 18283, 2 }, 
++            { 18289, 2 }, { 18295, 2 }, { 18301, 2 }, { 18307, 2 }, { 18313, 2 }, { 18319, 2 }, { 18325, 2 }, { 18331, 2 }, 
++            { 18337, 2 }, { 18343, 2 }, { 18349, 2 }, { 18473, 2 }, { 18474, 2 }, { 18475, 2 }, { 18476, 2 }, { 18477, 2 }, 
++            { 18478, 2 }, { 18479, 2 }, { 18480, 2 }, { 18515, 2 }, { 18516, 2 }, { 18519, 2 }, { 18534, 2 }, { 18535, 2 }, 
++            { 18536, 2 }, { 18541, 2 }, { 18551, 2 }, { 18552, 2 }, { 18553, 2 }, { 18554, 2 }, { 18574, 2 }, { 18575, 2 }, 
++            { 18577, 2 }, { 18578, 2 }, { 18579, 2 }, { 18623, 2 }, { 18637, 2 }, { 18638, 2 }, { 18639, 2 }, { 18640, 2 }, 
++            { 18641, 2 }, { 18642, 2 }, { 18643, 2 }, { 18644, 2 }, { 18645, 2 }, { 18646, 2 }, { 18647, 2 }, { 18648, 2 }, 
++            { 18649, 2 }, { 18650, 2 }, { 18651, 2 }, { 18652, 2 }, { 18653, 2 }, { 18654, 2 }, { 18655, 2 }, { 18656, 2 }, 
++            { 18657, 2 }, { 18658, 2 }, { 18659, 2 }, { 18660, 2 }, { 18661, 2 }, { 18662, 2 }, { 18663, 2 }, { 18664, 2 }, 
++            { 18779, 2 }, { 18780, 2 }, { 18781, 2 }, { 18804, 2 }, { 18805, 2 }, { 18811, 2 }, { 18895, 2 }, { 18896, 2 }, 
++            { 18897, 2 }, { 18898, 2 }, { 18899, 2 }, { 18900, 2 }, { 18903, 2 }, { 19060, 2 }, { 19061, 2 }, { 19062, 2 }, 
++            { 19063, 2 }, { 19064, 2 }, { 19065, 2 }, { 19066, 2 }, { 19067, 2 }, { 19068, 2 }, { 19069, 2 }, { 19070, 2 }, 
++            { 19071, 2 }, { 19072, 2 }, { 19073, 2 }, { 19074, 2 }, { 19075, 2 }, { 19076, 2 }, { 19077, 2 }, { 19078, 2 }, 
++            { 19079, 2 }, { 19080, 2 }, { 19081, 2 }, { 19082, 2 }, { 19083, 2 }, { 19084, 2 }, { 19085, 2 }, { 19086, 2 }, 
++            { 19087, 2 }, { 19088, 2 }, { 19089, 2 }, { 19090, 2 }, { 19091, 2 }, { 19092, 2 }, { 19093, 2 }, { 19094, 2 }, 
++            { 19095, 2 }, { 19096, 2 }, { 19097, 2 }, { 19098, 2 }, { 19099, 2 }, { 19132, 2 }, { 19133, 2 }, { 19134, 2 }, 
++            { 19135, 2 }, { 19136, 2 }, { 19137, 2 }, { 19141, 2 }, { 19169, 2 }, { 19247, 2 }, { 19253, 2 }, { 19254, 2 }, 
++            { 19255, 2 }, { 19256, 2 }, { 19260, 2 }, { 19291, 2 }, { 19292, 2 }, { 19295, 2 }, { 19397, 2 }, { 19398, 2 }, 
++            { 19399, 2 }, { 19400, 2 }, { 19401, 2 }, { 19402, 2 }, { 19403, 2 }, { 19404, 2 }, { 19405, 2 }, { 19406, 2 }, 
++            { 19407, 2 }, { 19408, 2 }, { 19409, 2 }, { 19410, 2 }, { 19456, 2 }, { 19457, 2 }, { 19458, 2 }, { 19459, 2 }, 
++            { 19460, 2 }, { 19461, 2 }, { 19462, 2 }, { 19463, 2 }, { 19464, 2 }, { 19465, 2 }, { 19466, 2 }, { 19467, 2 }, 
++            { 19468, 2 }, { 19469, 2 }, { 19534, 2 }, { 19535, 2 }, { 19536, 2 }, { 19537, 2 }, { 19538, 2 }, { 19539, 2 }, 
++            { 19540, 2 }, { 19541, 2 }, { 19542, 2 }, { 19543, 2 }, { 19544, 2 }, { 19545, 2 }, { 19546, 2 }, { 19547, 2 }, 
++            { 19612, 2 }, { 19613, 2 }, { 19614, 2 }, { 19615, 2 }, { 19616, 2 }, { 19617, 2 }, { 19618, 2 }, { 19619, 2 }, 
++            { 19620, 2 }, { 19621, 2 }, { 19622, 2 }, { 19623, 2 }, { 19624, 2 }, { 19625, 2 }, { 19626, 2 }, { 19627, 2 }, 
++            { 19628, 2 }, { 19629, 2 }, { 19630, 2 }, { 19631, 2 }, { 19730, 2 }, { 19731, 2 }, { 19732, 2 }, { 19738, 2 }, 
++            { 19762, 2 }, { 19763, 2 }, { 19764, 2 }, { 19765, 2 }, { 19767, 2 }, { 19790, 2 }, { 26780, 2 }, { 26782, 2 }, 
++            { 26938, 2 }, { 26940, 2 }, { 27092, 2 }, { 27094, 2 }, { 27277, 2 }, { 27279, 2 }, { 27451, 2 }, { 27453, 2 }, 
++        };
++        for (const auto& entry : expected)
++        {
++            if (staged.access[entry.first] != entry.second) return false;
++        }
++    }
++    // Altonis Opening 4.3.2
++    if (stage >= 3)
++    {
++        static constexpr uint16 opening[] = {
++            20540, 20543, 20546, 20553, 20624, 20630, 20634, 20641, 20726, 20731, 20736, 20742,
++            20766, 20768, 20775, 20787, 20817, 20820, 20824, 20826, 20833, 20865, 20870, 20872,
++            20877, 20908, 20915, 20917, 20924, 20954, 20958, 20961, 20967, 20992, 20998, 21004,
++            21013, 21044, 21047, 21051, 21058, 21119, 21125, 21126, 21132, 21182, 21183, 21186,
++            21194, 21195, 21208, 21209, 21231, 21233, 21236, 21242, 21251, 21253, 21281, 21286,
++            21294, 21302, 21316, 21331, 21334, 21355, 21383, 21384, 21385, 21386, 21405, 21426,
++            21428, 21453, 22260, 26624, 26626, 26628, 26630, 26632, 26634, 26636, 26638, 26640,
++            26642, 26644, 26646, 26648, 26650, 26652, 26654, 26656, 26658, 26660, 26662, 26740,
++            26742, 26744, 26746, 26748, 26750, 26752, 26754, 26756, 26758, 26760, 26762, 26764,
++            26766, 26768, 26770, 26772, 26774, 26776, 26778, 26800, 26802, 26804, 26806, 26808,
++            26810, 26812, 26814, 26816, 26818, 26820, 26822, 26824, 26826, 26828, 26830, 26832,
++            26834, 26836, 26838, 26898, 26900, 26902, 26904, 26906, 26908, 26910, 26912, 26914,
++            26916, 26918, 26920, 26922, 26924, 26926, 26928, 26930, 26932, 26934, 26936, 26976,
++            26978, 26980, 26982, 26984, 26986, 26988, 26990, 26992, 26994, 26996, 26998, 27000,
++            27002, 27004, 27006, 27008, 27010, 27012, 27014, 27052, 27054, 27056, 27058, 27060,
++            27062, 27064, 27066, 27068, 27070, 27072, 27074, 27076, 27078, 27080, 27082, 27084,
++            27086, 27088, 27090, 27152, 27154, 27156, 27158, 27160, 27162, 27164, 27166, 27168,
++            27170, 27172, 27174, 27176, 27178, 27180, 27182, 27184, 27186, 27188, 27190, 27237,
++            27239, 27241, 27243, 27245, 27247, 27249, 27251, 27253, 27255, 27257, 27259, 27261,
++            27263, 27265, 27267, 27269, 27271, 27273, 27275, 27328, 27330, 27332, 27334, 27336,
++            27338, 27340, 27342, 27344, 27346, 27348, 27350, 27352, 27354, 27356, 27358, 27360,
++            27362, 27364, 27366, 27411, 27413, 27415, 27417, 27419, 27421, 27423, 27425, 27427,
++            27429, 27431, 27433, 27435, 27437, 27439, 27441, 27443, 27445, 27447, 27449, 27663,
++            27664, 27665, 27666, 27667, 27668, 27669, 27670, 27671, 27672, 27673, 27674, 27675,
++            27676, 27677, 27678, 27679, 27680, 27681, 27682, 27683, 27736, 27737, 27738, 27739,
++            27740, 27741, 27742, 27743, 27752, 27753, 27754, 27761, 27762, 27763, 27766, 27767,
++            27768, 27769, 27770, 27771, 27772, 27782, 27784, 27785, 27807, 27808, 27809, 27810,
++            27811, 27812, 27813, 27814, 27815, 27816, 27817, 27818, 27819, 27820, 27821, 27822,
++            27823, 27824, 27825, 27826, 27827, 27881, 27882, 27883, 27884, 27895, 27896, 27897,
++            27907, 27908, 27909, 27912, 27913, 27914, 27915, 27916, 27922, 27924, 27925, 27943,
++            27944, 27945, 27946, 27947, 27948, 27949, 27950, 27951, 27952, 27953, 27954, 27955,
++            27956, 27957, 27958, 27959, 27960, 27961, 27962, 27963, 28028, 28029, 28030, 28031,
++            28032, 28042, 28043, 28044, 28046, 28047, 28048, 28050, 28051, 28052, 28053, 28054,
++            28055, 28061, 28064, 28065, 28090, 28091, 28092, 28093, 28094, 28095, 28096, 28097,
++            28098, 28099, 28100, 28101, 28102, 28103, 28104, 28105, 28106, 28107, 28108, 28109,
++            28110, 28166, 28167, 28168, 28169, 28170, 28171, 28182, 28183, 28184, 28188, 28189,
++            28190, 28192, 28193, 28194, 28195, 28196, 28203, 28204, 28205, 28223, 28224, 28225,
++            28226, 28227, 28228, 28229, 28230, 28231, 28232, 28233, 28234, 28235, 28236, 28237,
++            28238, 28239, 28240, 28241, 28242, 28243, 28305, 28306, 28307, 28308, 28309, 28320,
++            28321, 28322, 28327, 28328, 28329, 28331, 28332, 28333, 28334, 28335, 28336, 28342,
++            28344, 28345, 28384, 28385, 28386, 28387, 28388, 28400, 28457, 28458, 28459, 28460,
++            28499, 28500, 28501, 28502, 28503, 28504, 28513, 28514, 28547, 28548, 28549, 28550,
++            28551, 28552, 28553, 28554, 28575, 28576, 28577, 28610, 28611, 28612, 28613, 28614,
++            28615, 28617, 28618, 28619, 28620, 28621, 28622, 28623, 28624, 28625, 28626, 28627,
++            28628, 28629, 28630, 28631, 28632, 28633, 28634, 28635, 28636, 28637, 28638, 28640,
++            28656, 28662, 28666,
++        };
++        for (const auto id : opening)
++        {
++            if (staged.access[id] != 2) return false;
++        }
++    }
++    // End Altonis Opening 4.3.2
++    // Altonis Finale 4.3.3
++    if (stage >= 4)
++    {
++        static constexpr uint16 finale[] = {
++            20530, 20534, 20535, 20539, 20548, 20605, 20610, 20616, 20618, 20619, 20623, 20636,
++            20715, 20718, 20720, 20721, 20725, 20738, 20756, 20759, 20761, 20762, 20764, 20809,
++            20811, 20812, 20816, 20827, 20855, 20857, 20860, 20861, 20863, 20901, 20904, 20905,
++            20907, 20946, 20948, 20952, 20963, 20986, 20989, 20990, 20994, 20996, 21037, 21039,
++            21043, 21052, 21105, 21110, 21111, 21115, 21161, 21169, 21173, 21174, 21175, 21176,
++            21179, 21180, 21224, 21228, 21230, 21256, 21277, 21278, 21279, 21372, 21404, 21407,
++            21476, 26625, 26627, 26629, 26631, 26633, 26635, 26637, 26639, 26641, 26643, 26645,
++            26647, 26649, 26651, 26653, 26655, 26657, 26659, 26661, 26663, 26733, 26734, 26735,
++            26736, 26737, 26741, 26743, 26745, 26747, 26749, 26751, 26753, 26755, 26757, 26759,
++            26761, 26763, 26765, 26767, 26769, 26771, 26773, 26775, 26777, 26779, 26781, 26783,
++            26790, 26801, 26803, 26805, 26807, 26809, 26811, 26813, 26815, 26817, 26819, 26821,
++            26823, 26825, 26827, 26829, 26831, 26833, 26835, 26837, 26839, 26891, 26892, 26893,
++            26894, 26895, 26899, 26901, 26903, 26905, 26907, 26909, 26911, 26913, 26915, 26917,
++            26919, 26921, 26923, 26925, 26927, 26929, 26931, 26933, 26935, 26937, 26939, 26941,
++            26944, 26945, 26977, 26979, 26981, 26983, 26985, 26987, 26989, 26991, 26993, 26995,
++            26997, 26999, 27001, 27003, 27005, 27007, 27009, 27011, 27013, 27015, 27044, 27045,
++            27046, 27047, 27048, 27049, 27053, 27055, 27057, 27059, 27061, 27063, 27065, 27067,
++            27069, 27071, 27073, 27075, 27077, 27079, 27081, 27083, 27085, 27087, 27089, 27091,
++            27093, 27095, 27096, 27153, 27155, 27157, 27159, 27161, 27163, 27165, 27167, 27169,
++            27171, 27173, 27175, 27177, 27179, 27181, 27183, 27185, 27187, 27189, 27191, 27220,
++            27232, 27233, 27234, 27235, 27236, 27238, 27240, 27242, 27244, 27246, 27248, 27250,
++            27252, 27254, 27256, 27258, 27260, 27262, 27264, 27266, 27268, 27270, 27272, 27274,
++            27276, 27278, 27280, 27329, 27331, 27333, 27335, 27337, 27339, 27341, 27343, 27345,
++            27347, 27349, 27351, 27353, 27355, 27357, 27359, 27361, 27363, 27365, 27367, 27402,
++            27403, 27404, 27405, 27406, 27412, 27414, 27416, 27418, 27420, 27422, 27424, 27426,
++            27428, 27430, 27432, 27434, 27436, 27438, 27440, 27442, 27444, 27446, 27448, 27450,
++            27452, 27454, 27506, 27580, 27581, 27582, 27583, 27584, 27585, 27586, 27587, 27588,
++            27589, 27590, 27591, 27627, 27629, 27684, 27685, 27686, 27687, 27688, 27689, 27690,
++            27691, 27692, 27693, 27694, 27695, 27696, 27697, 27698, 27699, 27700, 27701, 27702,
++            27703, 27704, 27711, 27712, 27713, 27720, 27721, 27722, 27728, 27729, 27730, 27731,
++            27732, 27773, 27774, 27775, 27776, 27777, 27778, 27828, 27829, 27830, 27831, 27832,
++            27833, 27834, 27835, 27836, 27837, 27838, 27839, 27840, 27841, 27842, 27843, 27844,
++            27845, 27846, 27847, 27848, 27863, 27864, 27865, 27874, 27875, 27876, 27877, 27878,
++            27917, 27918, 27919, 27964, 27965, 27966, 27967, 27968, 27969, 27970, 27971, 27972,
++            27973, 27974, 27975, 27976, 27977, 27978, 27979, 27980, 27981, 27982, 27983, 27984,
++            28010, 28011, 28012, 28014, 28018, 28019, 28020, 28021, 28022, 28056, 28057, 28058,
++            28059, 28111, 28112, 28113, 28114, 28115, 28116, 28117, 28118, 28119, 28120, 28121,
++            28122, 28123, 28124, 28125, 28126, 28127, 28128, 28129, 28130, 28131, 28152, 28153,
++            28154, 28156, 28160, 28161, 28162, 28163, 28164, 28197, 28198, 28199, 28200, 28244,
++            28245, 28246, 28247, 28248, 28249, 28250, 28251, 28252, 28253, 28254, 28255, 28256,
++            28257, 28258, 28259, 28260, 28261, 28262, 28263, 28264, 28289, 28290, 28291, 28293,
++            28297, 28298, 28299, 28300, 28301, 28323, 28337, 28338, 28339, 28340, 28402, 28418,
++            28421, 28478, 28479, 28483, 28520, 28521, 28522, 28523, 28524, 28525, 28648, 28654,
++        };
++        for (const auto id : finale)
++        {
++            if (staged.access[id] != 2) return false;
++        }
++    }
++    // End Altonis Finale 4.3.3
++    // Altonis Reisenjima 4.4.1
++    if (stage == 5)
++    {
++        static constexpr uint16 reisenjima[] = {
++            10772, 10773, 20515, 20524, 20594, 20600, 20677, 20695, 20797, 20843, 20848, 20890,
++            20895, 20935, 20939, 20977, 21025, 21082, 21084, 21085, 21092, 21147, 21156, 21216,
++            21327, 21398, 21399, 21433, 21482, 21485, 21494, 21495, 21694, 21699, 21753, 21904,
++            22054, 22117, 22134, 22196, 22197, 22198, 22199, 22252, 22265, 22271, 22293, 22294,
++            22295, 25640, 25641, 25642, 25643, 25644, 25716, 25717, 25718, 25719, 25720, 25840,
++            25841, 25842, 25843, 25844, 26017, 26019, 26173, 26175, 26241, 26403, 27138, 27139,
++            27140, 27141, 27142, 27494, 27495, 27496, 27497, 27498, 27511, 27522, 27538, 27539,
++            27545, 27547, 27552, 27553, 27613, 27615, 27642, 27645,
++        };
++        for (const auto id : reisenjima)
++        {
++            if (staged.access[id] != 2)
++            {
++                return false;
++            }
++        }
++    }
++    if (stage >= 4)
++    {
++        static constexpr uint16 reforges[] = {
++            23040, 23041, 23042, 23043, 23044, 23045, 23046, 23047, 23048, 23049, 23050, 23051,
++            23052, 23053, 23054, 23055, 23056, 23057, 23058, 23059, 23060, 23061, 23062, 23063,
++            23064, 23065, 23066, 23067, 23068, 23069, 23070, 23071, 23072, 23073, 23074, 23075,
++            23076, 23077, 23078, 23079, 23080, 23081, 23082, 23085, 23086, 23087, 23088, 23089,
++            23090, 23091, 23092, 23093, 23094, 23095, 23096, 23097, 23098, 23099, 23100, 23101,
++            23102, 23103, 23104, 23105, 23106, 23107, 23108, 23109, 23110, 23111, 23112, 23113,
++            23114, 23115, 23116, 23117, 23118, 23119, 23120, 23121, 23122, 23123, 23124, 23125,
++            23126, 23127, 23128, 23129, 23130, 23131, 23132, 23133, 23134, 23135, 23136, 23137,
++            23138, 23139, 23140, 23141, 23142, 23143, 23144, 23145, 23146, 23147, 23148, 23149,
++            23152, 23153, 23154, 23155, 23156, 23157, 23158, 23159, 23160, 23161, 23162, 23163,
++            23164, 23165, 23166, 23167, 23168, 23169, 23170, 23171, 23172, 23173, 23174, 23175,
++            23176, 23177, 23178, 23179, 23180, 23181, 23182, 23183, 23184, 23185, 23186, 23187,
++            23188, 23189, 23190, 23191, 23192, 23193, 23194, 23195, 23196, 23197, 23198, 23199,
++            23200, 23201, 23202, 23203, 23204, 23205, 23206, 23207, 23208, 23209, 23210, 23211,
++            23212, 23213, 23214, 23215, 23216, 23219, 23220, 23221, 23222, 23223, 23224, 23225,
++            23226, 23227, 23228, 23229, 23230, 23231, 23232, 23233, 23234, 23235, 23236, 23237,
++            23238, 23239, 23240, 23241, 23242, 23243, 23244, 23245, 23246, 23247, 23248, 23249,
++            23250, 23251, 23252, 23253, 23254, 23255, 23256, 23257, 23258, 23259, 23260, 23261,
++            23262, 23263, 23264, 23265, 23266, 23267, 23268, 23269, 23270, 23271, 23272, 23273,
++            23274, 23275, 23276, 23277, 23278, 23279, 23280, 23281, 23282, 23283, 23286, 23287,
++            23288, 23289, 23290, 23291, 23292, 23293, 23294, 23295, 23296, 23297, 23298, 23299,
++            23300, 23301, 23302, 23303, 23304, 23305, 23306, 23307, 23308, 23309, 23310, 23311,
++            23312, 23313, 23314, 23315, 23316, 23317, 23318, 23319, 23320, 23321, 23322, 23323,
++            23324, 23325, 23326, 23327, 23328, 23329, 23330, 23331, 23332, 23333, 23334, 23335,
++            23336, 23337, 23338, 23339, 23340, 23341, 23342, 23343, 23344, 23345, 23346, 23347,
++            23348, 23349, 23350, 23353, 23354, 23355, 23356, 23357, 23358, 23359, 23360, 23361,
++            23362, 23363, 23364, 23365, 23366, 23367, 23368, 23369, 23370, 23371, 23372, 23373,
++            23374,
++        };
++        for (const auto id : reforges)
++        {
++            if (staged.access[id] != 2)
++            {
++                return false;
++            }
++        }
++    }
++    if (stage >= 5)
++    {
++        static constexpr uint16 reforges[] = {
++            23375, 23376, 23377, 23378, 23379, 23380, 23381, 23382, 23383, 23384, 23385, 23386,
++            23387, 23388, 23389, 23390, 23391, 23392, 23393, 23394, 23395, 23396, 23397, 23398,
++            23399, 23400, 23401, 23402, 23403, 23404, 23405, 23406, 23407, 23408, 23409, 23410,
++            23411, 23412, 23413, 23414, 23415, 23416, 23417, 23418, 23419, 23420, 23421, 23422,
++            23423, 23424, 23425, 23426, 23427, 23428, 23429, 23430, 23431, 23432, 23433, 23434,
++            23435, 23436, 23437, 23438, 23439, 23440, 23441, 23442, 23443, 23444, 23445, 23446,
++            23447, 23448, 23449, 23450, 23451, 23452, 23453, 23454, 23455, 23456, 23457, 23458,
++            23459, 23460, 23461, 23462, 23463, 23464, 23465, 23466, 23467, 23468, 23469, 23470,
++            23471, 23472, 23473, 23474, 23475, 23476, 23477, 23478, 23479, 23480, 23481, 23482,
++            23483, 23484, 23485, 23486, 23487, 23488, 23489, 23490, 23491, 23492, 23493, 23494,
++            23495, 23496, 23497, 23498, 23499, 23500, 23501, 23502, 23503, 23504, 23505, 23506,
++            23507, 23508, 23509, 23510, 23511, 23512, 23513, 23514, 23515, 23516, 23517, 23518,
++            23519, 23520, 23521, 23522, 23523, 23524, 23525, 23526, 23527, 23528, 23529, 23530,
++            23531, 23532, 23533, 23534, 23535, 23536, 23537, 23538, 23539, 23540, 23541, 23542,
++            23543, 23544, 23545, 23546, 23547, 23548, 23549, 23550, 23551, 23552, 23553, 23554,
++            23555, 23556, 23557, 23558, 23559, 23560, 23561, 23562, 23563, 23564, 23565, 23566,
++            23567, 23568, 23569, 23570, 23571, 23572, 23573, 23574, 23575, 23576, 23577, 23578,
++            23579, 23580, 23581, 23582, 23583, 23584, 23585, 23586, 23587, 23588, 23589, 23590,
++            23591, 23592, 23593, 23594, 23595, 23596, 23597, 23598, 23599, 23600, 23601, 23602,
++            23603, 23604, 23605, 23606, 23607, 23608, 23609, 23610, 23611, 23612, 23613, 23614,
++            23615, 23616, 23617, 23618, 23619, 23620, 23621, 23622, 23623, 23624, 23625, 23626,
++            23627, 23628, 23629, 23630, 23631, 23632, 23633, 23634, 23635, 23636, 23637, 23638,
++            23639, 23640, 23641, 23642, 23643, 23644, 23645, 23646, 23647, 23648, 23649, 23650,
++            23651, 23652, 23653, 23654, 23655, 23656, 23657, 23658, 23659, 23660, 23661, 23662,
++            23663, 23664, 23665, 23666, 23667, 23668, 23669, 23670, 23671, 23672, 23673, 23674,
++            23675, 23676, 23677, 23678, 23679, 23680, 23681, 23682, 23683, 23684, 23685, 23686,
++            23687, 23688, 23689, 23690, 23691, 23692, 23693, 23694, 23695, 23696, 23697, 23698,
++            23699, 23700, 23701, 23702, 23703, 23704, 23705, 23706, 23707, 23708, 23709, 23895,
++            23896, 23897, 23898, 23899, 23900, 23901, 23902, 23903, 23904, 23905, 23906, 23907,
++            23908, 23909, 23910, 23911, 23912, 23913, 23914, 23915, 23916, 23917, 23918, 23919,
++            23920, 23921, 23922, 23923, 23924, 23925, 23926, 23927, 23928, 23929, 23930, 23931,
++            23932, 23933, 23934, 23935, 23936, 23937, 23938, 23939, 23940, 23941, 23942, 23943,
++            23944, 23945, 23946, 23947, 23948, 23949, 23950, 23951, 23952, 23953, 23954, 23955,
++            23956, 23957, 23958, 23959, 23960, 23961, 23962, 23963, 23964, 23965, 23966, 23967,
++            23968, 23969, 23970, 23971, 23972, 23973, 23974, 23975, 23976, 23977, 23978, 23979,
++            23980, 23981, 23982, 23983, 23984, 23985, 23986, 23987, 23988, 23989, 23990, 23991,
++            23992, 23993, 23994, 23995, 23996, 23997, 23998, 23999, 24000, 24001, 24002, 24003,
++            24004, 24005, 24006, 24007, 24008, 24009, 24010, 24011, 24012, 24013, 24014, 24015,
++            24016, 24017, 24018, 24019, 24020, 24021, 24022, 24023, 24024, 24025, 24026, 24027,
++            24028, 24029, 24030, 24031, 24032, 24033, 24034, 24035, 24036, 24037, 24038, 24039,
++            24040, 24041, 24042, 24043, 24044, 24045, 24046, 24047, 24048, 24049, 24050, 24051,
++            24052, 24053, 24054, 24055, 24056, 24057, 24058, 24059, 24060, 24061, 24062, 24063,
++            24064, 24065, 24066, 24067, 24068, 24069, 24070, 24071, 24072, 24073, 24074, 24075,
++            24076, 24077, 24078, 24079, 24080, 24081, 24082, 24083, 24084, 24085, 24086, 24087,
++            24088, 24089, 24090, 24091, 24092, 24093, 24094, 24095, 24096, 24097, 24098, 24099,
++            24100, 24101, 24102, 24103, 24104, 24105, 24106, 24107, 24108, 24109, 24110, 24111,
++            24112, 24113, 24114, 24115, 24116, 24117, 24118, 24119,
++        };
++        for (const auto id : reforges)
++        {
++            if (staged.access[id] != 2)
++            {
++                return false;
++            }
++        }
++    }
++    staged.stage = stage;
++    currentWorld = staged;
++    ShowInfo("[Altonis] World %d, %d additional equipment IDs approved.", stage, count);
++    return true;
++}
++} // namespace
++
++auto altonisStage() -> int
++{
++    return currentWorld.stage;
++}
++
++// 0 blocked, 1 classic, 2 earned only, 3 available to the free squad pool.
++// Optional stock restrictions (jobs, slot, personal level) still apply.
++auto altonisAccess(uint32 id) -> int
++{
++    if (id == 0 || id >= MAX_ITEMID)
++    {
++        return 0;
++    }
++    const auto* item = xi::items::lookup<CItemEquipment>(static_cast<uint16>(id));
++    const int access = currentWorld.access[id];
++    if (item == nullptr || item->getReqLvl() > 75 || (access > 1 && item->getReqLvl() != 75))
++    {
++        return 0;
++    }
++    return access;
++}
++
++auto altonisFree(uint32 id) -> bool
++{
++    const auto access = altonisAccess(id);
++    return access == 1 || access == 3;
++}
++
++auto altonisSquad(CCharEntity* owner, uint32 mateId, uint16 id) -> bool
++{
++    const auto access = altonisAccess(id);
++    if (access != 2)
++    {
++        return access != 0;
++    }
++    if (!owner)
++    {
++        return false;
++    }
++    // Retain the normal bag/quantity and unlock rules in Lua. Also enforce
++    // the earned-only boundary on stale outfits and temporary swaps.
++    if (charutils::HasItem(owner, id, IncludeRecycleBin::No))
++    {
++        return true;
++    }
++    const auto given = db::preparedStmt("SELECT itemid FROM squad_unlock WHERE charid = ? AND itemid = ? LIMIT 1", owner->id, id);
++    FOR_DB_SINGLE_RESULT(given)
++    {
++        return true;
++    }
++    if (mateId != 0)
++    {
++        const auto bag = db::preparedStmt("SELECT itemid FROM warehouse_squad_item WHERE owner_charid = ? AND mate_id = ? AND itemid = ? AND quantity > 0 LIMIT 1",
++                                          owner->id, mateId, id);
++        FOR_DB_SINGLE_RESULT(bag)
++        {
++            return true;
++        }
++    }
++    return false;
++}
++
++
+ 
+ auto GetDropList(uint16 DropID) -> DropList_t*
+ {
+@@ -572,6 +1170,10 @@
+     TracyZoneScoped;
+ 
+     LoadItemList();
++    if (!loadAltonisWorld())
++    {
++        ShowWarning("[Altonis] Missing or invalid world policy. All additional equipment locked. Repair with Altonis Mod.");
++    }
+     LoadDropList();
+ 
+     unarmedItem = std::make_unique<CItemWeapon>(0);
+@@ -640,3 +1242,5 @@
+ }
+ 
+ }; // namespace itemutils
++
++// Altonis world gate 4.1
+--- a/src/map/utils/itemutils.h
++++ b/src/map/utils/itemutils.h
+@@ -32,6 +32,8 @@
+ #include "items/item_currency.h"
+ #include "items/item_weapon.h"
+ #include "packets/c2s/0x02b_translate.h"
++
++class CCharEntity;
+ 
+ namespace xi::items
+ {
+@@ -125,6 +127,11 @@
+ namespace itemutils
+ {
+ 
++auto altonisStage() -> int;
++auto altonisAccess(uint32 id) -> int;
++auto altonisFree(uint32 id) -> bool;
++auto altonisSquad(CCharEntity* owner, uint32 mateId, uint16 id) -> bool;
++
+ void Initialize();
+ void FreeItemList();
+ 
+@@ -133,3 +140,5 @@
+ auto TranslateItemName(GP_CLI_COMMAND_TRANSLATE_INDEX fromLang, GP_CLI_COMMAND_TRANSLATE_INDEX toLang, const std::string& name) -> Maybe<std::pair<uint16, std::string>>;
+ 
+ }; // namespace itemutils
++
++// Altonis world gate 4.1
+--- a/src/map/utils/puppetutils.cpp
++++ b/src/map/utils/puppetutils.cpp
+@@ -554,7 +554,7 @@
+         rank = 13 + rank;
+     }
+ 
+-    return battleutils::GetMaxSkill(rank, std::min<uint8>(level, 99));
++    return battleutils::PlayerRankCap(rank, level);
+ }
+ 
+ void TrySkillUP(CAutomatonEntity* PAutomaton, xi::SkillType SkillID, uint8 lvl)
+@@ -633,7 +633,10 @@
+             if (SkillAmount + CurSkill >= MaxSkill)
+             {
+                 SkillAmount = MaxSkill - CurSkill;
+-                PAutomaton->WorkingSkills.skill[static_cast<uint8>(SkillID)] |= 0x8000;
++                if (MaxSkill == 10 * getSkillCap(PChar, SkillID, PAutomaton->GetMLevel()))
++                {
++                    PAutomaton->WorkingSkills.skill[static_cast<uint8>(SkillID)] |= 0x8000;
++                }
+             }
+ 
+             PChar->RealSkills.skill[static_cast<uint8>(SkillID)] += SkillAmount;
+--- a/src/map/utils/trustutils.cpp
++++ b/src/map/utils/trustutils.cpp
+@@ -947,6 +947,8 @@
+     const uint8   sLvl = std::min<uint8>(PTrust->GetSLevel(), 99);
+ 
+     const float multiplier = settings::get<float>("map.ALTER_EGO_SKILL_MULTIPLIER");
++    const bool light = PTrust->StatusEffectContainer->HasStatusEffect({ xi::StatusEffect::LightArts, xi::StatusEffect::AddendumWhite });
++    const bool dark = PTrust->StatusEffectContainer->HasStatusEffect({ xi::StatusEffect::DarkArts, xi::StatusEffect::AddendumBlack });
+ 
+     for (int i = 1; i < 46; ++i)
+     {
+@@ -957,9 +959,20 @@
+         }
+ 
+         const auto   skill   = static_cast<xi::SkillType>(i);
+-        const uint16 mainCap = battleutils::GetMaxSkill(skill, mJob, mLvl);
+-        const uint16 subCap  = sLvl > 0 ? battleutils::GetMaxSkill(skill, sJob, sLvl) : 0;
+-        const uint16 cap     = mainCap != 0 ? mainCap : subCap;
++        const uint16 mainCap = battleutils::GetPlayerMaxSkill(skill, mJob, mLvl);
++        const uint16 subCap  = sLvl > 0 ? battleutils::GetPlayerMaxSkill(skill, sJob, sLvl) : 0;
++        uint16 cap = mainCap != 0 ? mainCap : subCap;
++        int32 artsGear = 0;
++        const bool white = light && skill >= xi::SkillType::DivineMagic && skill <= xi::SkillType::EnfeeblingMagic;
++        const bool black = dark && skill >= xi::SkillType::EnfeeblingMagic && skill <= xi::SkillType::DarkMagic;
++        if (white || black)
++        {
++            // Squad mates train to their natural cap. Mirror the player Arts floor.
++            const int d = battleutils::PlayerRankCap(9, mLvl);
++            const int e = battleutils::PlayerRankCap(10, mLvl);
++            cap = static_cast<uint16>(std::max<int>(cap, battleutils::PlayerRankCap(3, mLvl) - d + std::clamp<int>(cap, e, d)));
++            artsGear = PTrust->getMod(white ? xi::Mod::LIGHT_ARTS_SKILL : xi::Mod::DARK_ARTS_SKILL);
++        }
+ 
+         if (cap == 0)
+         {
+@@ -968,7 +981,7 @@
+         }
+ 
+         const int32 bonus = PTrust->getMod(static_cast<xi::Mod>(i + 79)); // can be negative (Shiva's Shotel)
+-        const int32 value = static_cast<int32>(cap * multiplier) + bonus;
++        const int32 value = static_cast<int32>(cap * multiplier) + bonus + artsGear;
+ 
+         PTrust->WorkingSkills.skill[i] = static_cast<uint16>(std::clamp<int32>(value, 0, 0x7FFF));
+     }
+@@ -1259,8 +1272,8 @@
+         uint16 maxSkill = battleutils::GetMaxSkill(static_cast<uint8>(i), std::min<uint8>(mLvl, 99));
+         if (useRaceTables)
+         {
+-            const uint16 mainCap = battleutils::GetMaxSkill(static_cast<xi::SkillType>(i), mJob, std::min<uint8>(mLvl, 99));
+-            const uint16 subCap  = sLvl > 0 ? battleutils::GetMaxSkill(static_cast<xi::SkillType>(i), sJob, std::min<uint8>(sLvl, 99)) : 0;
++            const uint16 mainCap = battleutils::GetPlayerMaxSkill(static_cast<xi::SkillType>(i), mJob, std::min<uint8>(mLvl, 99));
++            const uint16 subCap  = sLvl > 0 ? battleutils::GetPlayerMaxSkill(static_cast<xi::SkillType>(i), sJob, std::min<uint8>(sLvl, 99)) : 0;
+             if (std::max(mainCap, subCap) != 0)
+             {
+                 maxSkill = std::max(mainCap, subCap);

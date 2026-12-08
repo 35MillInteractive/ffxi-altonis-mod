@@ -17,9 +17,9 @@ Guardian backs up and restores a local server, reapplies compatible gameplay pat
 
 ## Guardian updates
 
-For your first installation, download [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-2.9.1) and give it the full Guardian kit supplied by the project owner. Setup installs Guardian for your Windows account and creates a desktop shortcut. [First-time installation](guardian/setup/README.md)
+Download [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.0.0) to install Guardian 3.0, the Altonis 4.4.6 patch, and the field guides in one step. Guardian works with an initialized English XI Forever Offline v0.4.17 installation. It creates a desktop shortcut and applies gameplay changes only when you choose **Back up and apply** in Guardian. [First-time installation](guardian/setup/README.md)
 
-Guardian 2.9 adds **Settings → Check for updates**. After this version is installed, Guardian can download and verify later launcher updates directly from GitHub. [Install Guardian 2.9 and use the update channel](updates/README.md)
+Use the full Setup download to move from Guardian 2.9.1 to 3.0. Compatible launcher-only updates use **Settings → Check for updates**. [Guardian update channel](updates/README.md)
 
 ## Kingdom of Altonis
 
@@ -29,4 +29,4 @@ The next project is a custom expansion with a new continent, multiple biomes, an
 
 Gameplay patch 4.4.5 gives each GEO handbell a distinct use. Dunna stays in Adoulin Finale and wards a newly placed Luopan against bursts of damage. [Handbell balance and behavior](power-up-plan/handbells445/)
 
-The repository contains reviewed Guardian source, the handbell implementation, progression documentation, and original harbor prototypes. A complete local build uses a matching XI Forever Offline 0.4.16 installation and locally generated guide inputs. The GitHub update contains the Guardian executable. [Upstream native code license](power-up-plan/mastery75/source/LICENSE)
+The repository contains reviewed Guardian source, the handbell implementation, progression documentation, and original harbor prototypes. The released map uses the exact Forever v0.4.17 server revision. Guardian reconstructs its client edits locally from the initialized English client. [Upstream native code license](power-up-plan/mastery75/source/LICENSE)

@@ -84,8 +84,8 @@ public partial class Guardian {
     if(!ready)Go("Patch");else if(LastWorld)OpenWorld(5);else AdvanceWorld();
   },"gold");
   next.IsEnabled=!busy&&(!ready||LastWorld||Verified);
-  string hint=!ready?"Apply 4.4.5 in Patch. Existing worlds keep their active pack.":LastWorld?"Use !reisenjima for the trials, the Moogli report and reward orders.":Verified?NextPack+" is verified. Advance when your party is ready.":Earned?"Congratulations! Close Forever and verify your milestone to enable Advance.":NextPack+" is locked. Check progress with !world in game. You can preview every pack.";
-  string jobs=!ready?"Apply 4.4.5 to enable the Job Point tiers for your current world."
+  string hint=!ready?"Apply 4.4.6 in Patch. Existing worlds keep their active pack.":LastWorld?"Use !reisenjima for the trials, the Moogli report and reward orders.":Verified?NextPack+" is verified. Advance when your party is ready.":Earned?"Congratulations! Close Forever and verify your milestone to enable Advance.":NextPack+" is locked. Check progress with !world in game. You can preview every pack.";
+  string jobs=!ready?"Apply 4.4.6 to enable the Job Point tiers for your current world."
     :LastWorld?"Rank 20 and full Job Mastery at 2,100 JP spent."
     :WorldIndex>=4?"Job Breaker available · Rank 15 and Gifts through 1,200 JP spent."
     :WorldIndex==3?"Job Breaker available · Rank 10 and Gifts through 550 JP spent."

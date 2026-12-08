@@ -103,7 +103,7 @@ public partial class Guardian {
   words.VerticalAlignment=VerticalAlignment.Center;words.HorizontalAlignment=HorizontalAlignment.Left;banner.Children.Add(Gap(words,44,0,0,4));
   var status=Box(Stack(Section("Server status","server",IconBtn("\uE713","Game and backup paths",()=>Go("Settings"))),
     Gap(Fact("gem","Forever version",Version==""?"Not detected":Version.Replace("XI: Forever Offline server ","")),0,6),
-    Fact("layers","Altonis patch 4.4.5",busy&&operation=="scan"?"Checking…":PatchName,PatchColor),
+    Fact("layers","Altonis patch 4.4.6",busy&&operation=="scan"?"Checking…":PatchName,PatchColor),
     Fact("gem","World progression",WorldName,Aqua),
     Fact("clock","Game and launcher",!Valid?"Not checked":Running?"In use":"Closed",Running?Gold:Valid?Green:Muted),
     Rule(),Col("* Auto",Line(Valid?Root:"Choose your Forever installation",12,Muted),IconBtn("\uE8B7","Open game folder",()=>OpenFolder(Root)))));

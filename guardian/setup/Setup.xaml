@@ -63,17 +63,15 @@
    <StackPanel>
     <TextBlock Text="Install Guardian" FontFamily="Georgia" FontSize="31" Foreground="#FFF0D6"/>
     <TextBlock x:Name="VersionText" Foreground="#81DFD4" FontSize="13" Margin="0,5,0,12"/>
-    <TextBlock Text="Select the full Guardian ZIP to install the launcher, level-75 patch, and field guides." FontSize="14" Foreground="#C5D2DF"/>
+    <TextBlock Text="Install Guardian with the level-75 Altonis patch and field guides." FontSize="14" Foreground="#C5D2DF"/>
    </StackPanel>
    <StackPanel Grid.Row="1" Margin="0,21,0,0">
-    <TextBlock Text="Guardian kit" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
-    <Grid>
-     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-     <TextBox x:Name="KitPath" IsReadOnly="True" Background="#121F30" BorderBrush="#516679"
-              Foreground="#E9F3FC" VerticalContentAlignment="Center" Padding="9,7"
-              AutomationProperties.Name="Selected Guardian kit"/>
-     <Button x:Name="Browse" Grid.Column="1" Margin="10,0,0,0" Content="Browse…"/>
-    </Grid>
+    <Border Background="#182A3B" BorderBrush="#35586A" BorderThickness="1" CornerRadius="8" Padding="12,10">
+     <StackPanel>
+      <TextBlock Text="XI Forever Offline v0.4.17" FontWeight="SemiBold" Foreground="#F5CF85"/>
+      <TextBlock Text="After Setup, open Guardian and choose your initialized Forever folder. Guardian applies the patch after you approve a backup." TextWrapping="Wrap" Foreground="#C5D2DF" Margin="0,5,0,0"/>
+     </StackPanel>
+    </Border>
     <TextBlock Text="Install location" FontSize="13" FontWeight="SemiBold" Margin="0,17,0,5"/>
     <TextBlock x:Name="Destination" Foreground="#BBCADD" FontSize="13"/>
     <TextBlock Text="Setup creates a desktop shortcut for this Windows account." Foreground="#BBCADD" FontSize="13" Margin="0,10,0,0"/>

@@ -3,33 +3,36 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 
 namespace Altonis.Setup {
 internal static class Installer {
- internal const string Version = "2.9.1";
- internal const string Kit = "FFXI-Altonis-Mod-2.9-Private.zip";
- internal const string KitSha256 = "25a6f2e7d307659adfd1db065cab010a857b5b483aecf95f4b753ebe882761ab";
+ internal const string Version = "3.0.0";
  internal const string Executable = "FFXI Altonis Mod.exe";
  internal const string Shortcut = "FFXI Altonis Mod.lnk";
- const string ArchiveRoot = "FFXI Altonis Mod 2.9/";
 
  internal static string DefaultFolder => Path.Combine(
   Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-  "Programs", "FFXI Altonis Mod");
+  "Programs", "FFXI Altonis Mod 3");
 
  internal static string Hash(Stream input) {
   using (var sha = SHA256.Create())
    return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
  }
 
- internal static string Install(string kit, string folder, string desktop, Action<string> report) {
+ internal static Stream EmbeddedKit() {
+  return Assembly.GetExecutingAssembly().GetManifestResourceStream("guardian.zip")
+   ?? throw new InvalidDataException("Setup is missing its installation files.");
+ }
+
+ internal static string Install(Stream kitFile, string folder, string desktop, Action<string> report) {
   folder = Path.GetFullPath(folder);
   desktop = Path.GetFullPath(desktop);
   if (Directory.Exists(folder) || File.Exists(folder))
-   throw new IOException("Guardian already has a folder at this location. For an existing installation, open Guardian and use Settings → Check for updates.");
+   throw new IOException("Guardian already has a folder at this location. Open it from your desktop shortcut.");
   if (!Directory.Exists(desktop))
    throw new DirectoryNotFoundException("Windows could not locate your desktop folder.");
 
@@ -38,19 +41,20 @@ internal static class Installer {
   string link = ChooseShortcut(desktop);
   bool moved = false;
   try {
-   using (var kitFile = new FileStream(kit, FileMode.Open, FileAccess.Read, FileShare.Read)) {
-    report("Verifying the Guardian kit…");
-    if (Hash(kitFile) != KitSha256)
-     throw new InvalidDataException("This file does not match the Guardian " + Version + " kit. Select " + Kit + ".");
-    kitFile.Position = 0;
-    using (var archive = new ZipArchive(kitFile, ZipArchiveMode.Read)) {
-     var manifestEntry = archive.GetEntry(ArchiveRoot + "SHA256.json");
+   report("Verifying the included installation files…");
+   if (Hash(kitFile) != Package.Sha256)
+    throw new InvalidDataException("Setup failed verification. Download a fresh copy from the Altonis GitHub release.");
+   kitFile.Position = 0;
+   {
+    using (var archive = new ZipArchive(kitFile, ZipArchiveMode.Read, true)) {
+     var manifestEntry = archive.GetEntry("SHA256.json");
      if (manifestEntry == null) throw new InvalidDataException("The kit is missing its verification manifest.");
      Dictionary<string,string> manifest;
      using (var reader = new StreamReader(manifestEntry.Open()))
       manifest = new JavaScriptSerializer().Deserialize<Dictionary<string,string>>(reader.ReadToEnd());
      if (manifest == null || !manifest.ContainsKey(Executable) ||
          !manifest.ContainsKey("payload/altonis.zip") || !manifest.ContainsKey("engine/bridge.py") ||
+         !manifest.ContainsKey("runtime/python.exe") ||
          archive.Entries.Count != manifest.Count + 1)
       throw new InvalidDataException("The kit is missing required Guardian files.");
 
@@ -85,7 +89,7 @@ internal static class Installer {
   if (parts.Any(part => part.Length == 0 || part == "." || part == ".." ||
       part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || part.EndsWith(" ") || part.EndsWith(".")))
    throw new InvalidDataException("The kit contains an invalid file name.");
-  var entry = archive.GetEntry(ArchiveRoot + name);
+  var entry = archive.GetEntry(name);
   if (entry == null) throw new InvalidDataException("The kit is missing " + name + ".");
   string path = Path.Combine(stage, Path.Combine(parts));
   Directory.CreateDirectory(Path.GetDirectoryName(path));

@@ -16,6 +16,8 @@ public partial class Guardian {
  bool busy;string operation="",signature="",recovery="";
  TextBlock step,amount;ProgressBar bar;DateTime lastScan=DateTime.MinValue;
  static string Python(){
+  string bundled=Path.Combine(Base,"runtime","python.exe");
+  if(File.Exists(bundled))return bundled;
   foreach(var n in new[]{"py.exe","python.exe"})foreach(var dir in (Environment.GetEnvironmentVariable("PATH")??"").Split(';')){
    if(string.IsNullOrWhiteSpace(dir)||dir.IndexOf("WindowsApps",StringComparison.OrdinalIgnoreCase)>=0)continue;
    string p=Path.Combine(dir.Trim('"'),n);if(Path.IsPathRooted(p)&&File.Exists(p))return p;

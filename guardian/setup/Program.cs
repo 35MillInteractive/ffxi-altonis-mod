@@ -8,18 +8,17 @@ using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Microsoft.Win32;
 
 [assembly: AssemblyTitle("FFXI Altonis Mod Setup")]
 [assembly: AssemblyProduct("FFXI Altonis Mod Setup")]
-[assembly: AssemblyVersion("2.9.1.0")]
-[assembly: AssemblyFileVersion("2.9.1.0")]
+[assembly: AssemblyVersion("3.0.0.0")]
+[assembly: AssemblyFileVersion("3.0.0.0")]
 
 namespace Altonis.Setup {
 internal static class Program {
  [STAThread]
  internal static int Main(string[] args) {
-  if (args.Length == 3 && args[0] == "--test-setup") return SetupTest.Run(args[1], args[2]);
+  if (args.Length == 2 && args[0] == "--test-setup") return SetupTest.Run(args[1]);
   try {
    var app = new Application();
    var assembly = Assembly.GetExecutingAssembly();
@@ -52,9 +51,7 @@ internal static class Program {
  }
 
  static void Connect(Window window) {
-  var kitPath = (TextBox)window.FindName("KitPath");
   var status = (TextBlock)window.FindName("Status");
-  var browse = (Button)window.FindName("Browse");
   var install = (Button)window.FindName("InstallSetup");
   var close = (Button)window.FindName("CloseSetup");
   var activity = (ProgressBar)window.FindName("Activity");
@@ -63,30 +60,20 @@ internal static class Program {
   bool busy = false;
   ((TextBlock)window.FindName("VersionText")).Text = "Guardian " + Installer.Version + "  ·  Windows setup";
   ((TextBlock)window.FindName("Destination")).Text = folder;
-  string nearby = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, Installer.Kit);
-  if (File.Exists(nearby)) kitPath.Text = nearby;
-  status.Text = kitPath.Text.Length == 0 ? "Choose the Guardian kit supplied with Setup." : "Guardian kit found beside Setup.";
-  install.IsEnabled = kitPath.Text.Length != 0;
   window.Closing += (sender, args) => args.Cancel = busy;
   close.Click += (sender, args) => window.Close();
-  browse.Click += (sender, args) => {
-   var select = new OpenFileDialog { Title = "Select the Guardian kit", Filter = "Guardian ZIP (*.zip)|*.zip", CheckFileExists = true };
-   if (select.ShowDialog(window) == true) {
-    kitPath.Text = select.FileName;
-    status.Text = "";
-    install.IsEnabled = true;
-   }
-  };
   install.Click += async (sender, args) => {
    if (busy) return;
    busy = true;
-   browse.IsEnabled = install.IsEnabled = close.IsEnabled = open.IsEnabled = false;
+   install.IsEnabled = close.IsEnabled = open.IsEnabled = false;
    activity.Visibility = Visibility.Visible;
-   var kit = kitPath.Text;
    var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
    try {
-    string link = await Task.Run(() => Installer.Install(kit, folder, desktop,
-      message => window.Dispatcher.Invoke(() => { status.Text = message; })));
+    string link = await Task.Run(() => {
+     using (var package = Installer.EmbeddedKit())
+      return Installer.Install(package, folder, desktop,
+       message => window.Dispatcher.Invoke(() => { status.Text = message; }));
+    });
     status.Text = "Installed and verified. Desktop shortcut created.";
     close.Content = "Finish";
     if (open.IsChecked == true) {
@@ -100,7 +87,7 @@ internal static class Program {
     }
    } catch (Exception error) {
     status.Text = error.Message;
-    browse.IsEnabled = install.IsEnabled = open.IsEnabled = true;
+    install.IsEnabled = open.IsEnabled = true;
    } finally {
     busy = false;
     close.IsEnabled = true;

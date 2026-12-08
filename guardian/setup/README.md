@@ -1,15 +1,15 @@
-# Install Guardian on Windows
+# Guardian Windows Setup
 
-[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-2.9.1) or use the [direct download](https://raw.githubusercontent.com/35MillInteractive/ffxi-altonis-mod/main/downloads/setup-2.9.1/FFXI-Altonis-Guardian-Setup.exe). Setup needs the full `FFXI-Altonis-Mod-2.9-Private.zip` kit supplied by the project owner. The kit contains the local gameplay payload, guides, and assets. Setup finds the kit automatically when both files are in the same folder.
+[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.0.0) and run `FFXI-Altonis-Guardian-Setup.exe`. Setup includes Guardian, Altonis 4.4.6, the field guides, and its Python runtime. It installs for the current Windows account and creates a desktop shortcut.
 
-1. Run `FFXI-Altonis-Guardian-Setup.exe`. Use **Browse** if the kit is stored elsewhere.
-2. Choose **Install Guardian**. Setup verifies and extracts the kit into **Local AppData → Programs → FFXI Altonis Mod** and creates a desktop shortcut.
-3. Open Guardian and select your initialized XI Forever Offline installation and backup folder in **Settings**. Close Forever before applying the gameplay patch.
+1. Install and update **XI Forever Offline v0.4.17** separately. Use **Play** once to initialize its English client, then close the game, Forever server, and Forever launcher.
+2. Run **Guardian Setup** and select **Install Guardian**.
+3. In Guardian, confirm your Forever folder in **Settings**. Open **Patch** and choose **Back up and apply**. Guardian verifies the backup and the changes before you restart Forever.
 
-Guardian needs 64-bit Windows 10 or 11, .NET Framework 4.8, and Python 3.11 or newer. The full kit was verified against Forever server v0.4.16. For an existing Guardian installation, use **Settings → Check for updates**. [Guardian update channel](../../updates/README.md)
+Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Guardian reads compatible item and spell records from your local English client. The public download uses generic item icons in the field guides and includes no soundtrack. The existing private edition can stay installed. Exit its tray app before opening Guardian 3.0.
 
-## Build and verify
+## Rebuild and verify
 
-From the project root, run `pwsh -File guardian/setup/build.ps1`. The build embeds the original Altonis harbor art and icon from `guardian/assets`. It writes Setup to `guardian/setup/bin`.
+Use `guardian/native446.py` and `guardian/build446.py` to reproduce the gameplay payload from the prior sealed build and verified Forever inputs. Build Guardian with `guardian/build.ps1 -Public -Destination APP -PayloadSource STAGED_PAYLOAD`. Run `python -B guardian/setup/public_app.py APP PYTHON_EMBED_ZIP guardian.zip` using the official Python 3.13.17 Windows x64 embeddable package. Then run `guardian/setup/build.ps1 -Package guardian.zip -Destination OUTPUT`.
 
-Run Setup with `--test-setup "PATH TO KIT.zip" "EMPTY FIXTURE FOLDER"` to test with a disposable desktop and installation directory. `results.txt` records the result. Run `python -B guardian/setup/package.py` to produce the local first-time bundle and release checksum reference. The public GitHub Release carries the Setup executable.
+Setup accepts `--test-setup "EMPTY FIXTURE FOLDER"` to rehearse installation with a disposable desktop. The full patch rehearsal uses the bundled Python worker from that installation and a freshly initialized Forever server copy. [Official Python runtime](https://www.python.org/downloads/release/python-31317/)

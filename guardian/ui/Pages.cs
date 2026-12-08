@@ -50,7 +50,7 @@ public partial class Guardian {
    Gap(T(Root,13,Aqua),0,15),Gap(T(S(Patch,"message")),0,12));
   foreach(var x in Rows(Patch,"layers"))c.Children.Add(Gap(T(S(x,"name")+"   ·   "+S(x,"status")+"   "+S(x,"detail"),13,Muted),0,7));
   c.Children.Add(Gap(T("Keep Forever closed until verification finishes. Your backup goes to "+Store+".",13,Gold),0,17));
-  Dialog(partial?"Apply compatible changes?":"Apply Altonis 4.4.5?",c,partial?"Back up and apply compatible changes":"Back up and apply",()=>Change("apply","Applying Altonis 4.4.5",new J{{"partial",partial},{"version",Version},{"world",ActiveWorld},{"run",RunId}}));
+  Dialog(partial?"Apply compatible changes?":"Apply Altonis 4.4.6?",c,partial?"Back up and apply compatible changes":"Back up and apply",()=>Change("apply","Applying Altonis 4.4.6",new J{{"partial",partial},{"version",Version},{"world",ActiveWorld},{"run",RunId}}));
  }
  async void PlanRestore(J x){
   if(!Ready())return;string id=S(x,"id");
@@ -104,10 +104,10 @@ public partial class Guardian {
    info.Children.Add(Rule());info.Children.Add(Col("* Auto",Stack(T(S(x,"name"),16,White,true),Gap(T(S(x,"detail"),13,Muted),0,4,14)),Chip(label,tag=="current"?Green:tag=="ready"?Aqua:Gold)));
   }
   var details=Arr(Patch,"details");if(details.Length>0){info.Children.Add(Rule());foreach(var s in details)info.Children.Add(Gap(T(Convert.ToString(s),13,Muted),0,5));}
-  var notes=Stack(Box(Stack(Section("Before applying","shield"),Gap(T("Finish the Forever update, then close the game, launcher and servers. The app saves a verified backup before each patch.",14,Muted),0,14),Rule(),T("First installation",15,White,true),Gap(T("Finish Forever setup and use Play once on a fresh installation. Choose its folder in Settings, then review the detected build here.",13,Muted),0,7),Rule(),T("After a Forever update",15,White,true),Gap(T("Refresh this page. Skill caps, Weapon Mastery and second specials require a matching map server. Check compatibility here after updating.",13,Muted),0,7),Rule(),T("New in 4.4.5 · Geomancer handbells",15,White,true),Gap(T("Choose a bell for MP economy, Indicolure duration, quicker casting or Luopan survival.",13,Muted),0,7),Gap(Btn("Browse World gear","book",()=>OpenWorld(1)),0,12),Gap(Btn("Compare GEO handbells","book",()=>OpenGuide("HANDBELLS-75.html")),0,12),Gap(Btn("Open weapon effects","book",()=>OpenGuide("COMBAT-75.html")),0,12),Gap(Btn("Read the guide","book",()=>OpenGuide("HELP.html")),0,8))));
+  var notes=Stack(Box(Stack(Section("Before applying","shield"),Gap(T("Finish the Forever update, then close the game, launcher and servers. The app saves a verified backup before each patch.",14,Muted),0,14),Rule(),T("First installation",15,White,true),Gap(T("Finish Forever setup and use Play once on a fresh installation. Choose its folder in Settings, then review the detected build here.",13,Muted),0,7),Rule(),T("After a Forever update",15,White,true),Gap(T("Refresh this page. Skill caps, Weapon Mastery and second specials require a matching map server. Check compatibility here after updating.",13,Muted),0,7),Rule(),T("Geomancer handbells",15,White,true),Gap(T("Choose a bell for MP economy, Indicolure duration, quicker casting or Luopan survival.",13,Muted),0,7),Gap(Btn("Browse World gear","book",()=>OpenWorld(1)),0,12),Gap(Btn("Compare GEO handbells","book",()=>OpenGuide("HANDBELLS-75.html")),0,12),Gap(Btn("Open weapon effects","book",()=>OpenGuide("COMBAT-75.html")),0,12),Gap(Btn("Read the guide","book",()=>OpenGuide("HELP.html")),0,8))));
   notes.Children.Insert(0,Gap(Btn("World progression","gem",()=>Go("World")),0,0,0,14));
   if(BusyReason!="")notes.Children.Insert(0,Gap(Notice(BusyReason),0,0,0,16));
-  return Page(Heading("Altonis patch 4.4.5","First installation and repair for XI Forever Offline",apply),Col("1.55* 18 *",Box(info),null,notes));
+  return Page(Heading("Altonis patch 4.4.6","First installation and repair for XI Forever Offline v0.4.17",apply),Col("1.55* 18 *",Box(info),null,notes));
  }
  FrameworkElement History(){
   var list=Stack();foreach(var x in history.Take(100)){
@@ -135,7 +135,7 @@ public partial class Guardian {
     Col("* 10 Auto",root,null,Btn("Browse",null,()=>Browse(root))),Gap(T("Choose the folder containing launcher.bat. On a fresh install, use Play once to install the era files before patching.",13,Muted),0,7),
     Gap(T("Backup folder",14,White,true),0,22,0,8),Col("* 10 Auto",store,null,Btn("Browse",null,()=>Browse(store))),Gap(T("Keep backups outside the game and app folders. A separate drive is best. Changing folders leaves existing backups where they are.",13,Muted),0,7),
     Gap(Btn("Save settings","check",save,"gold"),0,24));
-  return Page(Heading("Settings","FFXI: Altonis Mod   ·   Version "+GuardianRelease.Current.ToString(3)+"   ·   Patch 4.4.5"),Col("1.3* 18 *",Stack(Box(pathsPanel),Gap(Box(UpdateSettings()),0,16)),null,Box(Stack(Section("Preferences","\uE713"),Gap(motion,0,18,0,9),watch,music,Rule(),T("System tray",15,White,true),Gap(T("Minimize or close to keep the app in the tray. Double-click its crystal to return. Right-click for music controls or Exit.",13,Muted),0,7),Gap(Btn("Exit","\uE7E8",Quit),0,18)))));
+  return Page(Heading("Settings","FFXI: Altonis Mod   ·   Version "+GuardianRelease.Current.ToString(3)+"   ·   Patch 4.4.6"),Col("1.3* 18 *",Stack(Box(pathsPanel),Gap(Box(UpdateSettings()),0,16)),null,Box(Stack(Section("Preferences","\uE713"),Gap(motion,0,18,0,9),watch,music,Rule(),T("System tray",15,White,true),Gap(T("Minimize or close to keep the app in the tray. Double-click its crystal to return. Right-click for music controls or Exit.",13,Muted),0,7),Gap(Btn("Exit","\uE7E8",Quit),0,18)))));
  }
  void Browse(TextBox box){using(var d=new Forms.FolderBrowserDialog{Description="Choose a folder",SelectedPath=Directory.Exists(box.Text)?box.Text:"",ShowNewFolderButton=true})if(d.ShowDialog()==Forms.DialogResult.OK)box.Text=d.SelectedPath;}
  void OpenGuide(string name)=>Open(Path.Combine(Base,"guides",name));
