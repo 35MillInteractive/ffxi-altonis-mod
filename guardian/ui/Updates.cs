@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Reflection;
+using System.Security.Authentication;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -48,7 +49,7 @@ internal sealed class GuardianRelease {
 
  static async Task<byte[]> Fetch(string relative,int limit){
   using(var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(35)))
-  using(var handler=new HttpClientHandler{AllowAutoRedirect=false})
+  using(var handler=new HttpClientHandler{AllowAutoRedirect=false,SslProtocols=SslProtocols.Tls12})
   using(var http=new HttpClient(handler))
   using(var response=await http.GetAsync(Channel+relative,HttpCompletionOption.ResponseHeadersRead,cancel.Token).ConfigureAwait(false)){
    response.EnsureSuccessStatusCode();

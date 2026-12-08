@@ -28,11 +28,12 @@ public partial class Guardian {
     RequireUpdateTest(rejected,"Malformed release was accepted.");
    }
 
-   if(args[2]=="online"){
+   if(args[2]=="online"||args[2]=="network"){
     var online=GuardianRelease.Check().GetAwaiter().GetResult();
-    RequireUpdateTest(online.Version==parsed.Version&&online.Sha256==sourceHash&&online.Bytes==parsed.Bytes,
-                      "The public channel differs from this build.");
-    File.WriteAllText(log,"GitHub channel reports the exact installed Guardian version, byte count, and SHA-256.");
+    if(args[2]=="online")
+     RequireUpdateTest(online.Version==parsed.Version&&online.Sha256==sourceHash&&online.Bytes==parsed.Bytes,
+                       "The public channel differs from this build.");
+    File.WriteAllText(log,"Read the live GitHub update listing for Guardian "+online.Version.ToString(3)+".");
     return 0;
    }
 

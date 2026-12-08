@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2.9.0",
-  "bytes": 316416,
-  "sha256": "b51c7d64b077c4ee3a27b9cc45f134850ef227e91910b17a10aa42244083936a",
+  "version": "2.9.1",
+  "bytes": 316928,
+  "sha256": "cda0cddd3327e4a278d38e3ac988f077cd6b0bebb819c59d5cb46a3f478cd62f",
   "notes": "Check for and install new Guardian versions from GitHub in Settings."
 }
