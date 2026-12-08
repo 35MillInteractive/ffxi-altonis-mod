@@ -1,0 +1,26 @@
+# FFXI Altonis Mod
+
+Altonis is a level-75 progression mod for XI Forever Offline. Its goal is to make Wings of the Goddess, Seekers of Adoulin, and Rhapsodies of Vana’diel playable to completion without raising the character level cap. Earn story milestones, advance the server’s World State in Guardian, and build stronger level-75 sets from the rewards that open along the way. Capacity Points become an earned unlock in Adoulin Opening, with later upgrades in Adoulin Finale and Reisenjima.
+
+## Progression at level 75
+
+| World State | Rewards and progression |
+| --- | --- |
+| Base | Rebalanced gear, jobs, and skill training from level 1 to 75 |
+| I · Wings Opening | The first earned World State and its equipment tier |
+| II · Wings Finale | Three national story routes, the Wings finale, and Shinryu |
+| III · Adoulin Opening | Pioneer assignments, Opening rewards, and Job Point ranks 1–10 |
+| IV · Adoulin Finale | Finale story and rewards, Job Point ranks 11–15, and Dunna |
+| V · Reisenjima | Island trials, earned endgame weapons, and Job Mastery at rank 20 |
+
+Guardian backs up and restores a local server, reapplies compatible changes after updates, and verifies milestones before the player advances the world. The equipment, job, combat, and world route guides work offline with the full local build. [World route](WORLD-ROUTE-75.html) · [Job Points](CAPACITY-75.html) · [Geomancer handbells](HANDBELLS-75.html)
+
+## Kingdom of Altonis
+
+The next project is a custom expansion with a new continent, multiple biomes, and encounters and rewards that respond to the active World State. Moogli currently bridges missing Forever activities and offers temporary reward exchanges. The expansion will move those services into its quests, locations, and NPCs while carrying forward earned progress. The Kingdom’s story and new zones are in development. [Expansion roadmap](kingdom-of-altonis/ROADMAP.md) · [Harbor and ferry prototypes](altonis-pier/)
+
+## Source and build inputs
+
+Guardian 2.8 and gameplay patch 4.4.5 give each GEO handbell a distinct use. Dunna stays in Adoulin Finale and wards a newly placed Luopan against bursts of damage. [Handbell balance and behavior](power-up-plan/handbells445/)
+
+The repository contains Altonis source, guides, and prototypes. Local builds use a matching XI Forever Offline 0.4.16 installation and privately generated client inputs. The Guardian installer, game media, client files, and player data are distributed separately or generated locally. See the build notes for the available source paths and dependencies. [Guardian build notes](guardian/BUILD.md) · [Upstream native code license](power-up-plan/mastery75/source/LICENSE)
