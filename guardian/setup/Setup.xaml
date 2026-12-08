@@ -1,0 +1,91 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FFXI Altonis Mod Setup" Width="868" Height="562"
+        ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="#0D1725" Foreground="#EEF3F7" FontFamily="Segoe UI"
+        UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+  </Style>
+  <Style TargetType="Button">
+   <Setter Property="Foreground" Value="#EDF3FA"/>
+   <Setter Property="Background" Value="#223549"/>
+   <Setter Property="BorderBrush" Value="#516679"/>
+   <Setter Property="Padding" Value="18,10"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Surface" CornerRadius="6" Background="{TemplateBinding Background}"
+              BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+       <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.86"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value="0.70"/></Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="#FFFFFF"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value="0.40"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Window.Resources>
+ <Grid>
+  <Grid.ColumnDefinitions>
+   <ColumnDefinition Width="328"/>
+   <ColumnDefinition Width="*"/>
+  </Grid.ColumnDefinitions>
+  <Grid ClipToBounds="True">
+   <Border x:Name="Harbor" Background="#162942"/>
+   <Border>
+    <Border.Background>
+     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#3308101B" Offset="0"/>
+      <GradientStop Color="#0008101B" Offset="0.37"/>
+      <GradientStop Color="#EC08101B" Offset="0.80"/>
+      <GradientStop Color="#FF08101B" Offset="1"/>
+     </LinearGradientBrush>
+    </Border.Background>
+   </Border>
+   <StackPanel VerticalAlignment="Bottom" Margin="28,0,26,32">
+    <Border Width="40" Height="2" Background="#F4CC81" HorizontalAlignment="Left" Margin="0,0,0,13"/>
+    <TextBlock Text="Vana’diel" FontFamily="Georgia" FontSize="43" Foreground="#FFF0D6"/>
+    <TextBlock Text="FFXI Altonis Mod" Foreground="#F6D597" FontSize="17" Margin="2,5,0,0"/>
+   </StackPanel>
+  </Grid>
+  <Grid Grid.Column="1" Margin="34,25,34,23">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/>
+   </Grid.RowDefinitions>
+   <StackPanel>
+    <TextBlock Text="Install Guardian" FontFamily="Georgia" FontSize="31" Foreground="#FFF0D6"/>
+    <TextBlock x:Name="VersionText" Foreground="#81DFD4" FontSize="13" Margin="0,5,0,12"/>
+    <TextBlock Text="Select the full Guardian ZIP to install the launcher, level-75 patch, and field guides." FontSize="14" Foreground="#C5D2DF"/>
+   </StackPanel>
+   <StackPanel Grid.Row="1" Margin="0,21,0,0">
+    <TextBlock Text="Guardian kit" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6"/>
+    <Grid>
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+     <TextBox x:Name="KitPath" IsReadOnly="True" Background="#121F30" BorderBrush="#516679"
+              Foreground="#E9F3FC" VerticalContentAlignment="Center" Padding="9,7"
+              AutomationProperties.Name="Selected Guardian kit"/>
+     <Button x:Name="Browse" Grid.Column="1" Margin="10,0,0,0" Content="Browse…"/>
+    </Grid>
+    <TextBlock Text="Install location" FontSize="13" FontWeight="SemiBold" Margin="0,17,0,5"/>
+    <TextBlock x:Name="Destination" Foreground="#BBCADD" FontSize="13"/>
+    <TextBlock Text="Setup creates a desktop shortcut for this Windows account." Foreground="#BBCADD" FontSize="13" Margin="0,10,0,0"/>
+    <CheckBox x:Name="OpenAfter" IsChecked="True" Content="Open Guardian after setup" Foreground="#E5EEF7" Margin="0,16,0,0"/>
+    <TextBlock x:Name="Status" Foreground="#82E1D5" FontSize="13" Margin="0,15,0,0" AutomationProperties.LiveSetting="Polite"/>
+    <ProgressBar x:Name="Activity" IsIndeterminate="True" Visibility="Collapsed" Height="3" Margin="0,8,0,0" Foreground="#82E1D5"/>
+   </StackPanel>
+   <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+    <Button x:Name="CloseSetup" Content="Cancel" Margin="0,0,9,0"/>
+    <Button x:Name="InstallSetup" Content="Install Guardian" IsDefault="True" Background="#F5CF85"
+            Foreground="#182031" BorderBrush="#FFE2AD" Padding="23,10"/>
+   </StackPanel>
+  </Grid>
+ </Grid>
+</Window>

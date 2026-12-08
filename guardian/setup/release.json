@@ -1,0 +1,8 @@
+{
+  "version": "2.9.1",
+  "asset": "FFXI-Altonis-Guardian-Setup.exe",
+  "bytes": 334336,
+  "sha256": "d5074ae250a116bea624d82377c2b7e9ae6ac8b21d52064fd4bc6a58c356f36c",
+  "kit": "FFXI-Altonis-Mod-2.9-Private.zip",
+  "kitSha256": "25a6f2e7d307659adfd1db065cab010a857b5b483aecf95f4b753ebe882761ab"
+}

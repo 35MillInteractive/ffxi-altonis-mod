@@ -17,6 +17,8 @@ Guardian backs up and restores a local server, reapplies compatible gameplay pat
 
 ## Guardian updates
 
+For your first installation, download [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-2.9.1) and give it the full Guardian kit supplied by the project owner. Setup installs Guardian for your Windows account and creates a desktop shortcut. [First-time installation](guardian/setup/README.md)
+
 Guardian 2.9 adds **Settings → Check for updates**. After this version is installed, Guardian can download and verify later launcher updates directly from GitHub. [Install Guardian 2.9 and use the update channel](updates/README.md)
 
 ## Kingdom of Altonis
