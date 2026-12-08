@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2.9.1",
-  "bytes": 316928,
-  "sha256": "cda0cddd3327e4a278d38e3ac988f077cd6b0bebb819c59d5cb46a3f478cd62f",
-  "notes": "Check for and install new Guardian versions from GitHub in Settings."
+  "version": "3.1.0",
+  "bytes": 13312,
+  "sha256": "a9d219c5369f38b0cf05b153329c09b3cebdaa92151411d46b1ae2b58147f243",
+  "notes": "This release opens the full Guardian Setup. Choose Install Guardian to add the new soundtrack controls and item icons."
 }

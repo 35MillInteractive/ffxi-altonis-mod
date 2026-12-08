@@ -8,7 +8,7 @@
 
 Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Guardian reads compatible item and spell records from your local English client. Open Equipment, World Gear, Armor Paths, or Moogli through Guardian to build a local icon cache from your English game files. Click the soundtrack title or use **Settings → Manage soundtrack** to add MP3, WAV, or WMA files. You can select the `assets` folder of your earlier personal build to pick up your existing playlist. Guardian remembers the original file locations.
 
-If you use Guardian 3.0 or the earlier personal edition, exit its tray app before opening the new shortcut.
+If you already have Guardian, use **Settings → Check for updates** to download and open Setup. If you run Setup directly, exit the older tray app first.
 
 ## Rebuild and verify
 
