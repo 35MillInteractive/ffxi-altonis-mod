@@ -17,9 +17,9 @@ Guardian backs up and restores a local server, reapplies compatible gameplay pat
 
 ## Guardian updates
 
-Download [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.0.0) to install Guardian 3.0, the Altonis 4.4.6 patch, and the field guides in one step. Guardian works with an initialized English XI Forever Offline v0.4.17 installation. It creates a desktop shortcut and applies gameplay changes only when you choose **Back up and apply** in Guardian. [First-time installation](guardian/setup/README.md)
+Download [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.1.0) to install Guardian 3.1, the Altonis 4.4.6 patch, and the field guides in one step. Guardian works with an initialized English XI Forever Offline v0.4.17 installation. It creates a desktop shortcut and applies gameplay changes only when you choose **Back up and apply** in Guardian. [First-time installation](guardian/setup/README.md)
 
-Use the full Setup download to move from Guardian 2.9.1 to 3.0. Compatible launcher-only updates use **Settings → Check for updates**. [Guardian update channel](updates/README.md)
+Guardian 3.1 loads item icons from your English Forever client and shuffles music you add from your own files or folders. Use the full Setup download to move from an earlier version. Compatible launcher-only updates use **Settings → Check for updates**. [Guardian update channel](updates/README.md)
 
 ## Kingdom of Altonis
 

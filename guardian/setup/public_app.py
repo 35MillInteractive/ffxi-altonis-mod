@@ -21,6 +21,8 @@ def catalog(path):
     else:
         for row in data.values():
             row.pop('original', None)
+            if row.get('note') == 'See Original tooltip for effects whose server behavior is unverified.':
+                row['note'] = 'Some original effects still have unverified server behavior.'
     return (prefix + '=' + json.dumps(data, ensure_ascii=True, separators=(',', ':'))
             .replace('<', '\\u003c') + ';\n').encode()
 
@@ -39,6 +41,7 @@ def package(app, runtime, output):
         if path.is_file():
             files['guides/world/' + path.name] = (
                 catalog(path) if path.name in ('gear.js', 'stats.js') else path.read_bytes())
+    files['guides/local-item-icons.js'] = b'/* Guardian generates icons locally when opening a guide. */\n'
     for name in ('HELP.html', 'PATCH.md', 'VAULT.md'):
         files['guides/' + name] = (GUARDIAN / name).read_bytes()
     files['README.md'] = (GUARDIAN / 'README.md').read_bytes()

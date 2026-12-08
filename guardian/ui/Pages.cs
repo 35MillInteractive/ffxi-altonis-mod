@@ -135,10 +135,17 @@ public partial class Guardian {
     Col("* 10 Auto",root,null,Btn("Browse",null,()=>Browse(root))),Gap(T("Choose the folder containing launcher.bat. On a fresh install, use Play once to install the era files before patching.",13,Muted),0,7),
     Gap(T("Backup folder",14,White,true),0,22,0,8),Col("* 10 Auto",store,null,Btn("Browse",null,()=>Browse(store))),Gap(T("Keep backups outside the game and app folders. A separate drive is best. Changing folders leaves existing backups where they are.",13,Muted),0,7),
     Gap(Btn("Save settings","check",save,"gold"),0,24));
-  return Page(Heading("Settings","FFXI: Altonis Mod   ·   Version "+GuardianRelease.Current.ToString(3)+"   ·   Patch 4.4.6"),Col("1.3* 18 *",Stack(Box(pathsPanel),Gap(Box(UpdateSettings()),0,16)),null,Box(Stack(Section("Preferences","\uE713"),Gap(motion,0,18,0,9),watch,music,Rule(),T("System tray",15,White,true),Gap(T("Minimize or close to keep the app in the tray. Double-click its crystal to return. Right-click for music controls or Exit.",13,Muted),0,7),Gap(Btn("Exit","\uE7E8",Quit),0,18)))));
+  return Page(Heading("Settings","FFXI: Altonis Mod   ·   Version "+GuardianRelease.Current.ToString(3)+"   ·   Patch 4.4.6"),Col("1.3* 18 *",Stack(Box(pathsPanel),Gap(Box(UpdateSettings()),0,16)),null,Box(Stack(Section("Preferences","\uE713"),Gap(motion,0,18,0,9),watch,music,Gap(Btn("Manage soundtrack",null,ChooseSong),0,8),Rule(),T("System tray",15,White,true),Gap(T("Minimize or close to keep the app in the tray. Double-click its crystal to return. Right-click for music controls or Exit.",13,Muted),0,7),Gap(Btn("Exit","\uE7E8",Quit),0,18)))));
  }
  void Browse(TextBox box){using(var d=new Forms.FolderBrowserDialog{Description="Choose a folder",SelectedPath=Directory.Exists(box.Text)?box.Text:"",ShowNewFolderButton=true})if(d.ShowDialog()==Forms.DialogResult.OK)box.Text=d.SelectedPath;}
- void OpenGuide(string name)=>Open(Path.Combine(Base,"guides",name));
+ void OpenGuide(string name){
+  var file=Path.Combine(Base,"guides",name);
+  if(name=="GEAR-75.html"||name=="MOOGLI-75.html")OpenGuideWithIcons(file);else Open(file);
+ }
+ async void OpenGuideWithIcons(string file){
+  if(Root!=""&&!busy)await Run("guide-icons","Loading local item icons");
+  Open(file);
+ }
  void OpenFolder(string path){if(!Directory.Exists(path)){Tell("Folder unavailable","This folder does not exist yet. The app creates the backup folder with your first backup.");return;}Open(path);}
  void Open(string path){try{Process.Start(new ProcessStartInfo(path){UseShellExecute=true});}catch(Exception e){Tell("Could not open",e.Message);}}
 }

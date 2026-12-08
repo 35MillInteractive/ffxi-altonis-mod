@@ -1,12 +1,14 @@
 # Guardian Windows Setup
 
-[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.0.0) and run `FFXI-Altonis-Guardian-Setup.exe`. Setup includes Guardian, Altonis 4.4.6, the field guides, and its Python runtime. It installs for the current Windows account and creates a desktop shortcut.
+[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.1.0) and run `FFXI-Altonis-Guardian-Setup.exe`. Setup includes Guardian, Altonis 4.4.6, the field guides, and its Python runtime. It installs for the current Windows account and creates a desktop shortcut.
 
 1. Install and update **XI Forever Offline v0.4.17** separately. Use **Play** once to initialize its English client, then close the game, Forever server, and Forever launcher.
 2. Run **Guardian Setup** and select **Install Guardian**.
 3. In Guardian, confirm your Forever folder in **Settings**. Open **Patch** and choose **Back up and apply**. Guardian verifies the backup and the changes before you restart Forever.
 
-Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Guardian reads compatible item and spell records from your local English client. The public download uses generic item icons in the field guides and includes no soundtrack. The existing private edition can stay installed. Exit its tray app before opening Guardian 3.0.
+Use 64-bit Windows 10 or 11 with .NET Framework 4.8. Guardian reads compatible item and spell records from your local English client. Open Equipment, World Gear, Armor Paths, or Moogli through Guardian to build a local icon cache from your English game files. Click the soundtrack title or use **Settings → Manage soundtrack** to add MP3, WAV, or WMA files. You can select the `assets` folder of your earlier personal build to pick up your existing playlist. Guardian remembers the original file locations.
+
+If you use Guardian 3.0 or the earlier personal edition, exit its tray app before opening the new shortcut.
 
 ## Rebuild and verify
 

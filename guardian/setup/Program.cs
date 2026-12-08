@@ -11,8 +11,8 @@ using System.Windows.Media.Imaging;
 
 [assembly: AssemblyTitle("FFXI Altonis Mod Setup")]
 [assembly: AssemblyProduct("FFXI Altonis Mod Setup")]
-[assembly: AssemblyVersion("3.0.0.0")]
-[assembly: AssemblyFileVersion("3.0.0.0")]
+[assembly: AssemblyVersion("3.1.0.0")]
+[assembly: AssemblyFileVersion("3.1.0.0")]
 
 namespace Altonis.Setup {
 internal static class Program {

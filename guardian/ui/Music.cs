@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using System.Windows.Automation;
+using Microsoft.Win32;
 using Forms=System.Windows.Forms;
 namespace Altonis {
 public partial class Guardian {
@@ -33,6 +34,22 @@ public partial class Guardian {
  Forms.ToolStripMenuItem trayPlay,trayMute;
  static string Clock(double seconds)=>TimeSpan.FromSeconds(Math.Max(0,seconds)).ToString(@"m\:ss");
 
+ static string SongPath(Song song)=>Path.IsPathRooted(song.FileName)?song.FileName:Asset(song.FileName);
+ static readonly string[] MusicExtensions={".mp3",".wav",".wma"};
+ static bool SupportedMusic(string path)=>!string.IsNullOrWhiteSpace(path)&&Path.IsPathRooted(path)&&
+  MusicExtensions.Contains(Path.GetExtension(path),StringComparer.OrdinalIgnoreCase);
+ static Song ImportedSong(string path){
+  var known=songs.FirstOrDefault(song=>string.Equals(song.FileName,Path.GetFileName(path),StringComparison.OrdinalIgnoreCase));
+  return new Song(path,known?.Title,known?.Game??"Local music");
+ }
+ IEnumerable<Song> Library(){
+  var builtIn=songs.Where(s=>File.Exists(SongPath(s))).ToArray();
+  var paths=new HashSet<string>(builtIn.Select(SongPath),StringComparer.OrdinalIgnoreCase);
+  return builtIn.Concat((prefs.musicFiles??Array.Empty<string>()).Where(SupportedMusic).Where(paths.Add).Select(ImportedSong));
+ }
+ bool InLibrary(Song song)=>!Path.IsPathRooted(song.FileName)||
+  (prefs.musicFiles??Array.Empty<string>()).Contains(song.FileName,StringComparer.OrdinalIgnoreCase);
+
  // Persist the unplayed songs, so even short sessions make their way through the library.
  // At launch the prior opening takes precedence if there are only two playable songs.
  static string Draw(Preferences p,string[] available,bool launch,Random rng){
@@ -55,7 +72,7 @@ public partial class Guardian {
   p.lastTrack=file;
   p.remainingTracks=(p.remainingTracks??Array.Empty<string>()).Where(x=>x!=file).ToArray();
  }
- bool Available(Song song)=>!failedSongs.Contains(song.FileName)&&File.Exists(Asset(song.FileName));
+ bool Available(Song song)=>InLibrary(song)&&!failedSongs.Contains(song.FileName)&&File.Exists(SongPath(song));
  FrameworkElement Player(){
   var equalizer=Row();equalizer.Width=30;equalizer.Height=26;
   for(int i=0;i<5;i++){meters[i]=new Border{Height=5+i*2,Width=3,Background=B(Aqua),CornerRadius=new CornerRadius(2),Margin=M(1,0,1,0),VerticalAlignment=VerticalAlignment.Center};equalizer.Children.Add(meters[i]);}
@@ -85,23 +102,58 @@ public partial class Guardian {
  }
  void ChooseSong(){
   if(shade.Visibility==Visibility.Visible)return;
-  var list=Stack(Gap(Row(Gap(I("\uE8B1",16,Aqua),0,0,9),T("Choose a song. The playlist will keep shuffling afterward.",13,Muted)),0,0,0,8));
-  foreach(var song in songs){
-   bool here=song==current;
+  var library=Library().ToArray();
+  var intro=library.Length==0?"Add your own MP3, WAV or WMA files to start the soundtrack.":
+   "Choose a song or let Guardian shuffle your playlist.";
+  var list=Stack(Gap(T(intro,13,Muted),0,0,0,10),
+   Gap(Row(Btn("Add music files",null,()=>AddSoundtrack(false)),Gap(Btn("Add a music folder",null,()=>AddSoundtrack(true)),8)),0,0,0,12));
+  foreach(var song in library){
+   bool here=string.Equals(song.FileName,current?.FileName,StringComparison.OrdinalIgnoreCase);
    var b=Btn("",null,()=>{Dismiss();SelectSong(song);},"plain",song.Title);
-   b.IsEnabled=File.Exists(Asset(song.FileName));b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
+   b.IsEnabled=File.Exists(SongPath(song));b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
    b.Content=Col("26 * Auto",here?I("check",16,Aqua):null,Line(song.Title,14,here?Aqua:White,here),Line(!b.IsEnabled?"Missing":failedSongs.Contains(song.FileName)?"Retry":song.Game,12,Muted));
    if(here)b.Background=B("#193445");
-   list.Children.Add(b);
+   list.Children.Add(Path.IsPathRooted(song.FileName)?
+    Col("* 8 Auto",b,null,Btn("Remove",null,()=>RemoveSong(song),"plain","Remove "+song.Title+" from the playlist")):(FrameworkElement)b);
   }
   Dialog("Soundtrack",list,"Close");
+ }
+ void AddSoundtrack(bool folder){
+  Dismiss();
+  try{
+   string[] paths;
+   if(folder){
+    using(var dialog=new Forms.FolderBrowserDialog{Description="Choose a folder containing music files",ShowNewFolderButton=false})
+     paths=dialog.ShowDialog()==Forms.DialogResult.OK?Directory.GetFiles(dialog.SelectedPath):Array.Empty<string>();
+   }else{
+    var dialog=new OpenFileDialog{Title="Add music to Guardian",Filter="Audio files (*.mp3;*.wav;*.wma)|*.mp3;*.wav;*.wma",Multiselect=true,CheckFileExists=true};
+    paths=dialog.ShowDialog(this)==true?dialog.FileNames:Array.Empty<string>();
+   }
+   AddMusicFiles(paths);
+   ChooseSong();
+  }catch(Exception e){Tell("Could not add music",e.Message);}
+ }
+ void AddMusicFiles(IEnumerable<string> paths){
+  var incoming=paths.Where(SupportedMusic).Where(File.Exists).ToArray();
+  if(incoming.Length==0)return;
+  prefs.musicFiles=(prefs.musicFiles??Array.Empty<string>()).Concat(incoming).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+  foreach(var path in incoming)failedSongs.Remove(path);
+  Persist();
+  if(current==null){playing=prefs.autoplay;NextTrack();}
+ }
+ void RemoveSong(Song song){
+  Dismiss();
+  prefs.musicFiles=(prefs.musicFiles??Array.Empty<string>()).Where(path=>!string.Equals(path,song.FileName,StringComparison.OrdinalIgnoreCase)).ToArray();
+  Persist();
+  if(string.Equals(song.FileName,current?.FileName,StringComparison.OrdinalIgnoreCase))NextTrack();
+  ChooseSong();
  }
  void InitAudio(){playing=prefs.autoplay;NextTrack();}
  void SelectSong(Song song){
   failedSongs.Remove(song.FileName);
   future.Clear();
   if(current==null)playing=true;
-  if(loaded&&current!=song)past.Push(current);
+  if(loaded&&current.FileName!=song.FileName)past.Push(current);
   OpenSong(song);
  }
  void PreviousTrack(){
@@ -116,10 +168,11 @@ public partial class Guardian {
   Song next=null;
   while(future.Count>0&&next==null){var candidate=future.Pop();if(Available(candidate))next=candidate;}
   if(next==null){
-   var name=Draw(prefs,songs.Where(Available).Select(s=>s.FileName).ToArray(),opening,shuffle);
-   next=songs.FirstOrDefault(s=>s.FileName==name);
+   var library=Library().Where(Available).ToArray();
+   var name=Draw(prefs,library.Select(s=>s.FileName).ToArray(),opening,shuffle);
+   next=library.FirstOrDefault(s=>s.FileName==name);
   }
-  if(loaded&&current!=next)past.Push(current);
+  if(loaded&&Available(current)&&current.FileName!=next?.FileName)past.Push(current);
   OpenSong(next);
  }
  void OpenSong(Song song){
@@ -128,8 +181,8 @@ public partial class Guardian {
   current=song;loaded=false;seek.IsEnabled=false;seek.Value=0;seek.Maximum=1;
   elapsed.Text="0:00";duration.Text="–:––";
   if(song==null)playing=false;
-  songTitle.Text=song?.Title??"Soundtrack unavailable";
-  songNote.Text=song==null?"Check assets, then press Play":song.Game+(song==songs[0]?"   ·   Nobuo Uematsu":"   ·   Shuffle");
+  songTitle.Text=song?.Title??"Soundtrack";
+  songNote.Text=song==null?"Add music to shuffle":song.Game+"   ·   Shuffle";
   songTitle.ToolTip=songTitle.Text; songNote.ToolTip=songNote.Text;
   AutomationProperties.SetName(picker,"Choose a song. "+songTitle.Text);
   AudioUI();
@@ -144,14 +197,14 @@ public partial class Guardian {
   };
   player.MediaEnded+=(s,e)=>{if(player==audio)NextTrack();};
   player.MediaFailed+=(s,e)=>{if(player==audio)SkipFailed(song);};
-  try{player.Open(new Uri(Asset(song.FileName)));if(playing)player.Play();}
+  try{player.Open(new Uri(SongPath(song)));if(playing)player.Play();}
   catch(Exception){if(player==audio)SkipFailed(song);}
  }
  void SkipFailed(Song song){
   failedSongs.Add(song.FileName);loaded=false;NextTrack();
  }
  void TogglePlay(){
-  if(current==null){failedSongs.Clear();playing=true;NextTrack();return;}
+  if(current==null){if(!Library().Any(s=>File.Exists(SongPath(s)))){ChooseSong();return;}failedSongs.Clear();playing=true;NextTrack();return;}
   playing=!playing;if(playing)audio.Play();else audio.Pause();AudioUI();
  }
  void ToggleMute(){if(prefs.volume==0){volume.Value=25;prefs.muted=false;}else prefs.muted=!prefs.muted;AudioUI();Persist();}

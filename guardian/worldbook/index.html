@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World equipment · FFXI Altonis</title><link rel="stylesheet" href="book.css"><script>
+const fieldRoot = /\/guides\//i.test(location.pathname) ? '../' : '../../';
+const fieldTheme = document.createElement('link');
+fieldTheme.rel = 'stylesheet';
+fieldTheme.href = fieldRoot + 'field.css';
+document.head.append(fieldTheme);
+document.addEventListener('DOMContentLoaded', () => {
+ const script = document.createElement('script');
+ script.src = fieldRoot + 'field.js';
+ document.head.append(script);
+});
+</script></head>
+<body data-pack="1"><main class="field world-field"><nav data-guide="world"></nav>
+<section class="hero fg-hero"><small class="field-kicker" id="kicker"></small><h1 id="title"></h1><p id="intro"></p></section>
+<nav id="rail" aria-label="Browse packs"></nav>
+<section class="intro"><div><small id="availability"></small><p id="story"></p><details><summary>Milestone · spoilers</summary><p id="when"></p></details></div><aside id="dragon" hidden><small>SHINRYU · PACK II</small><p>Use normal story entry or type !wings travel at Qufim Island’s Transcendental Radiance with a held traverser stone and 10,000 cruor. Alternate entry spends both and skips no missions.</p><p>Gather your level 75 party in the Paradox lobby and type !wings fight. One party at a time, 30 minutes. Use !wings leave to withdraw. Each victory earns one Twilight choice. If The Wyrm God is active, speak to Prishe afterward.</p></aside><aside id="relic"><small>MOOGLI’S RELIC EXCHANGE</small><p>Once Wings opens, visit Moogli in Selbina on a level 75 job. Trade the matching Relic piece and 50 coins, or its +1 and 30 coins. Leave one inventory space free. The trade consumes the piece and coins.</p><p>Use one kind of single coin. Moogli accepts One Byne Bills, Ordelle Bronzepieces or Tukuku Whiteshells.</p></aside></section>
+<p><a style="color:#75dfd3" href="7.html">Crystal War battle guide · Missions 14, 23 and 24</a></p>
+<details class="info" id="balance-guide"><summary>How pack equipment works at level 75</summary><p>Pack equipment keeps its original damage, delay, defense, item level, and item-level skill bonuses. Only the equip requirement drops to 75. The active World State and each reward’s acquisition rules still apply.</p><p>Base continues to use the Altonis 1–75 balance. Use <strong>Restored base stats</strong> in packs that had rewards missing their original server rows.</p></details>
+<section class="filters" aria-label="Equipment filters"><label>Search<input type="search" id="q" placeholder="Name, effect, source or ID"></label><label>Main job<select id="job"><option value="">All 22 jobs</option></select></label><label>Slot<select id="slot"><option value="">All slots</option></select></label><label>Show<select id="kind"><option value="">All equipment</option><option>Artifact</option><option>Relic</option><option>Empyrean</option><option value="earned">Squad needs a copy</option><option value="free">Squad free pool</option></select></label><button id="clear">Reset</button></section>
+<div class="count" id="count" aria-live="polite"></div><p id="note"></p><section class="cards" id="cards" aria-label="Equipment"></section><button id="more">Show more</button><p class="end"><a href="#rail">Back to packs ↑</a></p><footer>Browse freely. Only the World tab in the launcher can advance a server. Use !world in game to check your current pack.</footer></main>
+<script src="gear.js"></script><script src="opening.js"></script><script src="finale.js"></script><script src="reisenjima.js"></script><script src="stats.js"></script><script src="../local-item-icons.js"></script><script src="book.js"></script></body></html>

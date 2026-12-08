@@ -14,7 +14,7 @@ public partial class Guardian {
  void OpenWorld(int pack){
   var file=Path.Combine(Base,"guides","world",pack==1?"index.html":pack+".html");
   if(!File.Exists(file)){Tell("Guide unavailable","Restore the World guide from this release.");return;}
-  Open(file);
+  if(pack<=6)OpenGuideWithIcons(file);else Open(file);
  }
  J Evidence=>Obj(Patch,"milestone");
  string RunId=>S(Evidence,"run");

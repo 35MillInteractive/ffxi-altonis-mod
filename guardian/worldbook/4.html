@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World equipment · FFXI Altonis</title><link rel="stylesheet" href="book.css"><script>
+const fieldRoot = /\/guides\//i.test(location.pathname) ? '../' : '../../';
+const fieldTheme = document.createElement('link');
+fieldTheme.rel = 'stylesheet';
+fieldTheme.href = fieldRoot + 'field.css';
+document.head.append(fieldTheme);
+document.addEventListener('DOMContentLoaded', () => {
+ const script = document.createElement('script');
+ script.src = fieldRoot + 'field.js';
+ document.head.append(script);
+});
+</script></head>
+<body data-pack="4"><main class="field world-field"><nav data-guide="world"></nav>
+<section class="hero fg-hero"><small class="field-kicker" id="kicker"></small><h1 id="title"></h1><p id="intro"></p></section>
+<nav id="rail" aria-label="Browse packs"></nav>
+<section class="intro"><div><small id="availability"></small><p id="story"></p><details><summary>Milestone · spoilers</summary><p id="when"></p></details></div><aside id="dragon" hidden><small>SHINRYU · PACK II</small><p>Use normal story entry or type !wings travel at Qufim Island’s Transcendental Radiance with a held traverser stone and 10,000 cruor. Alternate entry spends both and skips no missions.</p><p>Gather your level 75 party in the Paradox lobby and type !wings fight. One party at a time, 30 minutes. Use !wings leave to withdraw. Each victory earns one Twilight choice. If The Wyrm God is active, speak to Prishe afterward.</p></aside><aside id="relic"><small>MOOGLI’S RELIC EXCHANGE</small><p>Once Wings opens, visit Moogli in Selbina on a level 75 job. Trade the matching Relic piece and 50 coins, or its +1 and 30 coins. Leave one inventory space free. The trade consumes the piece and coins.</p><p>Use one kind of single coin. Moogli accepts One Byne Bills, Ordelle Bronzepieces or Tukuku Whiteshells.</p></aside></section>
+<details class="info" id="finale-guide"><summary>Finale route, assignments and rewards</summary>
+<h2>Earn World State IV</h2><p>With World State III active, finish Glimmer of Portent on a character with every earlier milestone. Close Forever, verify the milestone in Guardian, and use Advance world. Restart the server. If you clear only the Finale milestone later, meet Brenton and use <code>!finale reprise</code> twice to re-earn it in a level-75 combat trial.</p>
+<h2>Keep following the story</h2><p>In Woh Gates during The Gates, inspect the Large Animal Track for the fur, then approach the Darkened Crevice. In Balamor’s Ruse, earn the Consummate Simulacrum from Rala Waterways enemies and examine Sluice Gate 5 near X 260, Z −240. In Yggdrasil Beckons, get both pomes from the Aged Stump at Leafallia. Fight through the Wavering Fluxes in Cirdas Caverns and Yorcia Weald in either order, collecting both blood sigils.</p>
+<p>For Watery Grave, enter Rala Waterways for the ash board and use Sluice Gate 4 near X 180, Z 120. If you lose, wait until the next Vana’diel day. In Reckoning and Abomination, use the Ominous Postern in Ra’Kaznar Turris. Each entry opens its own replacement arena. After Undying Light and The Light Within, pick an ending ring through Ploh Trishbahk. The item cards list the exchange command.</p>
+<h2>Earn Finale upgrades</h2><p>Complete ten Pioneer assignments. Meet Brenton and use <code>!finale delve</code> or <code>!finale alluvion</code> twice. After both Yggdrasil victories, the same dispatch accepts <code>!finale vagary</code>. Each replacement battle grants three marks in its own reward track. Select a reward or trade at Moogli in Selbina. For reforges, supply the exact earlier piece shown on the card. A successful trade consumes that piece and its augments.</p>
+<p>Geomancers can earn Dunna via Cavern Breach. <a href="../../HANDBELLS-75.html" data-bell-guide>Compare the five handbells.</a></p>
+</details>
+<details class="info" id="balance-guide"><summary>How pack equipment works at level 75</summary><p>Pack equipment keeps its original damage, delay, defense, item level, and item-level skill bonuses. Only the equip requirement drops to 75. The active World State and each reward’s acquisition rules still apply.</p><p>Base continues to use the Altonis 1–75 balance. Use <strong>Restored base stats</strong> in packs that had rewards missing their original server rows.</p></details>
+<section class="filters" aria-label="Equipment filters"><label>Search<input type="search" id="q" placeholder="Name, effect, source or ID"></label><label>Main job<select id="job"><option value="">All 22 jobs</option></select></label><label>Slot<select id="slot"><option value="">All slots</option></select></label><label>Show<select id="kind"><option value="">All equipment</option><option>Artifact</option><option>Relic</option><option>Empyrean</option><option value="earned">Squad needs a copy</option><option value="free">Squad free pool</option></select></label><button id="clear">Reset</button></section>
+<div class="count" id="count" aria-live="polite"></div><p id="note"></p><section class="cards" id="cards" aria-label="Equipment"></section><button id="more">Show more</button><p class="end"><a href="#rail">Back to packs ↑</a></p><footer>Browse freely. Only the World tab in the launcher can advance a server. Use !world in game to check your current pack.</footer></main>
+<script src="gear.js"></script><script src="opening.js"></script><script src="finale.js"></script><script src="reisenjima.js"></script><script src="stats.js"></script><script src="../local-item-icons.js"></script><script src="book.js"></script><script>document.querySelector('[data-bell-guide]').href = /[/]guides[/]/i.test(location.pathname) ? '../HANDBELLS-75.html' : '../../HANDBELLS-75.html';</script></body></html>

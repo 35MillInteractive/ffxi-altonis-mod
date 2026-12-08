@@ -19,6 +19,7 @@ public sealed class Preferences {
  public int volume=24;
  public string lastOpening="",lastTrack="";
  public string[] remainingTracks=new string[0];
+ public string[] musicFiles=new string[0];
 }
 public partial class Guardian {
  const string Product="FFXI: Altonis Mod";
@@ -33,7 +34,8 @@ public partial class Guardian {
  [STAThread] public static int Main(string[] args){
   if(args.Length>0&&args[0]=="--apply-guardian-update")return GuardianRelease.Finish(args);
   if(args.Length>0&&args[0]=="--test-guardian-updates")return UpdateTest(args);
-  testing=args.Length>0&&args[0]=="--render-test";
+  bool testImport=args.Length>0&&args[0]=="--test-music-import";
+  testing=args.Length>0&&(args[0]=="--render-test"||testImport);
   bool first;
   using(var mutex=new Mutex(true,testing?null:GuardianRelease.InstanceLock,out first)){
    if(!first&&!testing){
@@ -48,7 +50,7 @@ public partial class Guardian {
     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
     using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Skin.xaml"))app.Resources=(ResourceDictionary)XamlReader.Load(s);
     var w=new Guardian();
-    if(testing)return w.RenderTest(args);
+    if(testing)return testImport?w.MusicImportTest(args):w.RenderTest(args);
     wake=new EventWaitHandle(false,EventResetMode.AutoReset,@"Local\AltonisGuardian.Show.v1");
     ThreadPool.RegisterWaitForSingleObject(wake,(o,t)=>w.Dispatcher.BeginInvoke(new Action(w.ShowWindow)),null,-1,false);
     app.DispatcherUnhandledException+=(s,e)=>{e.Handled=true;w.Tell(Product+" needs attention",e.Exception.Message);};

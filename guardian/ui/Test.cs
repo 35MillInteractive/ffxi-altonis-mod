@@ -56,6 +56,33 @@ public partial class Guardian {
   timer.Start();Dispatcher.PushFrame(frame);timer.Stop();
   CheckMusic(ready(),detail+" Current song "+songTitle.Text+", loaded "+loaded+", skipped "+string.Join(", ",failedSongs));
  }
+ int MusicImportTest(string[] args){
+  CheckMusic(args.Length==4,"Expected a report directory and two local audio files.");
+  var first=args[2];var second=args[3];
+  CheckMusic(!Library().Any(),"Expected fresh public Setup without bundled media.");
+  prefs.autoplay=false;
+  InitAudio();
+  CheckMusic(current==null&&!playing,"Empty library.");
+  AddMusicFiles(new[]{first,first,second,Path.ChangeExtension(first,".txt")});
+  CheckMusic(Library().Count()==2&&!playing,"Duplicate import or disabled autoplay.");
+  AwaitMusic(()=>loaded,"Opening a local audio file.");
+  var selected=Library().Single(s=>s.FileName!=current.FileName);
+  SelectSong(selected);
+  AwaitMusic(()=>loaded&&current==selected,"Selecting the second local file.");
+  TogglePlay();
+  AwaitMusic(()=>audio.IsMuted&&audio.Position.TotalSeconds>.1,"Muted playback of imported media.");
+  volume.Value=37;
+  ToggleMute();
+  RemoveSong(selected);
+  Dismiss();
+  AwaitMusic(()=>loaded&&current.FileName!=selected.FileName,"Advance when removing the current song.");
+  var saved=Json().Deserialize<Preferences>(Json().Serialize(prefs));
+  CheckMusic(saved.musicFiles.Length==1&&saved.volume==37&&saved.muted&&File.Exists(selected.FileName),
+   "Playlist settings or local file changed incorrectly.");
+  audio.Close();
+  File.WriteAllText(Path.Combine(args[1],"import.txt"),"Passed empty library, local decode, duplicate import, selection, pause, playlist removal, shuffle, volume and mute.");
+  return 0;
+ }
  int RenderTest(string[] args){
   string dir=args[1];prefs.still=true;
   if(new System.Windows.Interop.WindowInteropHelper(this).EnsureHandle()==IntPtr.Zero)throw new Exception("Cannot create the native window.");
@@ -69,7 +96,7 @@ public partial class Guardian {
    File.WriteAllText(Path.Combine(dir,"scan.json"),Json().Serialize(state));
    if(!Valid||Rows(Patch,"layers").Length<1)throw new Exception("No installation or patch layer details returned.");
   }else{
-   prefs.root=@"C:\Games\XI Forever Offline";prefs.store=@"C:\Games\Altonis Backups";
+   prefs.root=@"C:\XIForeverOffline\XI Forever Offline";prefs.store=@"C:\XIForeverOffline\Altonis Backups";
    state=new J{{"valid",true},{"patch",new J{{"version","0.4.16"},{"status","current"},{"message","All installed files match the patch."},{"layers",new object[]{new J{{"name","Expansion access"},{"status","current"},{"detail","All expansions and scenarios enabled."}},new J{{"name","Skill caps and Weapon Mastery"},{"status","current"},{"detail","Level 99 training caps at 75, Scholar Arts and automaton skills."}},new J{{"name","Second specials"},{"status","current"},{"detail","All 22 jobs at level 75 and three Blue Magic spells."}}}}}}};
   }
   // Exercise the real notification icon and menu while keeping audio muted.

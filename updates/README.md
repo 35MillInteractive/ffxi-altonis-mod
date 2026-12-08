@@ -4,7 +4,7 @@ Guardian 2.9 adds **Check for updates** in **Settings**. When a newer launcher i
 
 To switch from an earlier Guardian, exit it from its tray menu. Download [FFXI Altonis Mod.exe](./2.9.1/FFXI%20Altonis%20Mod.exe) and replace the executable in the existing Guardian folder. Open the replacement and select **Settings → Check for updates**. The existing folder supplies the gameplay payload, field guides, and other local inputs.
 
-Guardian 3.0 installs the updated worker, gameplay patch, and runtime together. Use [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.0.0) to move from 2.9.1 to 3.0. The stable executable feed is for compatible launcher-only releases.
+Guardian 3.1 installs the updated worker, gameplay patch, and runtime together. Use [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-3.1.0) to move from an earlier version. The stable executable feed is for compatible launcher-only releases.
 
 ## Publishing a launcher update
 

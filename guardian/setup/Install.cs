@@ -10,13 +10,13 @@ using System.Web.Script.Serialization;
 
 namespace Altonis.Setup {
 internal static class Installer {
- internal const string Version = "3.0.0";
+ internal const string Version = "3.1.0";
  internal const string Executable = "FFXI Altonis Mod.exe";
  internal const string Shortcut = "FFXI Altonis Mod.lnk";
 
  internal static string DefaultFolder => Path.Combine(
   Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-  "Programs", "FFXI Altonis Mod 3");
+  "Programs", "FFXI Altonis Mod 3.1");
 
  internal static string Hash(Stream input) {
   using (var sha = SHA256.Create())
@@ -105,7 +105,7 @@ internal static class Installer {
  static string ChooseShortcut(string desktop) {
   string primary = Path.Combine(desktop, Shortcut);
   if (!File.Exists(primary)) return primary;
-  string alternate = Path.Combine(desktop, "FFXI Altonis Mod (Guardian).lnk");
+  string alternate = Path.Combine(desktop, "FFXI Altonis Mod (Guardian "+ Version + ").lnk");
   if (!File.Exists(alternate)) return alternate;
   throw new IOException("Two desktop shortcuts already use the Guardian name. Move one of them to another folder and retry.");
  }
