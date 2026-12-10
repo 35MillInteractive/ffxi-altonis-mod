@@ -1,7 +1,7 @@
 {
     "schema":  1,
-    "version":  "4.1.0",
+    "version":  "4.1.1",
     "bytes":  13312,
-    "sha256":  "dc6b02a8e99541eab94c1d6ea8eb8594f3b721c216f5e3228ec6aa12a976d17d",
-    "notes":  "This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.1 in Patch. Altonis 5.0.1 is built for XI Forever Offline v0.4.20: update Forever in its launcher first. Your Kingdom of Altonis, world progress and save carry over."
+    "sha256":  "f4434cebc749285586d52fa1ccbf33ad4b5961ccd17ee90d055d68906be4050e",
+    "notes":  "Guardian 4.1.1 supports Forever installs that keep the server, database or game in other folders or drives. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.1 in Patch. Altonis 5.0.1 is built for XI Forever Offline v0.4.20: update Forever in its launcher first. Your Kingdom of Altonis, world progress and save carry over."
 }
