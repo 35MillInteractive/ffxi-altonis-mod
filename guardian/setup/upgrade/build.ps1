@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='This release opens the full Guardian Setup. Choose Install Guardian to add the new soundtrack controls and item icons.'
-} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $out 'stable.json') -Encoding UTF8
+ notes='This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.0 in Patch: the Kingdom of Altonis grows with the Celcius (pirates, notorious monsters and its Moogles), a Moogle for every advanced job and the Elder Moogle, and potions that stack.'
+} | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one

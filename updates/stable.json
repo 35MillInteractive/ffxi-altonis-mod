@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "3.1.0",
+  "version": "4.0.0",
   "bytes": 13312,
-  "sha256": "a9d219c5369f38b0cf05b153329c09b3cebdaa92151411d46b1ae2b58147f243",
-  "notes": "This release opens the full Guardian Setup. Choose Install Guardian to add the new soundtrack controls and item icons."
+  "sha256": "674781a0f6dd9d5c904f861544f637ea763bec36e3b6c44be2b65e9ec4e2d0f6",
+  "notes": "This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.0 in Patch: the Kingdom of Altonis grows with the Celcius (pirates, notorious monsters and its Moogles), a Moogle for every advanced job and the Elder Moogle, and potions that stack."
 }
