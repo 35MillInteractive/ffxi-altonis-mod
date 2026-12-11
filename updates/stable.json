@@ -1,7 +1,7 @@
 {
     "schema":  1,
-    "version":  "4.1.1",
+    "version":  "4.1.2",
     "bytes":  13312,
-    "sha256":  "f4434cebc749285586d52fa1ccbf33ad4b5961ccd17ee90d055d68906be4050e",
-    "notes":  "Guardian 4.1.1 supports Forever installs that keep the server, database or game in other folders or drives. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.1 in Patch. Altonis 5.0.1 is built for XI Forever Offline v0.4.20: update Forever in its launcher first. Your Kingdom of Altonis, world progress and save carry over."
+    "sha256":  "f6da657a569403098db172c1d2eb9788cb685e262a54fca2edf11dc1ce58566e",
+    "notes":  "Guardian 4.1.2 includes Altonis 5.0.2, which fixes missing experience: weak monsters (the starter worms and rabbits at level 1) conned Too Weak and gave no experience. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.2 in Patch. Altonis 5.0.2 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over."
 }

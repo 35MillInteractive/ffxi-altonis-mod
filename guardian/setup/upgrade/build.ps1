@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 4.1.1 supports Forever installs that keep the server, database or game in other folders or drives. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.1 in Patch. Altonis 5.0.1 is built for XI Forever Offline v0.4.20: update Forever in its launcher first. Your Kingdom of Altonis, world progress and save carry over.'
+ notes='Guardian 4.1.2 includes Altonis 5.0.2, which fixes missing experience: weak monsters (the starter worms and rabbits at level 1) conned Too Weak and gave no experience. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.2 in Patch. Altonis 5.0.2 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one
