@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 4.1.2 includes Altonis 5.0.2, which fixes missing experience: weak monsters (the starter worms and rabbits at level 1) conned Too Weak and gave no experience. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.2 in Patch. Altonis 5.0.2 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over.'
+ notes='Guardian 4.2.0 includes Altonis 5.1.0: a dock gate in Port Altonis like Mhaura''s, the Altonis Ring, a Sentient Home Point crystal, tougher Moogle trials with Moogle Point rematches, and Obsidian Ostinato on the title screen. Fixed: missing experience, the ship crashing into Selbina, and being put off the ship. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.1.0 in Patch. Altonis 5.1.0 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one

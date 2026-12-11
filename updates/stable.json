@@ -1,7 +1,7 @@
 {
     "schema":  1,
-    "version":  "4.1.2",
+    "version":  "4.2.0",
     "bytes":  13312,
-    "sha256":  "f6da657a569403098db172c1d2eb9788cb685e262a54fca2edf11dc1ce58566e",
-    "notes":  "Guardian 4.1.2 includes Altonis 5.0.2, which fixes missing experience: weak monsters (the starter worms and rabbits at level 1) conned Too Weak and gave no experience. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.0.2 in Patch. Altonis 5.0.2 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over."
+    "sha256":  "9dd51a5bfe947f960edad9e09d43f83e7c938ba64efe7752d5ef6f6bd2c56af7",
+    "notes":  "Guardian 4.2.0 includes Altonis 5.1.0: a dock gate in Port Altonis like Mhaura\u0027s, the Altonis Ring, a Sentient Home Point crystal, tougher Moogle trials with Moogle Point rematches, and Obsidian Ostinato on the title screen. Fixed: missing experience, the ship crashing into Selbina, and being put off the ship. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.1.0 in Patch. Altonis 5.1.0 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over."
 }
