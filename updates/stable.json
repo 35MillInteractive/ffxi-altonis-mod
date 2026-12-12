@@ -1,7 +1,7 @@
 {
     "schema":  1,
-    "version":  "4.2.0",
+    "version":  "4.3.0",
     "bytes":  13312,
-    "sha256":  "9dd51a5bfe947f960edad9e09d43f83e7c938ba64efe7752d5ef6f6bd2c56af7",
-    "notes":  "Guardian 4.2.0 includes Altonis 5.1.0: a dock gate in Port Altonis like Mhaura\u0027s, the Altonis Ring, a Sentient Home Point crystal, tougher Moogle trials with Moogle Point rematches, and Obsidian Ostinato on the title screen. Fixed: missing experience, the ship crashing into Selbina, and being put off the ship. This release opens the full Guardian Setup. Choose Install Guardian, then apply Altonis 5.1.0 in Patch. Altonis 5.1.0 is built for XI Forever Offline v0.4.20. Your Kingdom of Altonis, world progress and save carry over."
+    "sha256":  "29311c2b3af6f9d4f1a0dd60c0a764664894ecaa9050e32328e36e69dd06c9d3",
+    "notes":  "Guardian 4.3.0 includes Altonis 5.2.0 for XI Forever Offline v0.4.22. Update Forever to v0.4.22 first, then run this Setup, choose Install Guardian, and apply Altonis 5.2.0 in Patch. Guardian 4.2.0 refuses to patch Forever v0.4.22, so this update is required after you update Forever. Altonis 5.2.0 carries the whole Kingdom of Altonis over to Forever\u0027s new spell data. Your Kingdom of Altonis, world progress and save carry over."
 }

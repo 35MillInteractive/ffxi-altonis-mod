@@ -2,7 +2,7 @@
 
 Open **Settings → Check for updates**, then choose **Install and restart**. Guardian verifies the update before launching it.
 
-For a full release such as Guardian 4.2.0, the update opens the verified Windows Setup. Choose **Install Guardian** to install the new app, guides, and worker together. You can also open [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-4.2.0) directly.
+For a full release such as Guardian 4.3.0, the update opens the verified Windows Setup. Choose **Install Guardian** to install the new app, guides, and worker together. You can also open [Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-4.3.0) directly.
 
 ## Publish a full release
 
