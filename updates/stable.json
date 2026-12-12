@@ -1,7 +1,7 @@
 {
-    "schema":  1,
-    "version":  "4.3.0",
-    "bytes":  13312,
-    "sha256":  "29311c2b3af6f9d4f1a0dd60c0a764664894ecaa9050e32328e36e69dd06c9d3",
-    "notes":  "Guardian 4.3.0 includes Altonis 5.2.0 for XI Forever Offline v0.4.22. Update Forever to v0.4.22 first, then run this Setup, choose Install Guardian, and apply Altonis 5.2.0 in Patch. Guardian 4.2.0 refuses to patch Forever v0.4.22, so this update is required after you update Forever. Altonis 5.2.0 carries the whole Kingdom of Altonis over to Forever\u0027s new spell data. Your Kingdom of Altonis, world progress and save carry over."
+  "schema": 1,
+  "version": "4.4.0",
+  "bytes": 13312,
+  "sha256": "36455fa74decc61e9e1bc71320aa1999620b5c2d66287aff49b397e85f280f89",
+  "notes": "Guardian 4.4.0 includes Altonis 5.3.0 for XI Forever Offline v0.4.23. Update Forever first. Run Setup, choose Install Guardian, then apply 5.3.0 in Patch. Includes new player and squad skill caps, WAR support for Guttler, restored Rhapsodies mission drops, Base Records of Eminence, and fixes for patch status and guide icons."
 }

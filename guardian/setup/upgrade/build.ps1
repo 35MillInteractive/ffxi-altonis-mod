@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 4.3.0 includes Altonis 5.2.0 for XI Forever Offline v0.4.22. Update Forever to v0.4.22 first, then run this Setup, choose Install Guardian, and apply Altonis 5.2.0 in Patch. Guardian 4.2.0 refuses to patch Forever v0.4.22, so this update is required after you update Forever. Altonis 5.2.0 carries the whole Kingdom of Altonis over to Forever''s new spell data. Your Kingdom of Altonis, world progress and save carry over.'
+ notes='Guardian 4.4.0 includes Altonis 5.3.0 for XI Forever Offline v0.4.23. Update Forever first. Run Setup, choose Install Guardian, then apply 5.3.0 in Patch. Includes new player and squad skill caps, WAR support for Guttler, restored Rhapsodies mission drops, Base Records of Eminence, and fixes for patch status and guide icons.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one
