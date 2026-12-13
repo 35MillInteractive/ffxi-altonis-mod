@@ -1,6 +1,6 @@
 # Guardian Windows Setup
 
-[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-4.4.2) and run `FFXI-Altonis-Guardian-Setup.exe`. Setup includes Guardian 4.4.2, Altonis 5.3.14, the field guides, and its Python runtime. It installs for the current Windows account and creates a desktop shortcut.
+[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-4.4.3) and run `FFXI-Altonis-Guardian-Setup.exe`. Setup includes Guardian 4.4.3, Altonis 5.3.15, the field guides, and its Python runtime. It installs for the current Windows account and creates a desktop shortcut.
 
 1. Install and update **XI Forever Offline v0.4.24** separately. Use **Play** once to initialize its English client, then close the game, Forever server, and Forever launcher.
 2. Run **Guardian Setup** and select **Install Guardian**.

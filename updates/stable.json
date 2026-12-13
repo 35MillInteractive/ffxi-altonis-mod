@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "4.4.2",
+  "version": "4.4.3",
   "bytes": 13312,
-  "sha256": "d42ae71d77b87000040747c66049990126c9d862aa162654e96a0d7d860d3fdd",
-  "notes": "Altonis 5.3.14 brings Subtle Blow to one-handed weapons across levels 1-75. Install Guardian 4.4.2, close Forever, then use Patch to back up and apply on Forever v0.4.24."
+  "sha256": "8427b6ccf07241fc3f4f8fb7933f37bf9c80cf6c975b4bc431922c076799dd77",
+  "notes": "Altonis 5.3.15 adds a Subtle Blow leveling curve and selected World Pack weapons for TP-control builds. Install Guardian 4.4.3, close Forever and use Patch to back up and apply on Forever v0.4.24."
 }

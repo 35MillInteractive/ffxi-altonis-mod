@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Altonis 5.3.14 brings Subtle Blow to one-handed weapons across levels 1-75. Install Guardian 4.4.2, close Forever, then use Patch to back up and apply on Forever v0.4.24.'
+ notes='Altonis 5.3.15 adds a Subtle Blow leveling curve and selected World Pack weapons for TP-control builds. Install Guardian 4.4.3, close Forever and use Patch to back up and apply on Forever v0.4.24.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one
