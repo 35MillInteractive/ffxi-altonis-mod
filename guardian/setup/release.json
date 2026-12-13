@@ -1,9 +1,9 @@
 {
-  "version": "4.4.1",
+  "version": "4.4.2",
   "forever": "0.4.24",
-  "patch": "5.3.13",
+  "patch": "5.3.14",
   "asset": "FFXI-Altonis-Guardian-Setup.exe",
-  "bytes": 75135488,
-  "sha256": "aa7879a8ace9acaef5ae8ec8899432e5b0aae2d73435a7fbebaf27c3c087a413",
-  "release": "setup-4.4.1"
+  "bytes": 76102144,
+  "sha256": "e317009b94c4924a5978f36f7fad87f6e055111e16d54e4d4bc6699a4d339d4e",
+  "release": "setup-4.4.2"
 }

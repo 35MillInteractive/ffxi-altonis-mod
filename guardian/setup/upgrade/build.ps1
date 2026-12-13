@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 4.4.1 includes Altonis 5.3.13 for XI Forever Offline v0.4.24. Log out on land outside Port Altonis before updating. Update Forever and run Play once, then close the game, server and launcher. Install Guardian 4.4.1 and apply Altonis from Patch. Includes mission battlefield level sync, the gold Selbina ferry fix, squad RoE XP, the Vanilla gear toggle and Ru''Aun Gardens on the title screen.'
+ notes='Altonis 5.3.14 brings Subtle Blow to one-handed weapons across levels 1-75. Install Guardian 4.4.2, close Forever, then use Patch to back up and apply on Forever v0.4.24.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one

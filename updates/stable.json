@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "4.4.1",
+  "version": "4.4.2",
   "bytes": 13312,
-  "sha256": "52c22f8b3e8afc21fbaa7464d8222c2f8a0b3ac4d0cfd2d8f44322e56ba590d9",
-  "notes": "Guardian 4.4.1 includes Altonis 5.3.13 for XI Forever Offline v0.4.24. Log out on land outside Port Altonis before updating. Update Forever and run Play once, then close the game, server and launcher. Install Guardian 4.4.1 and apply Altonis from Patch. Includes mission battlefield level sync, the gold Selbina ferry fix, squad RoE XP, the Vanilla gear toggle and Ru'Aun Gardens on the title screen."
+  "sha256": "d42ae71d77b87000040747c66049990126c9d862aa162654e96a0d7d860d3fdd",
+  "notes": "Altonis 5.3.14 brings Subtle Blow to one-handed weapons across levels 1-75. Install Guardian 4.4.2, close Forever, then use Patch to back up and apply on Forever v0.4.24."
 }
