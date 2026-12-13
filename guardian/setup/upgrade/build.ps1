@@ -33,5 +33,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 4.4.0 includes Altonis 5.3.0 for XI Forever Offline v0.4.23. Update Forever first. Run Setup, choose Install Guardian, then apply 5.3.0 in Patch. Includes new player and squad skill caps, WAR support for Guttler, restored Rhapsodies mission drops, Base Records of Eminence, and fixes for patch status and guide icons.'
+ notes='Guardian 4.4.1 includes Altonis 5.3.13 for XI Forever Offline v0.4.24. Log out on land outside Port Altonis before updating. Update Forever and run Play once, then close the game, server and launcher. Install Guardian 4.4.1 and apply Altonis from Patch. Includes mission battlefield level sync, the gold Selbina ferry fix, squad RoE XP, the Vanilla gear toggle and Ru''Aun Gardens on the title screen.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one
