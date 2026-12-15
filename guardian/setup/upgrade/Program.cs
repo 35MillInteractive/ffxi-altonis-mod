@@ -22,18 +22,58 @@ internal static class Program {
 
  [STAThread]
  static int Main(string[] args) {
-  bool test = args.Length == 2 && args[0] == "--test-setup-handoff";
-  string report = test ? Path.Combine(Path.GetFullPath(args[1]), "handoff.txt") : null;
+  bool local = args.Length == 3 && args[0] == "--test-local-handoff";
+  bool test = local || (args.Length == 2 && args[0] == "--test-setup-handoff");
+  string report = test ? Path.Combine(Path.GetFullPath(args[args.Length - 1]), "handoff.txt") : null;
   try {
-   if (!test) WaitForGuardian(args);
-   LaunchSetup(test ? Path.GetDirectoryName(report) : null).GetAwaiter().GetResult();
-   if (test) File.WriteAllText(report, "Verified GitHub Setup download, version, checksum, fresh install and shortcut.");
+   if (!test) {
+    if (args.Length == 2 && args[0] == "--continue-setup") ReleaseFolder(args[1]);
+    else {
+     WaitForGuardian(args);
+     ContinueOutsideGuardian();
+     return 0;
+    }
+   }
+   LaunchSetup(test ? Path.GetDirectoryName(report) : null, local ? args[1] : null).GetAwaiter().GetResult();
+   if (test) File.WriteAllText(report, "Verified " + (local ? "local" : "GitHub") + " Setup version, checksum and harness.");
    return 0;
   } catch (Exception ex) {
    if (test) File.WriteAllText(report, ex.ToString());
    else MessageBox.Show(ex.Message + "\n\nRun Guardian Setup from the GitHub release page to retry.",
                        "Guardian update", MessageBoxButtons.OK, MessageBoxIcon.Error);
    return 1;
+  }
+ }
+
+ // Setup replaces the whole app directory. A waiting helper mapped there would lock its own update.
+ static void ContinueOutsideGuardian() {
+  var source = Assembly.GetExecutingAssembly().Location;
+  string cache = Path.Combine(Path.GetTempPath(), "Guardian handoff " + Hash(source) + ".exe");
+  if (!File.Exists(cache)) File.Copy(source, cache);
+  if ((File.GetAttributes(cache) & FileAttributes.ReparsePoint) != 0 || Hash(cache) != Hash(source))
+   throw new IOException("The temporary update helper could not be verified.");
+  using (var child = Process.Start(new ProcessStartInfo(cache) {
+   UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(cache),
+   Arguments = "--continue-setup \"" + source + "\""
+  })) {
+   if (child == null) throw new IOException("The temporary update helper could not start.");
+  }
+ }
+
+ static void ReleaseFolder(string source) {
+  var here = Assembly.GetExecutingAssembly().Location;
+  if (!Staged.IsMatch(Path.GetFileName(source)) || !Path.IsPathRooted(source)
+      || !File.Exists(Path.Combine(Path.GetDirectoryName(source), Guardian))
+      || !string.Equals(here, Path.Combine(Path.GetTempPath(), "Guardian handoff " + Hash(here) + ".exe"),
+                        StringComparison.OrdinalIgnoreCase))
+   throw new InvalidDataException("Start the update from Guardian Settings.");
+  for (int i = 0; ; i++) {
+   if (!File.Exists(source)) return;
+   if ((File.GetAttributes(source) & FileAttributes.ReparsePoint) != 0 || Hash(source) != Hash(here))
+    throw new IOException("The update helper changed.");
+   try { File.Delete(source); return; }
+   catch (UnauthorizedAccessException) when (i < 100) { Thread.Sleep(100); }
+   catch (IOException) when (i < 100) { Thread.Sleep(100); }
   }
  }
 
@@ -91,9 +131,6 @@ internal static class Program {
       }
       if (total != Pin.Bytes) throw new InvalidDataException("The Guardian Setup download is incomplete.");
      }
-     var assembly = AssemblyName.GetAssemblyName(file);
-     if (Hash(file) != Pin.Sha256 || assembly.Name != "FFXI-Altonis-Guardian-Setup" || assembly.Version != Version)
-      throw new InvalidDataException("The Guardian Setup download failed verification.");
      return;
     }
    }
@@ -101,12 +138,18 @@ internal static class Program {
   }
  }
 
- static async Task LaunchSetup(string fixture) {
+ static async Task LaunchSetup(string fixture, string localFile) {
   string folder = Path.Combine(Path.GetTempPath(), "altonis-setup-" + Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(folder);
   string file = Path.Combine(folder, Setup);
   try {
-   await Download(file);
+   if (localFile == null) await Download(file);
+   else File.Copy(localFile, file);
+   if (new FileInfo(file).Length != Pin.Bytes || Hash(file) != Pin.Sha256)
+    throw new InvalidDataException("The Guardian Setup download failed verification.");
+   var assembly = AssemblyName.GetAssemblyName(file);
+   if (assembly.Name != "FFXI-Altonis-Guardian-Setup" || assembly.Version != Version)
+    throw new InvalidDataException("The Guardian Setup version is incorrect.");
    using (var setup = Process.Start(new ProcessStartInfo(file) {
     WorkingDirectory = folder,
     UseShellExecute = false,

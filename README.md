@@ -1,8 +1,8 @@
 # Kingdom of Altonis
 
-**Altonis 6.0.1 · Guardian 5.0.1 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.1.0 · Guardian 5.1.0 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
-[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.1) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.1.0) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
@@ -24,7 +24,7 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 2. Extract the launcher kit into a new folder. In **XI Forever Offline**, create a **server** folder. Extract the server ZIP and copy the **contents** of `xi-forever-offline-server-v0.4.28` into that folder. Check that `server/xi_map.exe` and `server/sql/` are directly inside the installation.
 3. Run `launcher.bat`. Complete first setup with the English client. Install **XIPivot** from **Options → Get More** if needed. Use **Play** once so Forever prepares its client files. Decline updates beyond v0.4.28.
 4. Log out, shut down the servers normally and close the game, Ashita and launcher.
-5. Run `FFXI-Altonis-Guardian-Setup.exe` from the [Guardian 5.0.1 release](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.1) and choose **Install Guardian**. Open Guardian and follow the patch steps below.
+5. Run `FFXI-Altonis-Guardian-Setup.exe` from the [Guardian 5.1.0 release](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.1.0) and choose **Install Guardian**. Open Guardian and follow the patch steps below.
 
 ## Apply Altonis and turn it on
 
@@ -37,14 +37,16 @@ Guardian installs Altonis. The launcher’s **Add from GitHub** option is availa
 
 ## Guardian updates
 
-**Coming from Forever v0.4.24 and Altonis 5.3.15?** You can update directly to v0.4.28 and Altonis 6.0.1. Skip the intermediate releases. If you already installed v0.4.27 and Altonis 6.0.0, follow the same steps.
+Already on **Forever v0.4.28** with Altonis 6.0.1? Back up first, skip step 2 and update Guardian in place. After patching all your worlds you can review and remove unused older copies.
+
+**Coming from Forever v0.4.24 and Altonis 5.3.15?** You can update directly to v0.4.28 and Altonis 6.1.0. Skip the intermediate releases. If you already installed v0.4.27 and Altonis 6.0.0, follow the same steps.
 
 1. Log out and close the servers, game and launcher. In your current Guardian choose **Backups → New backup → Create backup**. Wait for verification, then close Guardian.
 2. In Forever use **Update now** for **v0.4.28**. Let the launcher update both the kit and server and migrate your existing world. If Mods holds the update, follow [these steps](updates/README.md#if-the-launcher-holds-the-update). Close Forever after the update.
-3. In Guardian choose **Settings → Check for updates → Install and restart**, or [download Guardian 5.0.1 Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.1). Choose **Install Guardian**.
-4. Open Guardian 5.0.1, select your **existing** folder and [apply Altonis 6.0.1](#apply-altonis-and-turn-it-on) before logging in. Keep your pre-update backup until you’ve checked your characters and World State.
+3. In Guardian choose **Settings → Check for updates → Install and restart**, or [download Guardian 5.1.0 Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.1.0). Choose **Install Guardian**.
+4. Open Guardian 5.1.0, select your **existing** folder and [apply Altonis 6.1.0](#apply-altonis-and-turn-it-on) before logging in. After a kit update, **Apply, then restart Forever** before PLAY. This reloads the Altonis overlay protection. Keep your pre-update backup until you’ve checked your characters and World State.
 
-Guardian checks the selected server’s `VERSION.txt`. If the version looks wrong, compare the path in the warning with the installation you use to play. [Update and recovery help](updates/README.md)
+Guardian checks the selected server’s `VERSION.txt`. If the version looks wrong, check the path in the warning. If your updated folder still shows the old version or is missing setup files, start the game once and exit so Forever finishes its update. Close the servers and launcher, and refresh Guardian. **Apply, then restart Forever** before returning to play. [Update and recovery help](updates/README.md)
 
 ## Unlock Time Mage
 
@@ -75,7 +77,12 @@ Use Guardian’s World State guide to check milestones and advance one pack at a
 
 **Stuck at Rhapsodies 2-26?** The Hall of Transference gives a hint for the Altonis route. Once World State IV is open and you’ve cleared **Undying Light**, take a level 75 job to the Crag of Holla and use `!reisenjima crossing`, then `!reisenjima rift`.
 
-**Still on the list** are Shinryu’s battle for *The Wyrm God*, the remaining Vana’versary objectives, and DNC, SCH, GEO and RUN as squad mates.
+## New in 6.1.0
+
+- **The Wyrm God** opens a level-75 battle for up to six players and squad mates. After the story event, touch the entrance again. Defeat Shinryu within 30 minutes for a Scroll of Demi III. Return with bag space to collect a pending reward.
+- DNC, RUN, SCH and GEO are available in regular squads. Randomized keeps jobs 1–18. Guardian includes the Altonis dialogue pack for Squad Chatter.
+- 37 Vana’versary objectives are playable, including Signet. The first five Ancient Melody records award key items.
+- The Celcius quest markers, crystal destinations and long gear lists have been repaired. Guardian supports compatible HD icons and both XIView 2.5.4 layouts.
 
 ## Project references
 

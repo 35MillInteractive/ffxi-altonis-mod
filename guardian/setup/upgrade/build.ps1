@@ -41,5 +41,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 5.0.1 installs Altonis 6.0.1 for Forever v0.4.28. New Time Mage field guide and unlock fanfare. Back up first. Update Forever directly to .28, close it, then apply in Guardian. Enable Kingdom of Altonis in Mods. Playing with mods permanently removes the Hardcore or Randomized shield.'
+ notes='Guardian 5.1.0 installs Altonis 6.1.0 for Forever v0.4.28. Back up first. Update Forever to .28 and close it. If Guardian still shows the old version or missing setup files, start the game once and exit so Forever finishes its update. Close the launcher. In Guardian choose Apply, then restart Forever before normal PLAY. Enable Kingdom of Altonis in Mods. Playing with mods permanently removes the Hardcore or Randomized shield.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one
