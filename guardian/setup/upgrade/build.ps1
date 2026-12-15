@@ -7,6 +7,14 @@ if($release.version -notmatch '^\d+\.\d+\.\d+$' -or $release.sha256 -cnotmatch '
    $release.asset -ne 'FFXI-Altonis-Guardian-Setup.exe'){
  throw 'Invalid Guardian Setup release manifest.'
 }
+if ($release.foreverHost) {
+ $mirror = $release.foreverHost
+ if ($mirror.tag -cne "v$($release.forever)" -or $mirror.page -cne "https://github.com/35MillInteractive/xi-forever-offline/releases/tag/$($mirror.tag)" -or
+     $mirror.kitRepo -cne '35MillInteractive/xi-forever-offline' -or $mirror.serverRepo -cne '35MillInteractive/xi-forever-offline-server' -or
+     $mirror.kitSha256 -cnotmatch '^[a-f0-9]{64}$' -or $mirror.serverSha256 -cnotmatch '^[a-f0-9]{64}$'){
+  throw 'Invalid Forever mirror version, URL or checksum.'
+ }
+}
 $out=[IO.Path]::GetFullPath($Destination)
 New-Item -ItemType Directory -Force (Join-Path $out $release.version) | Out-Null
 $stamp=Join-Path $out 'Pin.cs'
@@ -33,5 +41,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Altonis 5.3.15 adds a Subtle Blow leveling curve and selected World Pack weapons for TP-control builds. Install Guardian 4.4.3, close Forever and use Patch to back up and apply on Forever v0.4.24.'
+ notes='Guardian 5.0.0 brings Time Mage and launcher Mods support to Altonis 6.0.0. Update Forever to v0.4.27, close the game and launcher, then use Patch. Enable Kingdom of Altonis on the Mods page. Playing with mods removes the Hardcore or Randomized shield.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one

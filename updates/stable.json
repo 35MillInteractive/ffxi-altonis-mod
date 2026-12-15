@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "4.4.3",
+  "version": "5.0.0",
   "bytes": 13312,
-  "sha256": "8427b6ccf07241fc3f4f8fb7933f37bf9c80cf6c975b4bc431922c076799dd77",
-  "notes": "Altonis 5.3.15 adds a Subtle Blow leveling curve and selected World Pack weapons for TP-control builds. Install Guardian 4.4.3, close Forever and use Patch to back up and apply on Forever v0.4.24."
+  "sha256": "451160c172f698614755d160d385d09c894bc7ad8bff447dfe65efda603b650e",
+  "notes": "Guardian 5.0.0 brings Time Mage and launcher Mods support to Altonis 6.0.0. Update Forever to v0.4.27, close the game and launcher, then use Patch. Enable Kingdom of Altonis on the Mods page. Playing with mods removes the Hardcore or Randomized shield."
 }
