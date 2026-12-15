@@ -1,30 +1,30 @@
 # Kingdom of Altonis
 
-**Altonis 6.0.0 · Guardian 5.0.0 · XI: Forever Offline v0.4.27 · Windows x64, English client**
+**Altonis 6.0.1 · Guardian 5.0.1 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
-[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.0) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Download Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.1) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
 > [!WARNING]
 > Playing a **Hardcore or Randomized** character with launcher mods on permanently removes its shield badge. The character keeps its rules and title.
 >
-> **Never downgrade a world with characters.** If your server is newer than v0.4.27, wait for a compatible Altonis release.
+> **Never downgrade a world with characters.** If your server is newer than v0.4.28, wait for a compatible Altonis release.
 
 ## New Windows installation
 
-Use both Windows ZIPs from one row. Both provide the same v0.4.27 files. The Altonis copies are hosted with Hurami’s permission. For Linux builds and the complete official release, see Hurami’s links.
+Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Altonis copies are hosted with Hurami’s permission. For Linux builds and the complete official release, see Hurami’s links.
 
-| Forever v0.4.27 | Launcher kit | Server |
+| Forever v0.4.28 | Launcher kit | Server |
 | --- | --- | --- |
-| Official release by Hurami | [Official kit](https://github.com/Hurami89/xi-forever-offline/releases/tag/v0.4.27) | [Official server](https://github.com/Hurami89/xi-forever-offline-server/releases/tag/v0.4.27) |
-| Altonis Windows mirror | [Mirrored kit](https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.27) | [Mirrored server](https://github.com/35MillInteractive/xi-forever-offline-server/releases/tag/v0.4.27) |
+| Official release by Hurami | [Official kit](https://github.com/Hurami89/xi-forever-offline/releases/tag/v0.4.28) | [Official server](https://github.com/Hurami89/xi-forever-offline-server/releases/tag/v0.4.28) |
+| Altonis Windows mirror | [Mirrored kit](https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.28) | [Mirrored server](https://github.com/35MillInteractive/xi-forever-offline-server/releases/tag/v0.4.28) |
 
-1. Choose the files ending in `-v0.4.27-win64.zip`. Forever’s standalone Setup downloads the newest kit, which may be newer than the version supported here.
-2. Extract the launcher kit into a new folder. In **XI Forever Offline**, create a **server** folder. Extract the server ZIP and copy the **contents** of `xi-forever-offline-server-v0.4.27` into that folder. Check that `server/xi_map.exe` and `server/sql/` are directly inside the installation.
-3. Run `launcher.bat`. Complete first setup with the English client. Install **XIPivot** from **Options → Get More** if needed. Use **Play** once so Forever prepares its client files. Decline updates beyond v0.4.27.
+1. Choose the files ending in `-v0.4.28-win64.zip`. Forever’s standalone Setup downloads the newest kit, which may be newer than the version supported here.
+2. Extract the launcher kit into a new folder. In **XI Forever Offline**, create a **server** folder. Extract the server ZIP and copy the **contents** of `xi-forever-offline-server-v0.4.28` into that folder. Check that `server/xi_map.exe` and `server/sql/` are directly inside the installation.
+3. Run `launcher.bat`. Complete first setup with the English client. Install **XIPivot** from **Options → Get More** if needed. Use **Play** once so Forever prepares its client files. Decline updates beyond v0.4.28.
 4. Log out, shut down the servers normally and close the game, Ashita and launcher.
-5. Run `FFXI-Altonis-Guardian-Setup.exe` from the [Guardian 5.0.0 release](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.0) and choose **Install Guardian**. Open Guardian and follow the patch steps below.
+5. Run `FFXI-Altonis-Guardian-Setup.exe` from the [Guardian 5.0.1 release](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.1) and choose **Install Guardian**. Open Guardian and follow the patch steps below.
 
 ## Apply Altonis and turn it on
 
@@ -37,13 +37,18 @@ Guardian installs Altonis. The launcher’s **Add from GitHub** option is availa
 
 ## Guardian updates
 
-1. Back up your current world **before** updating Forever. For an older installation, update the kit and server to **v0.4.27**. Use Play once, then close the game, servers and launcher.
-2. In Guardian select **Settings → Check for updates → Install and restart**. The updater opens the verified Windows Setup for Guardian 5.0.0. Choose **Install Guardian**. You can also [download Setup directly](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.0).
-3. Open Guardian 5.0.0, select your **existing** installation and [apply Altonis 6.0.0](#apply-altonis-and-turn-it-on). Keep the recovery backup through your first play session.
+**Coming from Forever v0.4.24 and Altonis 5.3.15?** You can update directly to v0.4.28 and Altonis 6.0.1. Skip the intermediate releases. If you already installed v0.4.27 and Altonis 6.0.0, follow the same steps.
 
-Guardian checks the selected server’s `VERSION.txt`. If the version looks wrong, compare the file path in the warning with the installation you use to play. [Update and recovery help](updates/README.md)
+1. Log out and close the servers, game and launcher. In your current Guardian choose **Backups → New backup → Create backup**. Wait for verification, then close Guardian.
+2. In Forever use **Update now** for **v0.4.28**. Let the launcher update both the kit and server and migrate your existing world. If Mods holds the update, follow [these steps](updates/README.md#if-the-launcher-holds-the-update). Close Forever after the update.
+3. In Guardian choose **Settings → Check for updates → Install and restart**, or [download Guardian 5.0.1 Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.0.1). Choose **Install Guardian**.
+4. Open Guardian 5.0.1, select your **existing** folder and [apply Altonis 6.0.1](#apply-altonis-and-turn-it-on) before logging in. Keep your pre-update backup until you’ve checked your characters and World State.
+
+Guardian checks the selected server’s `VERSION.txt`. If the version looks wrong, compare the path in the warning with the installation you use to play. [Update and recovery help](updates/README.md)
 
 ## Unlock Time Mage
+
+Open **Field guides → Time Mage** in Guardian to look up spells, scroll prices, skill caps and job abilities. Compare up to three pieces of equipment, see both armor sets on all eight character models, or open **Quests** to hear the fanfare that plays when the Ferryman unlocks the job.
 
 Earn a **Boarding Permit** through *The Road to Aht Urhgan* or *Inescapable Binds*. Take the **Celcius** from Selbina toward Port Altonis. Talk to **Nomadi** on deck to start **The Stopped Clock**. Examine the three stuck moments marked `???` and report back to Nomadi. Pirates can board during the quest. If you run out of time, continue on another outbound crossing.
 

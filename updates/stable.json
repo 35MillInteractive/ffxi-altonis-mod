@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "5.0.0",
+  "version": "5.0.1",
   "bytes": 13312,
-  "sha256": "451160c172f698614755d160d385d09c894bc7ad8bff447dfe65efda603b650e",
-  "notes": "Guardian 5.0.0 brings Time Mage and launcher Mods support to Altonis 6.0.0. Update Forever to v0.4.27, close the game and launcher, then use Patch. Enable Kingdom of Altonis on the Mods page. Playing with mods removes the Hardcore or Randomized shield."
+  "sha256": "d899c4a00b3229778f3256744ad703be2f72086df80cfe1503f4df3b125a838b",
+  "notes": "Guardian 5.0.1 installs Altonis 6.0.1 for Forever v0.4.28. New Time Mage field guide and unlock fanfare. Back up first. Update Forever directly to .28, close it, then apply in Guardian. Enable Kingdom of Altonis in Mods. Playing with mods permanently removes the Hardcore or Randomized shield."
 }
