@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "5.2.2",
+  "version": "5.3.0",
   "bytes": 14848,
-  "sha256": "bb02c8416155147111a0746f68fae294af01b8b3b6f561b724091f1a3189e761",
-  "notes": "Guardian 5.2.2 accompanies Altonis 6.2.1 for Forever v0.4.28. To bring an older Guardian world into Mods, use Add from GitHub in Forever. Updating Guardian alone does not install the mod fix."
+  "sha256": "c970ad277d72a171e08d15a5aa7ea2bd33d55bad4011a9573eaeefe8f2a20a91",
+  "notes": "Guardian 5.3.0 adds offline character recovery and side-by-side migration from Forever .29 to .28. Open standalone Guardian. Altonis stays at 6.2.1."
 }
