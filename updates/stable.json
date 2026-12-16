@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "5.2.0",
+  "version": "5.2.1",
   "bytes": 14848,
-  "sha256": "2441568bbbc36ac3ccf7f781b4179dfa20dcbdb2798816dd9978895fa6c7269d",
-  "notes": "Guardian 5.2.0 is the companion for Altonis 6.2.0 on Forever v0.4.28. Back up first. Open Options > Mods in Forever. Turn on Hold updates. Add 35MillInteractive/ffxi-altonis-mod from GitHub or update your installed mod. Restart Forever before PLAY. Mods permanently remove the Hardcore and Randomized shield."
+  "sha256": "8c6580e1bf42713fac9ffbf9c61f5d919f304b0a023bac14a0947deae38e4a57",
+  "notes": "Guardian 5.2.1 adds Copy beside the Altonis repository on the Patch page and install dialog. Paste it into Add from GitHub with Ctrl+V. Altonis 6.2.0 and Forever v0.4.28 are unchanged."
 }

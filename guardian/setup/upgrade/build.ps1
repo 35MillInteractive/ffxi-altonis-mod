@@ -41,5 +41,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 5.2.0 is the companion for Altonis 6.2.0 on Forever v0.4.28. Back up first. Open Options > Mods in Forever. Turn on Hold updates. Add 35MillInteractive/ffxi-altonis-mod from GitHub or update your installed mod. Restart Forever before PLAY. Mods permanently remove the Hardcore and Randomized shield.'
+ notes='Guardian 5.2.1 adds Copy beside the Altonis repository on the Patch page and install dialog. Paste it into Add from GitHub with Ctrl+V. Altonis 6.2.0 and Forever v0.4.28 are unchanged.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one

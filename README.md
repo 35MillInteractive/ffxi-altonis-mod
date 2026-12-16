@@ -1,8 +1,8 @@
 # Kingdom of Altonis
 
-**Altonis 6.2.0 · Guardian 5.2.0 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.2.0 · Guardian 5.2.1 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
-[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.2.0) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.2.1) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
@@ -18,7 +18,7 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 **Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If you use Guardian 5.1.0, keep the original pre-Altonis backup in its default location.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and enter `35MillInteractive/ffxi-altonis-mod`. If the launcher already offers **Update to 6.2.0**, use that instead.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If the launcher already offers **Update to 6.2.0**, use that instead.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
@@ -40,7 +40,7 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 
 ## Guardian updates
 
-Guardian 5.2.0 comes with the mod. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.2.0). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+Guardian 5.2.0 comes with the mod. Standalone Guardian 5.2.1 adds a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.2.1). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
 
 ## What's new in 6.2.0
 
