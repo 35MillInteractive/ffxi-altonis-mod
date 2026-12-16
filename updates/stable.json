@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "5.2.1",
+  "version": "5.2.2",
   "bytes": 14848,
-  "sha256": "8c6580e1bf42713fac9ffbf9c61f5d919f304b0a023bac14a0947deae38e4a57",
-  "notes": "Guardian 5.2.1 adds Copy beside the Altonis repository on the Patch page and install dialog. Paste it into Add from GitHub with Ctrl+V. Altonis 6.2.0 and Forever v0.4.28 are unchanged."
+  "sha256": "bb02c8416155147111a0746f68fae294af01b8b3b6f561b724091f1a3189e761",
+  "notes": "Guardian 5.2.2 accompanies Altonis 6.2.1 for Forever v0.4.28. To bring an older Guardian world into Mods, use Add from GitHub in Forever. Updating Guardian alone does not install the mod fix."
 }

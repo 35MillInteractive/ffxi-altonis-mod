@@ -2,16 +2,16 @@
 
 **Use Forever v0.4.28 only.** Turn on **Hold updates** before PLAY. If you already updated to v0.4.29, keep your world on that version and wait for a compatible Altonis release. Never downgrade a save.
 
-**Guardian 5.2.1 supports Altonis 6.2.0 for XI Forever Offline v0.4.28 on Windows x64 with the English client.** [New installation](../README.md#new-windows-installation) · [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.2.1)
+**Guardian 5.2.2 supports Altonis 6.2.1 for XI Forever Offline v0.4.28 on Windows x64 with the English client.** [New installation](../README.md#new-windows-installation) · [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.2.2)
 
 > [!WARNING]
 > Playing with mods permanently removes the shield badge from Hardcore and Randomized characters. Their rules and titles stay in place. Never downgrade a world with characters.
 
 ## Update an existing world
 
-1. Log out and stop the servers. Make a backup before switching versions. For a Guardian-installed 6.1.0 world, keep the original pre-patch backup in its default location, too. The installer checks it to identify changed settings.
-2. Check that both your launcher and server are **v0.4.28**. If either is newer, wait for a matching release. These steps cover v0.4.28 and the automatic handoff from Altonis 6.1.0.
-3. In Forever, open **Options → Mods**. Turn on **Hold updates until my mods support them**. Choose **Update to 6.2.0**, or **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`.
+1. Log out and stop the servers. Make a backup before switching versions. For a Guardian-installed 6.0.0, 6.0.1 or 6.1.0 world, keep the original pre-patch backup in its default location, too. The installer checks it to identify changed settings.
+2. Check that both your launcher and server are **v0.4.28**. If either is newer, wait for a matching release. These steps cover v0.4.28 and the handoff from verified Guardian installations of Altonis 6.0.0, 6.0.1 and 6.1.0.
+3. In Forever, open **Options → Mods**. Turn on **Hold updates until my mods support them**. Choose **Update to 6.2.1**, or **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`.
 4. Confirm Altonis is on. **Restart Forever before PLAY** and check your characters and World State. Open the mod's tool to view this world in Guardian.
 5. If you also use standalone Guardian, choose **Settings → Check for updates → Install and restart** or use Windows Setup above. Setup upgrades in place. Check each registered world before retiring an older copy.
 
