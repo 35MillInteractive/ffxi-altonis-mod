@@ -1,11 +1,11 @@
 {
-  "version": "5.2.2",
+  "version": "5.3.0",
   "forever": "0.4.28",
   "patch": "6.2.1",
   "asset": "FFXI-Altonis-Guardian-Setup.exe",
-  "bytes": 100857856,
-  "sha256": "2fc147598c6f19e4aa3844f5f4e2bf4757ea5b233be3edd3013607b165928527",
-  "release": "setup-5.2.2",
+  "bytes": 100875264,
+  "sha256": "0d0430bcef9cd900677a81fdbee3c70f86f0a7c70cd4d99c5b4c31d33f33f7d2",
+  "release": "setup-5.3.0",
   "foreverHost": {
     "page": "https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.28",
     "kitRepo": "35MillInteractive/xi-forever-offline",

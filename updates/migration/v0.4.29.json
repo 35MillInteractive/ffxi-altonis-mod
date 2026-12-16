@@ -1,0 +1,28 @@
+{
+  "source": "v0.4.29",
+  "target": "v0.4.28",
+  "method": 1,
+  "items": [
+    8113
+  ],
+  "map": "94f46a9f8af3764f3326123016a7e6ad93416adcc486f3d89ea9067b8a5dd082",
+  "extra": [
+    "modules/custom/late/dynamis_squad_mates.lua",
+    "modules/custom/late/instance_squad_mates.lua",
+    "modules/custom/lua/squad_camp_prio.lua",
+    "modules/custom/lua/squad_regime_mobs.lua",
+    "modules/custom/lua/squad_ws_data.lua",
+    "modules/custom/tests/test_instance_squad_mates.lua",
+    "modules/custom/tests/test_squad_autoequip_never.lua",
+    "modules/custom/tests/test_squad_camp_priority.lua",
+    "modules/custom/tests/test_squad_ja_ready.lua",
+    "modules/custom/tests/test_squad_kit_wardrobes.lua",
+    "modules/custom/tests/test_squad_mate_bag.lua",
+    "modules/custom/tests/test_v2_body_subjob.lua",
+    "modules/custom/tests/test_v2_dynamis_glass.lua",
+    "modules/custom/tests/test_v2_recast_words.lua",
+    "modules/custom/tests/test_v2_wsrank.lua",
+    "modules/custom/v2/wsrank.lua"
+  ],
+  "tested": true
+}
