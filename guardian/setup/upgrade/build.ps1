@@ -41,5 +41,5 @@ if($LASTEXITCODE){throw 'Guardian Setup handoff compilation failed.'}
  version=$release.version
  bytes=(Get-Item -LiteralPath $exe).Length
  sha256=(Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
- notes='Guardian 5.3.0 adds offline character recovery and side-by-side migration from Forever .29 to .28. Open standalone Guardian. Altonis stays at 6.2.1.'
+ notes='Guardian 5.4.0 checks expansion and overlay settings, filters bot characters, and safely backs up old restore copies. Update Altonis to 6.3.0 through Forever Mods.'
 } | ConvertTo-Json | ForEach-Object { [IO.File]::WriteAllText((Join-Path $out 'stable.json'), $_ + "`n", (New-Object Text.UTF8Encoding $false)) }  # no BOM: Guardian's feed reader keeps one

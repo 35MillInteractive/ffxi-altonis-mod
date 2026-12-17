@@ -1,7 +1,7 @@
 {
-  "schema": 1,
-  "version": "5.3.0",
-  "bytes": 14848,
-  "sha256": "c970ad277d72a171e08d15a5aa7ea2bd33d55bad4011a9573eaeefe8f2a20a91",
-  "notes": "Guardian 5.3.0 adds offline character recovery and side-by-side migration from Forever .29 to .28. Open standalone Guardian. Altonis stays at 6.2.1."
+    "schema":  1,
+    "version":  "5.4.0",
+    "bytes":  14848,
+    "sha256":  "e432ff1d2ef32fc4fe96f93888433e3897937a4915b3d01a5460aef22ce7ef5c",
+    "notes":  "Guardian 5.4.0 checks expansion and overlay settings, filters bot characters, and safely backs up old restore copies. Update Altonis to 6.3.0 through Forever Mods."
 }
