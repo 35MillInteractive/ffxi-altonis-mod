@@ -1,7 +1,7 @@
 {
-  "schema": 1,
-  "version": "5.4.1",
-  "bytes": 14848,
-  "sha256": "b5bb6c876576b442be799f9f4a6345220f8ccaac5ea25f2366a674366041e942",
-  "notes": "Guardian 5.4.1 fixes side-by-side migration of Forever .29 worlds with characters. Keep the original world and choose a new .28 folder. Altonis stays at 6.3.0."
+    "schema":  1,
+    "version":  "5.4.2",
+    "bytes":  14848,
+    "sha256":  "a80345a68a5c3c5ef2a7403285502ba277dce6ef5d81251e3c13bd160ff97032",
+    "notes":  "Guardian 5.4.2 reports migration map checks, warns on nonzero exits after a verified start, and includes redacted diagnostics in Recovery."
 }
