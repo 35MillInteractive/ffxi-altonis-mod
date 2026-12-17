@@ -1,8 +1,8 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.0 · Guardian 5.4.0 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.3.0 · Guardian 5.4.1 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
-[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.0) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.1) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
@@ -11,7 +11,7 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 >
 > **Use Forever v0.4.28 and turn on Hold updates.** Forever v0.4.29 is available, but Altonis 6.3.0 supports v0.4.28 only.
 >
-> If you have a supported v0.4.29 world, Guardian Migration can create a separate v0.4.28 copy. Keep the original world intact. Never downgrade a save in place.
+> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.1. It fixes the character migration error in `009_cop_mission_ids.py`. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. The Altonis 6.3.0 download still includes Guardian 5.4.0.
 
 ## Install from Forever's Mods page
 
@@ -40,7 +40,7 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 
 ## Guardian updates
 
-Guardian 5.4.0 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.0). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+Guardian 5.4.0 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.1). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
 
 ## What’s new in 6.3.0
 

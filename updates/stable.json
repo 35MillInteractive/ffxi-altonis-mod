@@ -1,7 +1,7 @@
 {
-    "schema":  1,
-    "version":  "5.4.0",
-    "bytes":  14848,
-    "sha256":  "e432ff1d2ef32fc4fe96f93888433e3897937a4915b3d01a5460aef22ce7ef5c",
-    "notes":  "Guardian 5.4.0 checks expansion and overlay settings, filters bot characters, and safely backs up old restore copies. Update Altonis to 6.3.0 through Forever Mods."
+  "schema": 1,
+  "version": "5.4.1",
+  "bytes": 14848,
+  "sha256": "b5bb6c876576b442be799f9f4a6345220f8ccaac5ea25f2366a674366041e942",
+  "notes": "Guardian 5.4.1 fixes side-by-side migration of Forever .29 worlds with characters. Keep the original world and choose a new .28 folder. Altonis stays at 6.3.0."
 }

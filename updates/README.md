@@ -1,11 +1,11 @@
 # Guardian updates
 
-**Use Forever v0.4.28 only.** Turn on **Hold updates** before PLAY. If you have a supported v0.4.29 world, Guardian Migration can create a separate v0.4.28 copy. Keep the original world intact. Never downgrade a save in place.
+**Use Forever v0.4.28 only.** Turn on **Hold updates** before PLAY. **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.1. It fixes the character migration error in `009_cop_mission_ids.py`. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. The Altonis 6.3.0 download still includes Guardian 5.4.0.
 
-**Guardian 5.4.0 supports Altonis 6.3.0 for XI Forever Offline v0.4.28 on Windows x64 with the English client.** [New installation](../README.md#new-windows-installation) · [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.0)
+**Guardian 5.4.1 supports Altonis 6.3.0 for XI Forever Offline v0.4.28 on Windows x64 with the English client.** [New installation](../README.md#new-windows-installation) · [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.1)
 
 > [!WARNING]
-> Playing with mods permanently removes the shield badge from Hardcore and Randomized characters. Their rules and titles stay in place. Never downgrade a world with characters.
+> Playing with mods permanently removes the shield badge from Hardcore and Randomized characters. Their rules and titles stay in place. Never downgrade a world in place.
 
 ## Update an existing world
 
