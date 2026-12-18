@@ -1,6 +1,6 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.3 · Guardian 5.4.3 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.3.4 · Guardian 5.4.3 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
 [Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.3) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
@@ -9,24 +9,24 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 > [!WARNING]
 > Playing a **Hardcore or Randomized** character with launcher mods on permanently removes its shield badge. The character keeps its rules and title.
 >
-> **Use Forever v0.4.28 and turn on Hold updates.** Forever v0.4.29 is available, but Altonis 6.3.3 supports v0.4.28 only.
+> **Use Forever v0.4.28 and turn on Hold updates.** Forever v0.4.29 is available, but Altonis 6.3.4 supports v0.4.28 only.
 >
 From Wings Opening onward, all 14 merit weapon skills require 300 skill. At level 75 with Limit Breaker, visit the Nomad Moogle in Ru'Lude Gardens and complete Martial Mastery for 15 merits. Purchase ranks separately on an eligible main job.
 
 Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manual backups for this world. Review the exact list before deleting any archives. Recovery, migration and restore backups stay protected.
 
-> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.3. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.3 also includes Guardian 5.4.3.
+> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.3. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.4 also includes Guardian 5.4.3.
 
 ## Install from Forever's Mods page
 
 **Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If Guardian installed your world, keep the original pre-Altonis backup in its default location.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.3**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.4**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.3.3.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.3/altonis-6.3.3.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.3.4.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.4/altonis-6.3.4.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -45,6 +45,16 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 ## Guardian updates
 
 Guardian 5.4.3 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.3). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+
+## What’s new in 6.3.4
+
+- Squad mates hold fire on sleeping targets, even your own engaged target. Use `!squad attack` to order an attack on a sleeper.
+- Idle squad mates sheathe their weapons after combat. Stock tanks preserve Provoke for opening, lost hate and peeling adds off party members.
+- Available stock casters attempt Sleep or Foe Lullaby on unmanaged adds first, choosing by magic accuracy. They consider area sleeps for clustered adds. On a failed sleep the tank takes over.
+- Automatic damage-over-time spells are skipped when someone in the party can cast Sleep. Player casts and custom Rule Sets are available.
+- Nomadi, the Moogle Cadets, Harbor Official, Elder Moogle menus and the Port Altonis crystal keep mates visible.
+
+`!peel` shows whether stock squad tanks peel adds. Use `!peel on` or `!peel off` to change this saved setting. Default ON. `!squad defend off` or `!squad stop` can call them off when you have your weapon sheathed.
 
 ## What’s new in 6.3.3
 
