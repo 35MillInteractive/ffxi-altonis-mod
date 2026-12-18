@@ -1,28 +1,32 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.2 · Guardian 5.4.2 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.3.3 · Guardian 5.4.3 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
-[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.2) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.3) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
 > [!WARNING]
 > Playing a **Hardcore or Randomized** character with launcher mods on permanently removes its shield badge. The character keeps its rules and title.
 >
-> **Use Forever v0.4.28 and turn on Hold updates.** Forever v0.4.29 is available, but Altonis 6.3.2 supports v0.4.28 only.
+> **Use Forever v0.4.28 and turn on Hold updates.** Forever v0.4.29 is available, but Altonis 6.3.3 supports v0.4.28 only.
 >
-> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.2. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.2 also includes Guardian 5.4.2.
+From Wings Opening onward, all 14 merit weapon skills require 300 skill. At level 75 with Limit Breaker, visit the Nomad Moogle in Ru'Lude Gardens and complete Martial Mastery for 15 merits. Purchase ranks separately on an eligible main job.
+
+Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manual backups for this world. Review the exact list before deleting any archives. Recovery, migration and restore backups stay protected.
+
+> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.3. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.3 also includes Guardian 5.4.3.
 
 ## Install from Forever's Mods page
 
 **Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If Guardian installed your world, keep the original pre-Altonis backup in its default location.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.2**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.3**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.3.2.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.2/altonis-6.3.2.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.3.3.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.3/altonis-6.3.3.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -40,9 +44,9 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 
 ## Guardian updates
 
-Guardian 5.4.2 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.2). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+Guardian 5.4.3 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.3). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
 
-## What’s new in 6.3.2
+## What’s new in 6.3.3
 
 For XI: Forever Offline v0.4.28. Keep Hold updates on. In Options → Mods, choose Check for mod updates.
 
@@ -50,7 +54,7 @@ For XI: Forever Offline v0.4.28. Keep Hold updates on. In Options → Mods, choo
 - Trade Time Mage scrolls to a Moogle Cadet or use `!timemage learn` to learn eligible scrolls from your inventory. Skipped scrolls stay in your bag.
 - The Elder Moogle finale gets its own ten minutes. The reset message explains what ended the fight.
 - Stuck on In a Haze of Glory? Check the crates in Garlaige Citadel [S] and defeat the Orcish Turret within 30 minutes.
-- Guardian 5.4.2 explains map validation failures in the migration log and includes redacted server diagnostics in Recovery reports.
+- Guardian 5.4.3 explains map validation failures in the migration log and includes redacted server diagnostics in Recovery reports.
 
 ## What’s new in 6.3.1
 

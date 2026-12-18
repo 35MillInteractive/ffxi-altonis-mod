@@ -1,7 +1,7 @@
 {
     "schema":  1,
-    "version":  "5.4.2",
+    "version":  "5.4.3",
     "bytes":  14848,
-    "sha256":  "a80345a68a5c3c5ef2a7403285502ba277dce6ef5d81251e3c13bd160ff97032",
-    "notes":  "Guardian 5.4.2 reports migration map checks, warns on nonzero exits after a verified start, and includes redacted diagnostics in Recovery."
+    "sha256":  "1fbd9f9dcaf950d1d1abb01806889ad1f58aca91f9bcbec951c20b093987c378",
+    "notes":  "Guardian 5.4.3 lets you choose a backup limit and review old archives before cleanup. Keep all remains the default."
 }
