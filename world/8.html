@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weapon paths · FFXI Altonis</title><link rel="stylesheet" href="book.css"><script>
+const fieldRoot = true ? '../' : '../../';
+const fieldTheme = document.createElement('link');
+fieldTheme.rel = 'stylesheet';
+fieldTheme.href = fieldRoot + 'field.css';
+document.head.append(fieldTheme);
+const equipmentTheme = document.createElement('link');
+equipmentTheme.rel = 'stylesheet';
+equipmentTheme.href = fieldRoot + 'gear.css';
+document.head.append(equipmentTheme);
+document.addEventListener('DOMContentLoaded', () => {
+ const script = document.createElement('script');
+ script.src = fieldRoot + 'field.js';
+ document.head.append(script);
+});
+</script></head>
+<body data-pack="8"><main class="field world-field"><nav data-guide="world"></nav>
+<section class="hero fg-hero"><small class="field-kicker" id="kicker"></small><h1 id="title"></h1><p id="intro"></p></section>
+<nav id="rail" aria-label="Browse packs"></nav>
+<p id="note"></p>
+<div id="gear-browser"></div>
+<footer>Browse freely. Only the World tab in the launcher can advance a server. Use !world in game to check your current pack.</footer></main>
+<div id="gear-dialogs"></div>
+<script src="gear.js"></script><script src="opening.js"></script><script src="finale.js"></script><script src="reisenjima.js"></script><script src="stats.js"></script>
+<script>
+for(const file of ['item-icons.js','local-item-icons.js','item-text.js','handbells-data.js','era-gear-data.js','gear-reference.js','world-state.js','gear-controls.js']){
+ document.write('<script src="'+fieldRoot+file+'"><\/script>');
+}
+</script>
+<script src="book.js"></script>
+<script>document.write('<script src="'+fieldRoot+'gear.js"><\/script>');</script></body></html>

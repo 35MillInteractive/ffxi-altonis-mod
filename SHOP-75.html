@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moogli’s shop · Port Altonis</title><link rel="stylesheet" href="field.css"><script defer src="field.js"></script>
+<style>
+body{margin:0;background:#091427;color:#eaf3fb;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1140px;margin:0 auto;padding:32px 5%}
+header.shop{border-bottom:1px solid #324a60;padding:24px 0 26px}
+h1{font:clamp(38px,7vw,68px)/1.1 Georgia,serif;color:#f7dfab;margin:10px 0}
+label,small,.meta{color:#9bdedc;font-size:14px}a{color:#8ce7f3}
+.filters{display:flex;gap:16px;flex-wrap:wrap;margin:22px 0}
+label{display:grid;gap:5px;flex:1 0 140px}label:first-child{flex-grow:3}
+select,input{min-width:0;width:100%;color:#edf8ff;background:#10243b;border:1px solid #506881;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:6px}
+#list{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+article{border:1px solid #2e435b;background:#102036;border-radius:9px;padding:18px}
+h2{color:#ffe1a4;font:23px Georgia,serif;margin:0 0 8px}article img{float:right;margin-left:10px}
+.stats{white-space:pre-line;font-variant-numeric:tabular-nums;margin-bottom:0}#count{color:#b4c4d9}
+</style></head><body><nav data-guide="shop"></nav><main>
+<header class="shop"><small>PORT ALTONIS &nbsp; / &nbsp; JOB SHELVES</small>
+<h1>Moogli’s shop</h1><p>Defeat the Elder Moogle to open the shop. Look up a job’s equipment, scrolls and plates before you spend your gil.</p>
+<a href="MOOGLI-75.html">Unlocks, lessons and exchanges →</a></header>
+<div class="filters"><label>Item or stat<input id="term" type="search" placeholder="Search names, effects or stats"></label>
+<label>Job<select id="job"><option value="">All jobs</option></select></label>
+<label>Type<select id="type"><option value="">All items</option><option value="gear">Equipment</option><option value="scrolls">Scrolls and plates</option></select></label>
+<label>Sort by<select id="sort"><option value="level">Level</option><option value="price">Price</option><option value="name">Name</option></select></label></div>
+<p id="count" role="status"></p><section id="list"></section></main>
+<script src="item-icons.js"></script><script src="local-item-icons.js"></script><script src="shop.js"></script>
+<script>
+(()=>{
+const el=id=>document.getElementById(id), rows=window.moogliShop;
+for(const job of [...new Set(rows.map(r=>r.job))].sort()) el('job').add(new Option(job,job));
+function render(){
+ const term=el('term').value.toLowerCase().trim(), key=el('sort').value;
+ const match=rows.filter(r=>(!el('job').value||r.job===el('job').value)&&(!el('type').value||r.kind===el('type').value)&&[r.name,r.desc,r.job,r.item].join(' ').toLowerCase().includes(term));
+ match.sort((a,b)=>(key==='name'?0:(a[key]||0)-(b[key]||0))||a.name.localeCompare(b.name));
+ el('count').textContent=match.length?match.length+' job listings':'No matches. Try another stat or clear a filter.';
+ const cards=document.createDocumentFragment();
+ for(const r of match){
+  const card=document.createElement('article'), image=new Image(38,38);
+  image.alt='';image.loading='lazy';image.src=window.itemIcon(r.item);card.append(image);
+  const add=(tag,value,cls='')=>{const node=document.createElement(tag);node.textContent=value;node.className=cls;card.append(node)};
+  add('h2',r.name);add('div',[r.job,r.level?'Lv. '+r.level:'',r.price?r.price.toLocaleString('en-US')+' gil':'See exchange'].filter(Boolean).join(' · '),'meta');
+  add('p',r.desc,'stats');if(r.timing)add('small',r.timing);cards.append(card)
+ }
+ el('list').replaceChildren(cards);
+}
+document.querySelector('.filters').addEventListener('input',render);render()
+})();
+</script></body></html>

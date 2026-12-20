@@ -1,0 +1,25 @@
+#rail {
+ display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px;margin:0 0 22px;
+}
+#rail a {
+ display:grid;place-items:center;min-height:56px;padding:8px;border:1px solid #344e65;border-radius:9px;
+ background:#122439;color:#e4edf4;text-decoration:none;text-align:center;font-weight:600;
+}
+#rail a:is(:hover,:focus-visible){border-color:var(--aqua)}
+#rail a[aria-current=page]{border-color:var(--gold);background:#203649;box-shadow:inset 0 -2px var(--gold)}
+.world-field .intro{display:flex;align-items:start;gap:5%;margin:26px 0}
+.world-field .intro>div{flex:1}
+.world-field .intro aside{width:40%;border-left:2px solid #45617a;padding-left:20px;font-size:14px}
+.world-field .intro small{display:block;color:var(--gold);font-weight:650;letter-spacing:.16em}
+.world-field .intro :is(p,details,ol){margin-top:7px}
+.world-field .intro li{margin:8px 0}
+.world-field > details.info{background:#132437;border:1px solid #344e65;border-radius:10px;padding:12px 16px;margin:16px 0}
+.world-field > details.info :is(p,ol){margin-top:8px;color:var(--muted)}
+.world-field > details.info h2{margin:15px 0 7px;font-size:25px;color:#fff0d1}
+.world-field :is(p,li) code{color:#a9ece0;overflow-wrap:anywhere}
+#note,.world-field footer{font-size:14px;color:var(--muted)}
+#note:not(:empty){margin-bottom:14px}
+.world-field footer{padding-top:22px;border-top:1px solid var(--line);margin-top:28px}
+@media(max-width:1120px){#rail{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){.world-field .intro{display:block}.world-field .intro aside{width:auto;margin-top:16px}}
+@media(max-width:540px){#rail{grid-template-columns:repeat(2,minmax(0,1fr))}}

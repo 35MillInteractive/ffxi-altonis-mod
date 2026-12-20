@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Job Points · FFXI: Altonis Mod</title>
+<link rel="stylesheet" href="field.css"><script defer src="field.js"></script><script defer src="capacity-data.js"></script><script defer src="capacity-jobs.js"></script>
+<style>
+.sections{display:grid;gap:24px}.eras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.era{display:flex;flex-direction:column;gap:8px;text-align:left;color:inherit;cursor:pointer;height:100%}.era[aria-pressed="true"]{border-color:var(--gold);background:#1e3546;box-shadow:inset 0 -3px var(--gold)}.era:hover{border-color:var(--aqua)}.era .muted,.play p,.browse p{color:var(--muted)}.era strong{color:var(--aqua);font-size:1.3rem}.era-name{font-size:1.3rem}
+.label{color:var(--gold);font-size:.8rem;font-weight:650;letter-spacing:.08em}
+.play{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px}.play h2{grid-column:1/-1}.play h3{margin-bottom:6px}
+code{color:#bbf6ee;overflow-wrap:anywhere}
+.browse{display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:20px;align-items:start}.browse h2,.browse p{margin-bottom:10px}
+.browse select{display:block;width:100%;margin:5px 0 12px}.browse td:first-child{color:var(--gold);font-variant-numeric:tabular-nums}
+.tiers{display:grid;gap:16px}.tiers table{margin-top:8px}.tiers summary{cursor:pointer;color:var(--aqua)}.tiers td{vertical-align:top}
+@media(max-width:700px){.eras,.play,.browse{grid-template-columns:1fr}}
+</style></head>
+<body><main class="field"><nav data-guide="capacity"></nav>
+<header class="intro"><span class="field-kicker">Job progression</span><h1>Job Points</h1><p>Keep leveling with EXP through 75. At 75, earn Merits for character upgrades, then unlock Capacity Points to strengthen each job as its world advances.</p></header>
+<div class="sections">
+<section aria-labelledby="eras"><h2 id="eras">Progression by era</h2><p class="muted">In Wings Finale, bank 10 Merits. Moogli previews Job Breaker in Port Altonis.</p>
+<div class="eras">
+<button type="button" class="panel era" data-tier="3" aria-pressed="true" aria-controls="tier-details"><span class="label">PACK III</span><span class="era-name">Adoulin Opening</span><strong>Ranks 1–10</strong><span class="muted">Buy Job Breaker. Unlock Gifts through 550 JP spent on each job.</span></button>
+<button type="button" class="panel era" data-tier="4" aria-pressed="false" aria-controls="tier-details"><span class="label">PACK IV</span><span class="era-name">Adoulin Finale</span><strong>Ranks 11–15</strong><span class="muted">Keep building each job, with Gifts through 1,200 JP spent.</span></button>
+<button type="button" class="panel era" data-tier="5" aria-pressed="false" aria-controls="tier-details"><span class="label">PACK V</span><span class="era-name">Reisenjima</span><strong>Ranks 16–20</strong><span class="muted">Finish the Gift list and reach Job Master at 2,100 JP spent.</span></button>
+</div></section>
+<section class="panel browse" aria-labelledby="categories" id="tier-details">
+<div><h2 id="categories">Browse job categories</h2><p>Preview any era offline. Use the category ID with <code>!capacity spend NUMBER</code>. Each category has 20 ranks across three eras.</p>
+<label for="job">Main job</label><select id="job"></select>
+<label for="category">Category ID and effect</label><select id="category"></select><p id="command"></p>
+<details><summary>All category IDs</summary><ol id="category-rows"></ol></details></div>
+<div class="tiers"><div><h2 id="rank-heading" aria-live="polite"></h2><p id="tier-summary"></p><table aria-label="Category ranks"><thead><tr><th>Rank</th><th>Rank cost</th><th>Total for category</th><th>Effect</th></tr></thead><tbody id="rank-rows"></tbody></table><p>“Listed” values use the server’s per-rank descriptions. “Definition only” marks effects with no runtime handler found.</p></div>
+<div><h2>Gifts in this era</h2><table aria-label="Job Point Gifts"><thead><tr><th>JP spent on job</th><th>Gift</th></tr></thead><tbody id="gift-rows"></tbody></table></div></div></section>
+<section class="panel play" aria-labelledby="playing"><h2 id="playing">Earning and spending</h2>
+<div><h3>Unlock Job Breaker</h3><p>At level 75 in Adoulin Opening or later, visit Moogli in Port Altonis. Use <code>!capacity unlock</code>, then <code>!capacity unlock confirm</code> to spend 10 Merits. This is a one-time purchase for the character. Other jobs become eligible as each reaches level 75.</p></div>
+<div><h3>Choose what to earn</h3><p><code>!capacity both</code> is the default. Switch with <code>!capacity merits</code> or <code>!capacity capacity</code>. Both and Merits use the usual EXP reserve and Merit mode. Capacity only fills the EXP reserve at 75 when needed and pauses Limit Points.</p></div>
+<div><h3>Earn Capacity Points</h3><p>Fight eligible level 75+ enemies or complete eligible Records of Eminence objectives. Chain kills for a bonus. Every 30,000 Capacity Points yields one Job Point for your current job. Each job can bank up to 500 unspent JP.</p></div>
+<div><h3>Invest in your job</h3><p>Spend JP through the Job Points menu in a Mog House. If the client hides that menu at 75, use <code>!capacity list</code> and <code>!capacity spend NUMBER</code>. Each rank costs its rank number. Gifts unlock as you spend.</p></div>
+<div><h3>Changing worlds</h3><p>Guardian preserves your Job Breaker purchase, points and ranks when you return to an earlier era. Higher ranks and Gifts pause until the world advances again.</p></div>
+</section>
+</div></main></body></html>

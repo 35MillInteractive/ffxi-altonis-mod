@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skill caps · FFXI: Altonis Mod</title>
+<link rel="stylesheet" href="field.css"><script defer src="field.js"></script>
+<style>
+.picks,.parts{display:grid;grid-template-columns:minmax(180px,1fr) minmax(180px,1fr) 2fr;gap:24px}
+.parts{grid-template-columns:1fr 1fr;margin-top:18px}
+select,input{display:block;width:100%;height:40px;margin-top:6px}
+output,.gold{color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(270px,1fr);gap:32px;align-items:start;margin-top:26px}
+aside{position:sticky;top:18px}aside h2{margin:0}aside p,small{color:var(--muted)}
+.chart{width:100%;display:block;margin:14px 0 0}
+.legend,.axis,.numbers{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.axis{font-size:12px;color:var(--muted)}.legend{font-size:14px;margin-top:18px}
+.numbers{margin:15px 0}.numbers strong{font:36px/1.2 var(--serif);display:block}
+.aqua,.now{color:var(--aqua)}.now{font-weight:650}
+th:not(:first-child),td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px}td button{background:none;border:0;color:var(--ink);text-align:left;padding:3px 0;font:inherit;cursor:pointer}
+tr.selected{background:#1a3042;box-shadow:inset 3px 0 var(--aqua)}tr.selected button{color:var(--aqua)}
+td small{display:block}tr.group th{color:var(--gold);padding-top:20px;text-transform:uppercase;font-size:.76rem;letter-spacing:.14em}
+#tiers{margin-top:26px}#tiers table{width:100%}#tiers th.mine,#tiers td.mine{background:#1a3042;color:var(--aqua);font-weight:650}#tiers tr.focus td:first-child{color:var(--gold)}#tiers small{display:block;color:var(--muted);font-weight:400}
+#arts{margin:20px 0 0}#arts p:last-child,aside p:last-child{margin-bottom:0}
+@media(max-width:800px){.layout{display:flex;flex-direction:column;gap:14px}.layout>*{width:100%}aside{position:static;order:-1}.chart{height:105px}.picks,.parts{gap:12px}th,td{padding:9px 5px;font-size:.9rem}}
+@media(max-width:800px){.picks{grid-template-columns:1fr 1fr}.picks label:last-child{grid-column:1/-1}}
+@media(max-width:550px){.picks,.parts{grid-template-columns:1fr}.diff{display:none}}
+</style></head><body><main class="field"><nav data-guide="caps"></nav>
+<header class="intro"><h1>Skill caps</h1><p>Skill caps grow with your World State. Base keeps the classic level-75 caps. Wings of the Goddess raises them in two steps, and Seekers of Adoulin onward lets you train from 1 to 75 toward the skill your job once earned at 99. Pick a skill to trace its growth. Forever shows the original cap at the same character level.</p></header>
+<section class="panel"><div class="picks"><label>Main job<select id="job"></select></label><label>World State<select id="world"></select></label>
+<label>Character level <output id="readout" for="slider">75</output><input type="range" min="1" max="75" value="75" id="slider"></label></div>
+<div class="parts" id="puppet" hidden><label>Automaton frame<select id="frame"></select></label><label>Automaton head<select id="head"></select></label></div></section>
+<div class="layout"><div><table aria-label="Natural skill caps"><thead><tr><th>Skill</th><th>Rank</th><th>Forever</th><th>Altonis</th><th class="diff">Gain</th></tr></thead><tbody id="rows"></tbody></table>
+<section class="panel" id="arts" hidden></section>
+<p id="note"></p><p><a id="jobs" href="JOBS-75.html">Abilities, traits &amp; spells</a> &nbsp; · &nbsp; <a id="ws" href="WEAPON-SKILLS-75.html">Weapon techniques</a></p></div>
+<aside class="panel"><small id="rank"></small><h2 id="title"></h2>
+<div class="numbers" aria-live="polite" id="numbers"></div>
+<div class="legend"><span class="gold">┄ Forever</span><span class="aqua">━ Altonis</span></div>
+<svg class="chart" viewBox="0 0 320 156" role="img" aria-label="Original and Altonis training curves" id="chart"></svg>
+<div class="axis"><span>Lv. 1</span><span>25</span><span>50</span><span>75</span></div>
+<p id="target"></p><p id="example" class="gold"></p><p>Keep your earned points and train the rest through play. Equipment and merits can raise the displayed value. Each spell keeps its own potency limits.</p>
+<p>Support jobs use their effective level when supplying a missing skill. Squad mates follow the same World State caps with their usual modifiers. Crafting and fishing keep their original progression.</p></aside></div>
+<section class="panel" id="tiers"><h2>Caps by World State</h2><p id="tierLead"></p>
+<table aria-label="Skill caps by World State"><thead id="tierHead"></thead><tbody id="tierRows"></tbody></table>
+<p>Squad mates follow the World State too: a level 75 mate trains to the same ceiling as you in every column.</p>
+<p>Skill you trained above a lower cap is never lost. It stays saved and comes back as the world advances. World changes take effect after the server restarts (close Forever, then Play again).</p></section>
+</main><script src="world-state.js"></script><script>
+'use strict';
+const data={"jobs":["WAR","MNK","WHM","BLM","RDM","THF","PLD","DRK","BST","BRD","RNG","SAM","NIN","DRG","SMN","BLU","COR","PUP","DNC","SCH","GEO","RUN"],"names":["A+","A","B+","B","B-","C+","C","C-","D","E","F","G"],"caps":[[6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,111,114,117,120,123,126,129,132,135,138,141,144,147,150,153,158,163,168,173,178,183,188,193,198,203,207,212,217,222,227,232,236,241,246,251,256,261,266,271,276,281,286,291,296,301,307,313,319,325,331,337,343,349,355,361,368,375,382,389,396,403,410,417,424],[6,9,12,15,18,21,24,27,30,33,36,39,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105,108,111,114,117,120,123,126,129,132,135,138,141,144,147,150,153,158,163,168,173,178,183,188,193,198,203,207,211,215,219,223,227,231,235,239,244,249,254,259,264,269,274,279,284,289,294,300,306,312,318,324,330,336,342,348,354,361,368,375,382,389,396,403,410,417],[5,7,10,13,16,19,22,25,28,31,34,36,39,42,45,48,51,54,57,60,63,65,68,71,74,77,80,83,86,89,92,94,97,100,103,106,109,112,115,118,121,123,126,129,132,135,138,141,144,147,151,156,161,166,171,176,181,186,191,196,199,203,207,210,214,218,221,225,229,233,237,242,246,251,256,261,266,271,276,281,287,293,299,305,311,317,323,329,335,341,348,355,362,369,376,383,390,397,404],[5,7,10,13,16,19,22,25,28,31,34,36,39,42,45,48,51,54,57,60,63,65,68,71,74,77,80,83,86,89,92,94,97,100,103,106,109,112,115,118,121,123,126,129,132,135,138,141,144,147,151,156,161,166,171,176,181,186,191,196,199,202,205,208,212,215,218,221,225,228,232,236,241,245,250,255,260,265,270,275,281,287,293,299,305,311,317,323,329,335,342,349,356,363,370,377,384,391,398],[5,7,10,13,16,19,22,25,28,31,34,36,39,42,45,48,51,54,57,60,63,65,68,71,74,77,80,83,86,89,92,94,97,100,103,106,109,112,115,118,121,123,126,129,132,135,138,141,144,147,151,156,161,166,171,176,181,186,191,196,198,201,204,206,209,212,214,217,220,223,226,229,233,236,240,245,250,255,260,265,271,277,283,289,295,301,307,313,319,325,332,339,346,353,360,367,374,381,388],[5,7,10,13,16,19,21,24,27,30,33,35,38,41,44,47,49,52,55,58,61,63,66,69,72,75,77,80,83,86,89,91,94,97,100,103,105,108,111,114,117,119,122,125,128,131,133,136,139,142,146,151,156,161,166,170,175,180,185,190,192,195,197,200,202,205,207,210,212,215,218,221,224,227,230,235,240,245,250,255,261,267,273,279,285,291,297,303,309,315,322,329,336,343,350,357,364,371,378],[5,7,10,13,16,19,21,24,27,30,33,35,38,41,44,47,49,52,55,58,61,63,66,69,72,75,77,80,83,86,89,91,94,97,100,103,105,108,111,114,117,119,122,125,128,131,133,136,139,142,146,151,156,161,166,170,175,180,185,190,192,194,196,199,201,203,205,208,210,212,214,217,219,222,225,230,235,240,245,250,256,262,268,274,280,286,292,298,304,310,317,324,331,338,345,352,359,366,373],[5,7,10,13,16,19,21,24,27,30,33,35,38,41,44,47,49,52,55,58,61,63,66,69,72,75,77,80,83,86,89,91,94,97,100,103,105,108,111,114,117,119,122,125,128,131,133,136,139,142,146,151,156,161,166,170,175,180,185,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,225,230,235,240,245,251,257,263,269,275,281,287,293,299,305,312,319,326,333,340,347,354,361,368],[4,6,9,12,14,17,20,22,25,28,31,33,36,39,41,44,47,49,52,55,58,60,63,66,68,71,74,76,79,82,85,87,90,93,95,98,101,103,106,109,112,114,117,120,122,125,128,130,133,136,140,145,150,154,159,164,168,173,178,183,184,186,188,190,192,194,195,197,199,201,202,204,206,208,210,214,218,222,226,230,235,240,245,250,255,260,265,270,275,280,286,292,298,304,310,316,322,328,334],[4,6,9,11,14,16,19,21,24,26,29,31,34,36,39,41,44,46,49,51,54,56,59,61,64,66,69,71,74,76,79,81,84,86,89,91,94,96,99,101,104,106,109,111,114,116,119,121,124,126,130,135,139,144,148,153,157,162,166,171,172,174,176,178,180,182,184,186,188,190,192,194,196,198,200,203,206,209,212,215,219,223,227,231,235,239,243,247,251,255,260,265,270,275,280,285,290,295,300],[4,6,8,10,13,15,17,20,22,24,27,29,31,33,36,38,40,43,45,47,50,52,54,56,59,61,63,66,68,70,73,75,77,79,82,84,86,89,91,93,96,98,100,102,105,107,109,112,114,116,120,124,128,133,137,141,146,150,154,159,161,163,165,167,169,171,173,175,177,179,181,183,185,187,189,191,193,195,197,199,202,205,208,211,214,217,220,223,226,229,233,237,241,245,249,253,257,261,265],[3,5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35,37,39,41,43,45,47,49,51,53,55,57,59,61,63,65,67,69,71,73,75,77,79,81,83,85,87,89,91,93,95,97,99,101,105,109,113,117,121,125,129,133,137,141,143,145,147,149,151,153,155,157,159,161,163,165,167,169,171,173,175,177,179,181,183,185,187,189,191,193,195,197,199,201,204,207,210,213,216,219,222,225,228]],"skills":{"hand_to_hand":{"WAR":9,"MNK":1,"THF":10,"NIN":10,"PUP":3,"DNC":9},"dagger":{"WAR":5,"BLM":9,"RDM":4,"THF":2,"PLD":8,"DRK":7,"BST":6,"BRD":5,"RNG":5,"SAM":10,"NIN":6,"DRG":10,"SMN":10,"COR":3,"PUP":8,"DNC":3,"SCH":9,"GEO":8},"sword":{"WAR":4,"RDM":4,"THF":9,"PLD":1,"DRK":5,"BST":10,"BRD":8,"RNG":9,"SAM":6,"NIN":7,"DRG":8,"BLU":2,"COR":5,"DNC":9,"RUN":2},"great_sword":{"WAR":3,"PLD":4,"DRK":2,"RUN":1},"axe":{"WAR":2,"DRK":5,"BST":2,"RNG":5,"RUN":5},"great_axe":{"WAR":1,"DRK":5,"RUN":4},"scythe":{"WAR":3,"BLM":10,"DRK":1,"BST":5},"polearm":{"WAR":5,"PLD":10,"SAM":5,"DRG":1},"katana":{"NIN":2},"great_katana":{"SAM":1,"NIN":8},"club":{"WAR":5,"MNK":6,"WHM":3,"BLM":6,"RDM":9,"THF":10,"PLD":2,"DRK":8,"BST":9,"BRD":9,"RNG":10,"SAM":10,"NIN":10,"DRG":10,"SMN":6,"BLU":5,"PUP":9,"SCH":6,"GEO":3,"RUN":8},"staff":{"WAR":4,"MNK":4,"WHM":6,"BLM":5,"PLD":2,"BRD":6,"DRG":5,"SMN":4,"SCH":6,"GEO":6},"archery":{"WAR":9,"RDM":9,"THF":8,"RNG":2,"SAM":6,"NIN":10},"marksmanship":{"WAR":9,"THF":6,"DRK":10,"RNG":2,"NIN":7,"COR":4},"throwing":{"WAR":9,"MNK":10,"WHM":10,"BLM":9,"RDM":11,"THF":9,"BRD":10,"RNG":8,"SAM":6,"NIN":2,"COR":6,"PUP":6,"DNC":6,"SCH":9},"guard":{"MNK":2,"PUP":5},"evasion":{"WAR":7,"MNK":3,"WHM":10,"BLM":10,"RDM":9,"THF":1,"PLD":7,"DRK":7,"BST":7,"BRD":9,"RNG":10,"SAM":3,"NIN":2,"DRG":4,"SMN":10,"BLU":8,"COR":9,"PUP":4,"DNC":3,"SCH":10,"GEO":9,"RUN":3},"shield":{"WAR":6,"WHM":9,"RDM":11,"THF":11,"PLD":1,"BST":10},"parry":{"WAR":8,"MNK":10,"RDM":10,"THF":2,"PLD":7,"DRK":10,"BST":7,"BRD":10,"SAM":2,"NIN":2,"DRG":5,"BLU":9,"COR":2,"PUP":9,"DNC":4,"SCH":10,"GEO":10,"RUN":1},"divine_magic":{"WHM":2,"RDM":10,"PLD":3,"SCH":9,"RUN":4},"healing_magic":{"WHM":1,"RDM":8,"PLD":7,"SCH":9},"enhancing_magic":{"WHM":6,"BLM":10,"RDM":3,"PLD":9,"SCH":9,"RUN":5},"enfeebling_magic":{"WHM":7,"BLM":6,"RDM":1,"DRK":7,"SCH":9,"GEO":6},"elemental_magic":{"BLM":1,"RDM":6,"DRK":3,"SCH":9,"GEO":3},"dark_magic":{"BLM":2,"RDM":10,"DRK":2,"SCH":9,"GEO":7},"summoning_magic":{"SMN":2},"ninjutsu":{"NIN":2},"singing":{"BRD":7},"string_instrument":{"BRD":7},"wind_instrument":{"BRD":7},"blue_magic":{"BLU":1},"geomancy":{"GEO":7},"handbell":{"GEO":7}},"frame":{"Harlequin":[5,5,5],"Valoredge":[3,0,0],"Sharpshot":[6,3,0],"Stormwaker":[6,0,3]},"head":{"Harlequin":[0,0,0],"Valoredge":[-2,0,0],"Sharpshot":[0,-2,0],"Stormwaker":[0,0,-2],"Soulsoother":[0,0,-2],"Spiritreaver":[0,0,-2]}};
+function cap(rank,level,original=false,world){
+ if(!rank||level<1)return 0;
+ const curve=data.caps[rank-1],p=(Math.min(75,level)-1)*98,i=Math.floor(p/74),t=p%74;
+ const classic=curve[Math.min(75,level)-1];
+ if(original)return curve[level-1];
+ // Altonis 5.3.0: matches the map's PlayerRankCap. Base classic, Wings 40% and 80% of the way, SoA onward full.
+ const stage=world===undefined?+el('world').value:world;if(stage<=0)return classic;
+ const full=Math.floor((curve[i]*(74-t)+(curve[i+1]||0)*t)/74);
+ if(stage>=3||full<=classic)return Math.max(full,classic);
+ return classic+Math.floor((full-classic)*[0,40,80][stage]/100);
+}
+function puppetRanks(frame,head){return data.frame[frame].map((r,i)=>(r+data.head[head][i]+13)%13)}
+function arts(level,trained){const d=cap(9,level),e=cap(10,level);return Math.max(trained,cap(3,level)-d+Math.min(d,Math.max(e,trained)))}
+const el=id=>document.getElementById(id),params=new URLSearchParams(location.search);
+const worlds=['Base','Wings of the Goddess · opening','Wings of the Goddess · finale','Seekers of Adoulin · opening','Seekers of Adoulin · finale','Reisenjima'];
+const mine=Number.isInteger(globalThis.altonisWorld)&&globalThis.altonisWorld>=0&&globalThis.altonisWorld<=5?globalThis.altonisWorld:null;
+worlds.forEach((w,i)=>el('world').add(new Option(w+(i===mine?'  (your world)':''),i)));
+el('world').value=Math.min(5,Math.max(0,params.has('world')?Number(params.get('world'))||0:(mine??0)));
+const tiers=[['Base','Classic level 75',0],['WoTG Start','Wings opening · Merit weapon skills from 300 skill after Martial Mastery',1],['WoTG Finale','Wings finale',2],['SoA Start+','Adoulin opening, Adoulin finale, Reisenjima',3]];
+const tierOf=w=>Math.min(3,w);
+function renderTiers(l,focusRank){
+ const shown=tierOf(+el('world').value),own=mine===null?null:tierOf(mine);
+ el('tierLead').textContent='Natural caps at level '+l+' for every rank. '+(mine===null?'Guardian shows your World State here after it checks your server.':'Your world: '+worlds[mine]+'.')+' The highlighted column is '+(own===null?'the World State picked above.':'yours.');
+ const hi=i=>i===(own??shown)?' class="mine"':'';
+ el('tierHead').innerHTML='<tr><th>Rank</th>'+tiers.map((t,i)=>'<th'+hi(i)+'>'+t[0]+'<small>'+t[1]+'</small></th>').join('')+'</tr>';
+ el('tierRows').innerHTML=data.names.map((n,r)=>'<tr'+(r+1===focusRank?' class="focus"':'')+'><td>'+n+'</td>'+tiers.map((t,i)=>'<td'+hi(i)+'>'+cap(r+1,l,false,t[2])+'</td>').join('')+'</tr>').join('');
+}
+const titles="Warrior|Monk|White Mage|Black Mage|Red Mage|Thief|Paladin|Dark Knight|Beastmaster|Bard|Ranger|Samurai|Ninja|Dragoon|Summoner|Blue Mage|Corsair|Puppetmaster|Dancer|Scholar|Geomancer|Rune Fencer".split('|');
+for(const [id,values] of [['job',data.jobs],['frame',Object.keys(data.frame)],['head',Object.keys(data.head)]]){
+ for(const value of values)el(id).add(new Option(id==='job'?value+' · '+titles[data.jobs.indexOf(value)]:value,value));
+}
+el('job').value=data.jobs.includes((params.get('job')||'').toUpperCase())?params.get('job').toUpperCase():'RDM';
+el('slider').value=Number(params.get('level'))||75;
+let focus='';
+const pretty=k=>k.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase()).replace('Hand To Hand','Hand-to-hand');
+function chart(r,l){
+ const x=n=>6+(n-1)*308/74,y=v=>149-v*140/424;
+ let svg=[100,200,300,400].map(v=>'<path stroke="#34485e" d="M6 '+y(v)+'h308"/>').join('');
+ svg+='<path stroke="#b4c6d8" d="M'+x(l)+' 4V149"/>';
+ for(const old of [true,false]){
+  const color=old?'#f7cd85':'#86e2d2',pts=Array.from({length:75},(_,i)=>x(i+1)+','+y(cap(r,i+1,old))).join(' ');
+  svg+='<polyline fill="none" stroke="'+color+'" stroke-width="2.6" '+(old?'stroke-dasharray="5 4"':'')+' points="'+pts+'"/><circle cx="'+x(l)+'" cy="'+y(cap(r,l,old))+'" r="4" fill="'+color+'"/>';
+ }
+ el('chart').innerHTML=svg;
+}
+function render(){
+ const job=el('job').value,l=+el('slider').value,groups={'Automaton':{},'Magic & instruments':{},'Defense':{},'Weapons & throwing':{}};
+ el('readout').value=l;el('puppet').hidden=job!=='PUP';
+ if(job==='PUP')puppetRanks(el('frame').value,el('head').value).forEach((r,i)=>groups.Automaton[['automaton_melee','automaton_ranged','automaton_magic'][i]]=r);
+ for(const [k,j] of Object.entries(data.skills))if(j[job]){
+  const group=['guard','evasion','shield','parry'].includes(k)?'Defense':(/magic|singing|instrument|geomancy|handbell|ninjutsu/.test(k)?'Magic & instruments':'Weapons & throwing');
+  groups[group][k]=j[job];
+ }
+ const all=Object.assign({},...Object.values(groups));
+ if(!all[focus])focus=({SCH:'healing_magic',GEO:'geomancy',BRD:'singing',PUP:'automaton_melee',PLD:'shield',RUN:'parry',NIN:'ninjutsu'})[job]||Object.keys(all).sort((a,b)=>all[b]-all[a])[0];
+ let html='';
+ for(const [group,skills] of Object.entries(groups)){
+  if(!Object.keys(skills).length)continue;
+  html+='<tr class="group"><th colspan="5">'+group+'</th></tr>';
+  for(const [k,r] of Object.entries(skills)){
+   if(!r){html+='<tr><td>'+pretty(k)+'</td><td colspan="4">Unavailable on this setup</td></tr>';continue}
+   const old=cap(r,l,true),now=cap(r,l);
+   html+='<tr class="'+(focus===k?'selected':'')+'"><td><button data-key="'+k+'" aria-pressed="'+(focus===k)+'">'+pretty(k)+'</button></td><td>'+data.names[r-1]+'</td><td>'+old+'</td><td class="now">'+now+'</td><td class="diff">+'+(now-old)+'</td></tr>';
+  }
+ }
+ el('rows').innerHTML=html;
+ const r=all[focus],old=cap(r,l,true),now=cap(r,l);
+ el('rank').textContent=job+'   /   Rank '+data.names[r-1]+'   /   Level '+l;
+ el('title').textContent=pretty(focus);
+ el('numbers').innerHTML='<span>Forever<strong class="gold">'+old+'</strong></span><span>Altonis<strong class="aqua">'+now+'</strong></span><span>Gain<strong>+'+(now-old)+'</strong></span>';
+ chart(r,l);
+ el('target').textContent='At 75, this skill caps at '+cap(r,75)+'. That leaves '+(cap(r,75)-now)+' more points of growth beyond the selected level.';
+ el('example').textContent=job==='GEO'?'With a handbell equipped, fully trained Geomancy and Handbell total '+(2*cap(7,l))+' here. Each aura has its own limit.':job==='RDM'?'At 75 in this World State, fully trained Enhancing Magic reaches '+cap(3,75)+' before gear'+(cap(3,75)>=360?'. That clears Temper’s 360 skill breakpoint.':'.'):job==='SCH'?'See Scholar Arts below the table for temporary bonuses.':'';
+ el('arts').hidden=job!=='SCH';
+ if(job==='SCH')el('arts').innerHTML='<h2>Scholar Arts</h2><p>'+(l<10?'Available from level 10. ':'')+'At level '+l+', the natural D cap is '+cap(9,l)+'. Active Arts temporarily raise the affected skills to at least '+arts(l,0)+' and up to <b>'+arts(l,cap(9,l))+'</b> at full D training, before gear. Higher trained skill stays intact.</p><p>Light Arts covers Divine, Healing, Enhancing and Enfeebling. Dark Arts covers Elemental, Dark and Enfeebling. The corresponding Addendum keeps the bonus. Your underlying training is unchanged.</p>';
+ el('note').textContent=job==='PUP'?'Changing heads or frames changes the active ceiling. Earned automaton skill carries over.':'Only skills with a native rank on this main job are listed.';
+ renderTiers(l,r);
+ const q='?job='+job+'&level='+l+'&world='+el('world').value;el('jobs').href='JOBS-75.html'+q;el('ws').href='WEAPON-SKILLS-75.html'+q;
+}
+el('rows').onclick=e=>{const b=e.target.closest('button[data-key]');if(!b)return;focus=b.dataset.key;render();el('rows').querySelector('[aria-pressed=true]').focus({preventScroll:true});if(matchMedia('(max-width:800px)').matches)document.querySelector('aside').scrollIntoView({block:'nearest'})};
+for(const id of ['job','world','slider','frame','head'])el(id).oninput=()=>{if(id==='job')focus='';render()};
+render();
+</script></body></html>

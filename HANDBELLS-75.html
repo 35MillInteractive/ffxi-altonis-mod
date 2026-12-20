@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geomancer handbells · FFXI Altonis Mod</title>
+<link rel="stylesheet" href="field.css">
+<style>
+.bells{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:14px;margin:24px 0}
+.bells h2{margin-bottom:4px}.bells ul{margin:12px 0 0;padding-left:20px}
+.bells article:last-child{border-color:var(--gold)}
+.measure{max-width:76ch}.measure p+p{margin-top:12px}
+</style>
+</head>
+<body><main class="field">
+<nav data-guide="gear"></nav>
+<header class="intro">
+<h1>Geomancer handbells</h1>
+<p id="bell-intro">Choose a bell for the fight. Save MP while leveling, extend Indicolures for mobile parties, cast faster, or protect a Luopan through sustained damage and short bursts.</p>
+</header>
+<div class="bells" id="bells"></div>
+<section class="panel measure" id="dunna-balance">
+<h2>Playing with Dunna</h2>
+<p>Each successful ward lasts up to 30 seconds and covers damage equal to 30% of the new Luopan’s maximum HP. Natural HP decay continues. The 90-second cooldown continues through equipment swaps, replacing the Luopan, and zoning. Removing Dunna ends its active ward.</p>
+<p>Filiae’s +45 seconds also applies when placing an Indicolure with Entrust. If you equip Idris and a handbell together, the strongest Geomancy bonus applies. Squad follows the same rule.</p>
+<p>Dunna is earned in World State IV after ten Pioneer assignments and two Cavern Breach clears. Claim it from Moogli for six Delve marks. <a id="finale" href="world/4.html">Adoulin Finale route and rewards</a></p>
+</section>
+</main>
+<script src="field.js"></script>
+<script src="handbells-data.js"></script>
+<script src="gear-reference.js"></script>
+<script src="world-state.js"></script>
+<script>
+const cards = document.getElementById('bells');
+const stock = window.altonisVanillaEquipment===true;
+if(stock){
+ document.getElementById('bell-intro').textContent='Vanilla handbell stats. See World Gear for Dunna’s acquisition route.';
+ document.getElementById('dunna-balance').hidden=true;
+}
+for (const [id,bell] of Object.entries(window.altonisHandbells).sort((a, b) => a[1].level - b[1].level || a[1].name.localeCompare(b[1].name))) {
+ const card = document.createElement('article');
+ card.className = 'panel';
+ const heading = document.createElement('h2');
+ heading.textContent = bell.name;
+ const label = document.createElement('p');
+ label.className = 'aqua';
+ label.textContent = 'Lv. ' + bell.level + ' · ' + (stock?'Vanilla stats':bell.role);
+ const list = document.createElement('ul');
+ for (const stat of (stock?window.altonisGearReference.vanilla[id]?.[6]||[]:bell.tooltip.split('\n'))) {
+  const item = document.createElement('li');
+  item.textContent = stat;
+  list.append(item);
+ }
+ card.append(heading, label, list);
+ cards.append(card);
+}
+if (/[/]guides[/]/i.test(location.pathname)) document.getElementById('finale').href = 'world/4.html';
+</script>
+</body></html>
