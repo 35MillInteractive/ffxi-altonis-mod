@@ -1,32 +1,34 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.4 · Guardian 5.4.3 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.3.5 · Guardian 5.4.4 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
-[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.3) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
 > [!WARNING]
 > Playing a **Hardcore or Randomized** character with launcher mods on permanently removes its shield badge. The character keeps its rules and title.
 >
-> **Use Forever v0.4.28 and turn on Hold updates.** Forever v0.4.29 is available, but Altonis 6.3.4 supports v0.4.28 only.
->
+> **Stay on Forever v0.4.28. Choose No when Forever offers a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
+
+[Field guides](https://35millinteractive.github.io/ffxi-altonis-mod/) · [Moogli’s shop](https://35millinteractive.github.io/ffxi-altonis-mod/SHOP-75.html) · [Time Mage](https://35millinteractive.github.io/ffxi-altonis-mod/TIME-MAGE-75.html) · [World Gear](https://35millinteractive.github.io/ffxi-altonis-mod/world/index.html)
+
 From Wings Opening onward, all 14 merit weapon skills require 300 skill. At level 75 with Limit Breaker, visit the Nomad Moogle in Ru'Lude Gardens and complete Martial Mastery for 15 merits. Purchase ranks separately on an eligible main job.
 
 Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manual backups for this world. Review the exact list before deleting any archives. Recovery, migration and restore backups stay protected.
 
-> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.3. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.4 also includes Guardian 5.4.3.
+> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.4. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.5 also includes Guardian 5.4.4.
 
 ## Install from Forever's Mods page
 
 **Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If Guardian installed your world, keep the original pre-Altonis backup in its default location.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.4**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.5**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.3.4.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.4/altonis-6.3.4.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.3.5.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.5/altonis-6.3.5.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -44,7 +46,20 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 
 ## Guardian updates
 
-Guardian 5.4.3 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.3). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+Guardian 5.4.4 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+
+## What’s new in 6.3.5
+
+- Black Mages use Sleepga for grouped adds. Bards can use Foe or Horde Lullaby. Passive monsters nearby no longer count as attackers just because they are close.
+- Switching targets no longer restarts the pull wait. Healers can save the tank during the wait. Squad mates put weapons away after battle and draw again on the next pull.
+- Apex, Locus and high-level field camps wait until Reisenjima, World State 5. Required story actors, Reive barriers and pets stay available.
+- All four Time Mage progression daggers are Rare/Ex. Skill gains show Time Magic in chat. Onion Sword II leaves the squad gear pool. Existing copies keep their stock stats.
+- The Gobbie Mystery Box and A.M.A.N. Trove age checks now use seven days. Other eligibility rules still apply. With the Comfort crafting preset, guilds allow more than two crafts past 60.
+- Records of Eminence stays enabled on fresh installations. The Celcius keeps existing Moogle fame across the crossing. Current fame still resets when you change World State. For Chains of Promathia progression, finish Dawn and Apocalypse Nigh.
+
+Guardian 5.4.4 adds a searchable catalog of 303 shop entries, updates the offline field guides, and lets you record a migration from Recovery. The website uses category icons. Guardian can use local item artwork.
+
+Forever v0.4.28 can still show a Squads page error with RUN, DNC, SCH or GEO. This release leaves the launcher unchanged. The Secondhand Dirk draw animation remains under investigation.
 
 ## What’s new in 6.3.4
 

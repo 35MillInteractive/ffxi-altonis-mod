@@ -1,17 +1,17 @@
 {
-    "version":  "5.4.3",
-    "forever":  "0.4.28",
-    "patch":  "6.3.3",
-    "asset":  "FFXI-Altonis-Guardian-Setup.exe",
-    "bytes":  100916736,
-    "sha256":  "6ef234de6e317468536c86292a7041ad9d17c6bb72e4776705fe9602dae7025e",
-    "release":  "setup-5.4.3",
-    "foreverHost":  {
-                        "page":  "https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.28",
-                        "kitRepo":  "35MillInteractive/xi-forever-offline",
-                        "serverRepo":  "35MillInteractive/xi-forever-offline-server",
-                        "tag":  "v0.4.28",
-                        "kitSha256":  "7d16d81f8e548fc6d169dd5c5807fbebf377ad9c5b9a22ac981964a6001b043c",
-                        "serverSha256":  "861f69d1e90e1704db430fe69000467fe901b836b5f2d6d142c057d9f97cb5fb"
-                    }
+  "version": "5.4.4",
+  "forever": "0.4.28",
+  "patch": "6.3.5",
+  "asset": "FFXI-Altonis-Guardian-Setup.exe",
+  "bytes": 101850624,
+  "sha256": "d18856afce26b70b25f66cc84e1c9b084171816442e894e8613b48dd011eb0c6",
+  "release": "setup-5.4.4",
+  "foreverHost": {
+    "page": "https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.28",
+    "kitRepo": "35MillInteractive/xi-forever-offline",
+    "serverRepo": "35MillInteractive/xi-forever-offline-server",
+    "tag": "v0.4.28",
+    "kitSha256": "7d16d81f8e548fc6d169dd5c5807fbebf377ad9c5b9a22ac981964a6001b043c",
+    "serverSha256": "861f69d1e90e1704db430fe69000467fe901b836b5f2d6d142c057d9f97cb5fb"
+  }
 }

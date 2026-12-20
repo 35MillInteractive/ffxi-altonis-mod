@@ -1,7 +1,7 @@
 {
-    "schema":  1,
-    "version":  "5.4.3",
-    "bytes":  14848,
-    "sha256":  "1fbd9f9dcaf950d1d1abb01806889ad1f58aca91f9bcbec951c20b093987c378",
-    "notes":  "Guardian 5.4.3 lets you choose a backup limit and review old archives before cleanup. Keep all remains the default."
+  "schema": 1,
+  "version": "5.4.4",
+  "bytes": 14848,
+  "sha256": "dda9989c3aaec83e3d4c7b2ea38dd0b637968456f81ccd8efbf9f64b54a28ad9",
+  "notes": "Guardian 5.4.4 and Altonis 6.3.5 require Forever v0.4.28. Choose No when Forever offers an update. Back up your world first."
 }
