@@ -1,6 +1,6 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.5 · Guardian 5.4.4 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.3.6 · Guardian 5.4.4 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
 [Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
@@ -17,18 +17,18 @@ From Wings Opening onward, all 14 merit weapon skills require 300 skill. At leve
 
 Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manual backups for this world. Review the exact list before deleting any archives. Recovery, migration and restore backups stay protected.
 
-> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.4. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.5 also includes Guardian 5.4.4.
+> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.4. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.6 also includes Guardian 5.4.4.
 
 ## Install from Forever's Mods page
 
 **Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If Guardian installed your world, keep the original pre-Altonis backup in its default location.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.5**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.6**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.3.5.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.5/altonis-6.3.5.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.3.6.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.6/altonis-6.3.6.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -47,6 +47,15 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 ## Guardian updates
 
 Guardian 5.4.4 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+
+## What’s new in 6.3.6
+
+- Squad roles take priority over job defaults. Healers can act during the pull wait. Defend starts on and respects an existing off setting.
+- Bards take the first chance at Lullaby, even with custom Gambits. They move toward the healer or another mage for Ballad and toward the tank for frontline songs.
+- Classic squad mates can put weapons away in place. Keep the in-game server menu add-on enabled. The job picker and gear lists also have fixes for the expanded jobs.
+- Wings of the Goddess battle entrances, two arena starting positions and four quest chains have fixes, along with the teahouse trigger for Sweets for the Soul.
+
+[Read the 6.3.6 release notes](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.3.6)
 
 ## What’s new in 6.3.5
 
