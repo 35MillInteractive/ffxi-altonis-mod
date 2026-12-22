@@ -1,6 +1,6 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.6 · Guardian 5.4.4 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.3.7 · Guardian 5.4.4 · XI: Forever Offline v0.4.28 · Windows x64, English client**
 
 [Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
 
@@ -17,18 +17,18 @@ From Wings Opening onward, all 14 merit weapon skills require 300 skill. At leve
 
 Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manual backups for this world. Review the exact list before deleting any archives. Recovery, migration and restore backups stay protected.
 
-> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.4. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.6 also includes Guardian 5.4.4.
+> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.4. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.7 also includes Guardian 5.4.4.
 
 ## Install from Forever's Mods page
 
 **Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If Guardian installed your world, keep the original pre-Altonis backup in its default location.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.6**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.7**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.3.6.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.6/altonis-6.3.6.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.3.7.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.7/altonis-6.3.7.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -47,6 +47,18 @@ Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Alt
 ## Guardian updates
 
 Guardian 5.4.4 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+
+## What’s new in 6.3.7
+
+- Progress through Adoulin and Rhapsodies at level 75. Clear Reives, select Escha and Reisenjima hunts, and collect rewards. At a blocked Ceizak crossing, defeat all three Knotted Roots and walk through the gate. Use `!reive` beside the gate if you need it checked again.
+- Post-75 spells unlock across the five World States after Base. Army’s Paeon VIII, Honor March with Marsyas, Virus and Curse received updates. The final build corrects the client MP encoding for Meteor II (666), Mortal Ray (267) and Mighty Guard (299).
+- Use Moogli’s upgrades to advance eligible REMA weapons. Expanded weapon access includes Annihilator for COR, Excalibur for BLU, Mandau for DNC, Spharai for PUP, Ragnarok for RUN, Claustrum and Mjollnir for SCH and GEO, and Lionheart for DRK.
+- Ninja main and support jobs can use master tools when the ordinary tool is unavailable. Higher-level Ninjutsu now selects the appropriate ally or enemy target.
+- Squad melee weapons draw and stow after combat. Squad job and gear selections persist across launcher restarts.
+- Complete **The Stopped Clock** on the outbound Celcius voyage. After the Ferryman unlocks Time Mage, speak to Nomadi in Port Altonis and choose **Job Change**. Time Mage appears first. The repeating black Time Magic chant was removed to resolve lingering sound after Demi and Stunga. Their cyan effects remain.
+- Stock shared music tracks are restored for in-game events. Obsidian Ostinato is available in Guardian.
+
+[Release notes and known issues](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.3.7)
 
 ## What’s new in 6.3.6
 
