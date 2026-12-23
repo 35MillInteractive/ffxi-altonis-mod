@@ -20,7 +20,6 @@
  ['caps','Skill caps','SKILL-CAPS-75.html','M3 3v18h18M7 16v-4m5 4V8m5 8V4'],
  ['jobs','Job progression','JOBS-75.html','M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15M5 9l4 1M15 10l4-1M5 13l4 1M15 14l4-1'],
  ['capacity','Job Points','CAPACITY-75.html','M12 2 4 10l8 12 8-12ZM4 10h16M12 2v20'],
- ['tim','Time Mage','TIME-MAGE-75.html','M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20M12 6v6l4 3'],
  ['shop','Moogli Shop','SHOP-75.html','M5 7h14l2 5H3Zm1 5v9h12v-9M9 7V4h6v3'],
  ['moogli','Altonis','MOOGLI-75.html','M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 7v14M8 11h8M4 13a8 8 0 0 0 16 0'],
  ['help','Mod help',help,'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2M12 17h.01']];
