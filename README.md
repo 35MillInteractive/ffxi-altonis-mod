@@ -1,15 +1,40 @@
 # Kingdom of Altonis
 
-**Altonis 6.3.7 · Guardian 5.4.4 · XI: Forever Offline v0.4.28 · Windows x64, English client**
+**Altonis 6.4.0 · XI: Forever Offline v0.5.7 · Windows x64, English client**
 
-[Download optional Guardian Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [New installation](#new-windows-installation) · [Update an existing world](#guardian-updates) · [Unlock Time Mage](#unlock-time-mage)
+[Which version do I need?](#which-version-do-i-need) · [New installation](#new-windows-installation) · [Update from v0.4.28](#update-from-forever-v0428) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [Unlock Time Mage](#unlock-time-mage)
 
 Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhapsodies of Vana’diel to level 75. Earn new World States through story milestones, take the Celcius from Selbina to Port Altonis and learn to turn back time as **Time Mage**. Set a Rewind checkpoint on an ally, echo your next spell with Double or Triple, and raise your Time Magic skill as you cast.
 
 > [!WARNING]
 > Playing a **Hardcore or Randomized** character with launcher mods on permanently removes its shield badge. The character keeps its rules and title.
 >
-> **Stay on Forever v0.4.28. Choose No when Forever offers a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
+> **Stay on Forever v0.5.7 until Altonis supports a newer version.** Turn on **Hold updates until my mods support them** in **Options → Mods**. You can still update Altonis on the Mods page.
+
+## Which version do I need?
+
+**Almost everyone wants Altonis 6.4.0 with Forever v0.5.7.** That is where Altonis is staying for a while, and all new work goes there.
+
+| You are… | Use |
+| --- | --- |
+| New to Altonis or starting a new world | ✅ **Altonis 6.4.0 + Forever v0.5.7**. [New installation](#new-windows-installation) |
+| On Altonis 6.3.7 and Forever v0.4.28 | ✅ Move up to **6.4.0 + v0.5.7**. [Update steps](#update-from-forever-v0428) |
+| On an Altonis older than 6.3.7 | 🪜 Update to **6.3.7** first, then move up. [Update steps](#update-from-forever-v0428) |
+| Staying on Forever v0.4.28 on purpose | Altonis **6.3.7**, the last version for v0.4.28 |
+
+**Why 6.3.7 is a stepping stone:** Forever v0.5.7 changed a lot under the hood. 6.3.7 is the version 6.4.0 knows how to carry over, and the only move we tested.
+
+## Update from Forever v0.4.28
+
+1. Log out, stop the servers and make a full backup of your world.
+2. **While you are still on v0.4.28**, open **Options → Mods → Check for mod updates** and update Altonis to **6.3.7**. Already on 6.3.7? Skip this step.
+3. Check the version Forever offers. If it is **v0.5.7**, update. If it is **newer than v0.5.7**, choose **No**, stay on v0.4.28 with 6.3.7 and ask us in Discord first. If Forever asks to set Altonis aside while it updates, that is expected.
+4. Press **PLAY**. Forever puts in **Altonis 6.4.0**. If it doesn't, open **Options → Mods → Check for mod updates** and install it there.
+5. Check your characters, then turn on **Hold updates until my mods support them**.
+
+Already on v0.5.7 with Altonis set aside? It shows as waiting. It goes back in the next time you press **PLAY**, or right away with **Check for mod updates**. If the version that was set aside is older than 6.3.7, back up your world first. We only tested the move from 6.3.7.
+
+Never copy an older server over a newer world.
 
 [Field guides](https://35millinteractive.github.io/ffxi-altonis-mod/) · [Moogli’s shop](https://35millinteractive.github.io/ffxi-altonis-mod/SHOP-75.html) · [Time Mage](https://35millinteractive.github.io/ffxi-altonis-mod/TIME-MAGE-75.html) · [World Gear](https://35millinteractive.github.io/ffxi-altonis-mod/world/index.html)
 
@@ -17,36 +42,52 @@ From Wings Opening onward, all 14 merit weapon skills require 300 skill. At leve
 
 Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manual backups for this world. Review the exact list before deleting any archives. Recovery, migration and restore backups stay protected.
 
-> **Migrating from Forever v0.4.29?** Use standalone Guardian 5.4.4. It logs map validation details and warns if the map exits abnormally after a verified startup. Back up your world, close Forever and its servers, then choose a new, empty destination for the v0.4.28 copy. Keep your original world. Altonis 6.3.7 also includes Guardian 5.4.4.
-
 ## Install from Forever's Mods page
 
-**Already running Forever v0.4.28?** Back up your world, log out and stop the servers. If Guardian installed your world, keep the original pre-Altonis backup in its default location.
+**Already running Forever v0.5.7?** Back up your world, log out and stop the servers.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.3.7**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.4.0**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.3.7.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.3.7/altonis-6.3.7.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.4.0.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.4.0/altonis-6.4.0.zip). Leave it zipped.
 
 ## New Windows installation
 
-Use both Windows ZIPs from one row. Both provide the same v0.4.28 files. The Altonis copies are hosted with Hurami’s permission. For Linux builds and the complete official release, see Hurami’s links.
+Download both Windows ZIPs from one row. Both rows are the same v0.5.7 files. The Altonis copies are hosted with Hurami’s permission. For Linux and macOS builds and the complete official release, see Hurami’s links.
 
-| Forever v0.4.28 | Launcher kit | Server |
+| Forever v0.5.7 | Launcher kit | Server |
 | --- | --- | --- |
-| Official release by Hurami | [Official kit](https://github.com/Hurami89/xi-forever-offline/releases/tag/v0.4.28) | [Official server](https://github.com/Hurami89/xi-forever-offline-server/releases/tag/v0.4.28) |
-| Altonis Windows mirror | [Mirrored kit](https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.28) | [Mirrored server](https://github.com/35MillInteractive/xi-forever-offline-server/releases/tag/v0.4.28) |
+| Altonis Windows mirror | [Mirrored kit](https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.5.7) | [Mirrored server](https://github.com/35MillInteractive/xi-forever-offline-server/releases/tag/v0.5.7) |
+| Official release by Hurami | [Official kit](https://github.com/Hurami89/xi-forever-offline/releases/tag/v0.5.7) | [Official server](https://github.com/Hurami89/xi-forever-offline-server/releases/tag/v0.5.7) |
 
-1. Choose the files ending in `-v0.4.28-win64.zip`. Forever’s standalone Setup downloads the newest kit, which may be newer than the version supported here.
-2. Extract the launcher kit into a new folder. In **XI Forever Offline**, create a **server** folder. Extract the server ZIP and copy the **contents** of `xi-forever-offline-server-v0.4.28` into that folder. Check that `server/xi_map.exe` and `server/sql/` are directly inside the installation.
-3. Run `launcher.bat`. Complete first setup with the English client. Install **XIPivot** from **Options → Get More** if needed. Use **Play** once so Forever prepares its client files. Decline updates beyond v0.4.28.
+1. Choose the files ending in `-v0.5.7-win64.zip`. Forever’s standalone Setup downloads the newest kit, which may be newer than the version supported here.
+2. Extract the launcher kit into a new folder. In **XI Forever Offline**, create a **server** folder. Extract the server ZIP and copy the **contents** of `xi-forever-offline-server-v0.5.7` into that folder. Check that `server/xi_map.exe` and `server/sql/` are directly inside the installation.
+3. Run `launcher.bat`. Complete first setup with the English client. Install **XIPivot** from **Options → Get More** if needed. Use **Play** once so Forever prepares its client files. Decline updates beyond v0.5.7.
 4. Log out and stop the servers. Follow [Install from Forever's Mods page](#install-from-forevers-mods-page).
+
+<details>
+<summary>Forever v0.4.28 downloads (only for a world that has to reach 6.3.7 first, or that stays on v0.4.28)</summary>
+
+[Launcher kit v0.4.28](https://github.com/35MillInteractive/xi-forever-offline/releases/tag/v0.4.28) · [Server v0.4.28](https://github.com/35MillInteractive/xi-forever-offline-server/releases/tag/v0.4.28) · [Altonis 6.3.7](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.3.7) · [Guardian Setup 5.4.4 for v0.4.28](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4)
+
+</details>
 
 ## Guardian updates
 
-Guardian 5.4.4 comes with the mod. Guardian includes a **Copy** button for the repository name. For an existing standalone copy, choose **Settings → Check for updates → Install and restart** or use [Windows Setup](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4). A Guardian update alone does not update Altonis in the launcher. [Update and recovery instructions](updates/README.md)
+Guardian comes with the mod and updates with it. Open it from the mod’s tool button. The separate [Guardian Setup 5.4.4](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) is for Forever v0.4.28 worlds. [Update and recovery instructions](updates/README.md)
+
+## What’s new in 6.4.0
+
+- **Forever v0.5.7.** The whole kingdom moves to the new Forever, with your characters, gear, squad and story progress.
+- **Smarter squad.** Mages react faster to extra monsters and put adds to sleep, including adds on the squad’s tank. If you are the tank, what you hold is left alone. With the built-in tactics, mages set some MP aside for sleeps and pick a smaller nuke when MP runs low.
+- The squad no longer waits when another monster joins right after a kill. The tank saves Provoke and Flash for monsters it does not already hold. Melee mates no longer get stuck at the cabin door on the ferry.
+- **More gear for five jobs.** Dancer, Scholar, Geomancer, Rune Fencer and Time Mage can wear more of the existing gear. Only job access changed.
+- Battery Charge and Occultation can be cast on yourself again. The same targeting fix covers Animating Wail, Regeneration, Fantod and Barrier Tusk.
+- Time Mage Regain and Haste have a shorter casting effect. Casting time is the same.
+
+[Release notes and good to know](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.4.0)
 
 ## What’s new in 6.3.7
 
@@ -137,8 +178,8 @@ The Mods page accepts verified Guardian worlds on 6.0.0, 6.0.1 and 6.1.0. Keep t
 
 - Use `!altonis stage` to see where your world stands. Use `!world` to check a character's milestones. Once eligible, use `!altonis stage next` or queue the next stage in Guardian. Everyone in this world shares the change. Exit the game, stop the servers and press PLAY. The installer checks your save before progressing.
 - To move back, use the World tab in Guardian. Read the rollback warning and confirm the stage. Rolling back can require earning story milestones again.
-- If you turn Altonis off or choose **Update anyway** for an unsupported Forever version, the launcher removes the mod from the world. Altonis items and Time Mage job selections go into storage. Characters aboard the Celcius or in Port Altonis return to Selbina. Time Mages switch to their last available job or their highest unlocked job. Story progress, levels and experience remain saved.
-- When you enable a compatible version again, the stored equipment and job selections return. If a stored inventory slot has been filled, move the new item and retry. Use Forever's Restore for a full return to a saved backup.
+- If you turn Altonis off or choose **Update anyway** for an unsupported Forever version, the launcher takes the mod out of the world. Altonis items and Time Mage job selections go into storage. Characters aboard the Celcius or in Port Altonis return to Selbina. Time Mages switch to their last available job or their highest unlocked job. Story progress, levels and experience remain saved.
+- When you enable a compatible version again, the stored equipment and job selections return. If a stored inventory slot has been filled, move the new item and retry. When Forever asks **Restore your world too?**, choose **No** to keep your current progress. **Yes** puts your whole world back to an older backup.
 
 ## Unlock Time Mage
 
