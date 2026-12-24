@@ -1,6 +1,6 @@
 # Kingdom of Altonis
 
-**Altonis 6.4.0 · XI: Forever Offline v0.5.7 · Windows x64, English client**
+**Altonis 6.4.1 · XI: Forever Offline v0.5.7 · Windows x64, English client**
 
 [Which version do I need?](#which-version-do-i-need) · [New installation](#new-windows-installation) · [Update from v0.4.28](#update-from-forever-v0428) · [Install from Forever’s Mods page](#install-from-forevers-mods-page) · [Unlock Time Mage](#unlock-time-mage)
 
@@ -13,24 +13,26 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 
 ## Which version do I need?
 
-**Almost everyone wants Altonis 6.4.0 with Forever v0.5.7.** That is where Altonis is staying for a while, and all new work goes there.
+**Almost everyone wants Altonis 6.4.1 with Forever v0.5.7.** That is where Altonis is staying for a while, and all new work goes there.
 
 | You are… | Use |
 | --- | --- |
-| New to Altonis or starting a new world | ✅ **Altonis 6.4.0 + Forever v0.5.7**. [New installation](#new-windows-installation) |
-| On Altonis 6.3.7 and Forever v0.4.28 | ✅ Move up to **6.4.0 + v0.5.7**. [Update steps](#update-from-forever-v0428) |
+| New to Altonis or starting a new world | ✅ **Altonis 6.4.1 + Forever v0.5.7**. [New installation](#new-windows-installation) |
+| On Altonis 6.3.7 and Forever v0.4.28 | ✅ Move up to **6.4.1 + v0.5.7**. [Update steps](#update-from-forever-v0428) |
 | On an Altonis older than 6.3.7 | 🪜 Update to **6.3.7** first, then move up. [Update steps](#update-from-forever-v0428) |
 | Staying on Forever v0.4.28 on purpose | Altonis **6.3.7**, the last version for v0.4.28 |
 
-**Why 6.3.7 is a stepping stone:** Forever v0.5.7 changed a lot under the hood. 6.3.7 is the version 6.4.0 knows how to carry over, and the only move we tested.
+**Why 6.3.7 is a stepping stone:** Forever v0.5.7 changed a lot under the hood. 6.3.7 is the version 6.4.1 knows how to carry over, and the only move we tested.
 
 ## Update from Forever v0.4.28
 
 1. Log out, stop the servers and make a full backup of your world.
 2. **While you are still on v0.4.28**, open **Options → Mods → Check for mod updates** and update Altonis to **6.3.7**. Already on 6.3.7? Skip this step.
 3. Check the version Forever offers. If it is **v0.5.7**, update. If it is **newer than v0.5.7**, choose **No**, stay on v0.4.28 with 6.3.7 and ask us in Discord first. If Forever asks to set Altonis aside while it updates, that is expected.
-4. Press **PLAY**. Forever puts in **Altonis 6.4.0**. If it doesn't, open **Options → Mods → Check for mod updates** and install it there.
+4. Press **PLAY**. Forever puts in **Altonis 6.4.1**. If it doesn't, open **Options → Mods → Check for mod updates** and install it there. **List looks the same?** Click **Refresh** at the bottom of the Mods page. It doesn't always update by itself.
 5. Check your characters, then turn on **Hold updates until my mods support them**.
+
+Did 6.4.0 fail to install? Press **PLAY** and 6.4.1 goes in. Your characters are kept.
 
 Already on v0.5.7 with Altonis set aside? It shows as waiting. It goes back in the next time you press **PLAY**, or right away with **Check for mod updates**. If the version that was set aside is older than 6.3.7, back up your world first. We only tested the move from 6.3.7.
 
@@ -47,11 +49,11 @@ Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manua
 **Already running Forever v0.5.7?** Back up your world, log out and stop the servers.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.4.0**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.4.1**. If the list looks the same, click **Refresh**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.4.0.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.4.0/altonis-6.4.0.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.4.1.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.4.1/altonis-6.4.1.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -78,7 +80,11 @@ Download both Windows ZIPs from one row. Both rows are the same v0.5.7 files. Th
 
 Guardian comes with the mod and updates with it. Open it from the mod’s tool button. The separate [Guardian Setup 5.4.4](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) is for Forever v0.4.28 worlds. [Update and recovery instructions](updates/README.md)
 
-## What’s new in 6.4.0
+## What’s new in 6.4.1
+
+**Fixed the update from 6.3.7.** Forever changes some of its own files each time you press PLAY, and 6.4.0 could refuse to install because of that. 6.4.1 keeps your rates and launcher options and goes in. If 6.4.0 did not go in for you, press **PLAY** again.
+
+### From 6.4.0
 
 - **Forever v0.5.7.** The whole kingdom moves to the new Forever, with your characters, gear, squad and story progress.
 - **Smarter squad.** Mages react faster to extra monsters and put adds to sleep, including adds on the squad’s tank. If you are the tank, what you hold is left alone. With the built-in tactics, mages set some MP aside for sleeps and pick a smaller nuke when MP runs low.
@@ -87,7 +93,7 @@ Guardian comes with the mod and updates with it. Open it from the mod’s tool b
 - Battery Charge and Occultation can be cast on yourself again. The same targeting fix covers Animating Wail, Regeneration, Fantod and Barrier Tusk.
 - Time Mage Regain and Haste have a shorter casting effect. Casting time is the same.
 
-[Release notes and good to know](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.4.0)
+[Release notes and good to know](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.4.1)
 
 ## What’s new in 6.3.7
 
