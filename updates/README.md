@@ -1,6 +1,8 @@
 # Guardian updates
 
-**Altonis 6.4.1 is for XI: Forever Offline v0.5.7 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update from v0.4.28](../README.md#update-from-forever-v0428)
+This hotfix adds the server support for the upcoming Signal Pearl Bar public beta. The bar is a separate mod. Players using Altonis on its own can keep playing as usual.
+
+**Altonis 6.4.2 is for XI: Forever Offline v0.5.7 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update from v0.4.28](../README.md#update-from-forever-v0428)
 
 **Stay on Forever v0.5.7 until Altonis supports a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
 
@@ -9,9 +11,9 @@
 
 ## Update an existing world
 
-**On Forever v0.5.7:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.4.1**. If the list looks the same, click **Refresh**. Check your characters and World State.
+**On Forever v0.5.7:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.4.2**. If the list looks the same, click **Refresh**. Check your characters and World State.
 
-**On Forever v0.4.28:** update Altonis to **6.3.7** first, then let Forever update to v0.5.7, then press PLAY to get 6.4.1. [Full steps](../README.md#update-from-forever-v0428)
+**On Forever v0.4.28:** update Altonis to **6.3.7** first, then let Forever update to v0.5.7, then press PLAY to get 6.4.2. [Full steps](../README.md#update-from-forever-v0428)
 
 **A world that only Guardian installed (6.0.0, 6.0.1 or 6.1.0):** keep the original pre-patch backup in its default location. The 6.3.7 installer checks it. Bring the world into the launcher with 6.3.7 on Forever v0.4.28 before you update Forever.
 
