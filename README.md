@@ -1,6 +1,6 @@
 # Kingdom of Altonis
 
-**Altonis 6.5.0 · XI: Forever Offline v0.5.9 · Windows x64, English client**
+**Altonis 6.5.1 · XI: Forever Offline v0.5.9 · Windows x64, English client**
 
 **The Tougher enemies setting starts ON.** In Guardian, open the Altonis patch page and use **Tougher enemies** under World rules. Save your choice and press **PLAY** in Forever. You can change equipment bonuses separately.
 
@@ -19,12 +19,12 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 
 ## Which version do I need?
 
-**Almost everyone wants Altonis 6.5.0 with Forever v0.5.9.** That is where Altonis is staying for a while.
+**Almost everyone wants Altonis 6.5.1 with Forever v0.5.9.** That is where Altonis is staying for a while.
 
 | You are… | Use |
 | --- | --- |
-| New to Altonis or starting a new world | ✅ **Altonis 6.5.0 + Forever v0.5.9**. [New installation](#new-windows-installation) |
-| On Altonis 6.4.x and Forever v0.5.7 | ✅ Move up to **6.5.0 + v0.5.9**. [Update steps](#update-from-forever-v057) |
+| New to Altonis or starting a new world | ✅ **Altonis 6.5.1 + Forever v0.5.9**. [New installation](#new-windows-installation) |
+| On Altonis 6.4.x and Forever v0.5.7 | ✅ Move up to **6.5.1 + v0.5.9**. [Update steps](#update-from-forever-v057) |
 | Staying on Forever v0.5.7 for now | Altonis **6.4.3**, the last version for v0.5.7 |
 | On Altonis 6.3.7 and Forever v0.4.28 | 🪜 Stay there for now and ask us before you change anything. [Still on v0.4.28?](#update-from-forever-v0428) |
 | On an Altonis older than 6.3.7 | 🪜 Update Altonis to **6.3.7** first, then ask us |
@@ -34,19 +34,19 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 1. Log out, close the game, stop the servers and make a full backup of your world. Close Guardian too: right-click its tray icon and exit.
 2. In **Options → Mods** choose **Check for mod updates**. List looks the same? Click **Refresh** at the bottom.
 3. Check the version Forever offers. If it is **v0.5.9**, update. If it is **newer than v0.5.9**, choose **No** and ask us in Discord first.
-4. Press **PLAY**. Forever puts in **Altonis 6.5.0** and the matching versions of your other mods. The first start can take a few minutes. If Altonis doesn't go in, open **Options → Mods → Check for mod updates** and install it there.
+4. Press **PLAY**. Forever puts in **Altonis 6.5.1** and the matching versions of your other mods. The first start can take a few minutes. If Altonis doesn't go in, open **Options → Mods → Check for mod updates** and install it there.
 5. Open Guardian from the mod’s tool button on the Mods page, not from an old shortcut. Check your characters, squad, gear and World State, then keep your backup for a while.
 
 **Forever says the update is held?** One of your mods has no version for v0.5.9 yet. The message names it. Update that mod, or turn it off, then try again.
 
-**Already on v0.5.9 without Altonis?** Install 6.5.0 on the Mods page before you enter a character.
+**Already on v0.5.9 without Altonis?** Install 6.5.1 on the Mods page before you enter a character.
 
 ## Update from Forever v0.4.28
 
 **Stay on v0.4.28 with Altonis 6.3.7 for now.** Make a full backup and ask us in **#altonis-mod-bug-reports** before you change versions. Forever’s update button now goes straight to v0.5.9, and we want to help you through that jump.
 
 - **Older than 6.3.7?** While you are still on v0.4.28, open **Options → Mods → Check for mod updates** and update Altonis to **6.3.7**.
-- **Already went to v0.5.9?** Install **6.5.0** on the Mods page before you enter a character. If you already played, keep your backups from before the update and don’t collect or move old parcels until you’ve asked us. Altonis leaves parcels alone when it can’t be sure what they are, and tells you.
+- **Already went to v0.5.9?** Install **6.5.1** on the Mods page before you enter a character. If you already played, keep your backups from before the update and don’t collect or move old parcels until you’ve asked us. Altonis leaves parcels alone when it can’t be sure what they are, and tells you.
 
 Never copy an older server over a newer world.
 
@@ -61,11 +61,11 @@ Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manua
 **Already running Forever v0.5.9?** Back up your world, log out and stop the servers.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.5.0**. If the list looks the same, click **Refresh**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.5.1**. If the list looks the same, click **Refresh**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.5.0.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.5.0/altonis-6.5.0.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.5.1.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.5.1/altonis-6.5.1.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -94,7 +94,7 @@ Download both Windows ZIPs from one row. Both rows are the same v0.5.9 files. Th
 
 Guardian comes with the mod. Open it from the mod’s tool button. Since 5.5.0 it can also check for its own updates under **Settings**, and repair its desktop shortcut. The separate [Guardian Setup 5.4.4](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) is for Forever v0.4.28 worlds. [Update and recovery instructions](updates/README.md)
 
-## What’s new in 6.5.0
+## What’s new in 6.5.1
 
 - **Forever v0.5.9.** The whole kingdom moves along, with your characters, squad, gear and story progress.
 - **Adoulin is full of life.** Its normal monsters are there from the moment Adoulin opens. Apex monsters stay in the Adoulin areas they come from.
@@ -104,7 +104,7 @@ Guardian comes with the mod. Open it from the mod’s tool button. Since 5.5.0 i
 - **Merits grow with your world.** HP and MP merits go from 10 at Base to 30, 60, 90, 120 and 150 in Reisenjima. Stats go from 10 to 30. One merit never costs more than 10 points.
 - **Guardian 5.5.0** can check for its own updates and repair its desktop shortcut.
 
-[6.5.0 release notes](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.5.0)
+[6.5.1 release notes](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.5.1)
 
 ## What’s new in 6.4.3
 

@@ -6,7 +6,7 @@ The HP multipliers for ordinary and notorious monsters are **1.30×** at Base, *
 
 Trade exactly **500,000 gil** to the goblin for a Timeless Hourglass. Mog Tent and Signal Pearl Bar are separate mods.
 
-**Altonis 6.5.0 is for XI: Forever Offline v0.5.9 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update from v0.5.7](../README.md#update-from-forever-v057)
+**Altonis 6.5.1 is for XI: Forever Offline v0.5.9 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update from v0.5.7](../README.md#update-from-forever-v057)
 
 **Stay on Forever v0.5.9 until Altonis supports a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
 
@@ -15,9 +15,9 @@ Trade exactly **500,000 gil** to the goblin for a Timeless Hourglass. Mog Tent a
 
 ## Update an existing world
 
-**On Forever v0.5.9:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.5.0**. If the list looks the same, click **Refresh**. Check your characters and World State.
+**On Forever v0.5.9:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.5.1**. If the list looks the same, click **Refresh**. Check your characters and World State.
 
-**On Forever v0.5.7:** make a backup, let Forever update to v0.5.9, then press PLAY to get 6.5.0. [Full steps](../README.md#update-from-forever-v057)
+**On Forever v0.5.7:** make a backup, let Forever update to v0.5.9, then press PLAY to get 6.5.1. [Full steps](../README.md#update-from-forever-v057)
 
 **On Forever v0.4.28:** stay there with Altonis **6.3.7** and ask us before you change versions. [Why](../README.md#update-from-forever-v0428)
 
