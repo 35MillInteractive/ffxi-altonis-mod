@@ -4,20 +4,22 @@
 
 The HP multipliers for ordinary and notorious monsters are **1.30×** at Base, **1.45×** at Wings opening, **1.60×** at Wings finale, **1.75×** at Adoulin opening, **1.90×** at Adoulin finale and **2.00×** at Reisenjima. They multiply your launcher setting, up to **2.00×** total. Switching the rule off uses your launcher setting.
 
-Trade exactly **500,000 gil** to the goblin for a Timeless Hourglass. Mog Tent stays a separate mod for now.
+Trade exactly **500,000 gil** to the goblin for a Timeless Hourglass. Mog Tent and Signal Pearl Bar are separate mods.
 
-**Altonis 6.4.3 is for XI: Forever Offline v0.5.7 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update from v0.4.28](../README.md#update-from-forever-v0428)
+**Altonis 6.5.0 is for XI: Forever Offline v0.5.9 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update from v0.5.7](../README.md#update-from-forever-v057)
 
-**Stay on Forever v0.5.7 until Altonis supports a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
+**Stay on Forever v0.5.9 until Altonis supports a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
 
 > [!WARNING]
 > Playing with mods permanently removes the shield badge from Hardcore and Randomized characters. Their rules and titles stay in place. Never downgrade a world in place.
 
 ## Update an existing world
 
-**On Forever v0.5.7:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.4.3**. If the list looks the same, click **Refresh**. Check your characters and World State.
+**On Forever v0.5.9:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.5.0**. If the list looks the same, click **Refresh**. Check your characters and World State.
 
-**On Forever v0.4.28:** update Altonis to **6.3.7** first, then let Forever update to v0.5.7, then press PLAY to get 6.4.3. [Full steps](../README.md#update-from-forever-v0428)
+**On Forever v0.5.7:** make a backup, let Forever update to v0.5.9, then press PLAY to get 6.5.0. [Full steps](../README.md#update-from-forever-v057)
+
+**On Forever v0.4.28:** stay there with Altonis **6.3.7** and ask us before you change versions. [Why](../README.md#update-from-forever-v0428)
 
 **A world that only Guardian installed (6.0.0, 6.0.1 or 6.1.0):** keep the original pre-patch backup in its default location. The 6.3.7 installer checks it. Bring the world into the launcher with 6.3.7 on Forever v0.4.28 before you update Forever.
 
@@ -34,6 +36,10 @@ Keep the hold on until the newer Forever version has a compatible Altonis releas
 - **Status icons**. Altonis preserves compatible HD and XIView icons. If the installer stops, include the resource names and hashes in your report. Remove private paths first.
 - **Remove the mod**. Turn Altonis off in Forever. Uninstalling the standalone Guardian app is a separate action under **Settings → Uninstall Guardian**.
 - **Restore a world**. Verify the recovery date before using Forever’s Restore. You can lose progress made after that date.
+
+## Guardian’s own updates
+
+Since 5.5.0, **Settings** in Guardian can check for a newer Guardian made for your Altonis version, and repair missing or changed Guardian files. It never changes your world. Finish any running operation first, then exit Guardian from the tray and reopen it on the Mods page.
 
 ## Verify the download
 
