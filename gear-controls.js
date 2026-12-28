@@ -1,7 +1,7 @@
 (() => {
   document.getElementById('gear-browser').innerHTML = `<section class="panel tools" aria-label="Find equipment" id="filters">
 <div class="inputs">
-<label>Main job<select id="job"><option value="">All 22 jobs</option></select></label>
+<label>Main job<select id="job"><option value="">All jobs</option></select></label>
 <label class="search">Search equipment<input type="search" id="query" placeholder="Item, stat, enemy or zone" autocomplete="off"></label>
 <label>Equipment type<select id="slot"><option value="">All equipment</option></select></label>
 <label>Source<select id="source"><option value="">Any source</option><option value="known">Known leads</option><option value="shop">Shops</option><option value="moogli">Moogli</option><option value="drop">Monster drops</option><option value="nm">Notorious monsters</option><option value="craft">Crafting</option><option value="ah">Auction listings</option><option value="other">Other leads</option><option value="unknown">Unconfirmed</option></select></label>

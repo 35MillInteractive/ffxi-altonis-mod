@@ -11,14 +11,14 @@ const h=(title,note='')=>'<div class="head"><div><h2>'+title+'</h2>'+(note?'<p>'
 const figure=(file,caption)=>'<figure><button type="button" data-plate="'+file+'" aria-label="Enlarge '+escape(caption)+'"><img loading="lazy" src="tim-'+file+'.png" alt="'+escape(caption)+'"></button><figcaption>'+caption+'<span aria-hidden="true">⤢</span></figcaption></figure>';
 const step=(num,title,note)=>'<div class="chapter"><div class="num">'+num+'</div><div><h3>'+title+'</h3><p>'+note+'</p></div></div>';
 const feature=(tag,title,body,link,cta)=>'<article class="card"><div class="cap">'+tag+'</div><h3>'+title+'</h3><p>'+body+'</p><a href="#'+link+'">'+cta+' →</a></article>';
-const caption={clockwarden:'Clockwarden’s attire · Artifact concept',hourkeeper:'Hourkeeper’s attire · Relic concept',meridian:'Above the harbor · Marksmanship concept',flux:'Time Flux · The thirty-second window',af:'Clockwarden · Eight model previews',relic:'Hourkeeper · Eight model previews'};
+const caption={clockwarden:'Clockwarden’s attire · Artifact armor',hourkeeper:'Hourkeeper’s attire · Relic armor',meridian:'Above the harbor · Marksmanship concept',flux:'Time Flux · The thirty-second window',af:'Clockwarden · Eight model previews',relic:'Hourkeeper · Eight model previews'};
 const picture=key=>figure(key,caption[key]);
 function overview(){
  return h('Your first hour as a Time Mage','Your starting kit gives you a dagger and ammunition. Buy a scroll before you head out. Regain builds TP, while Regen restores HP.')+
  '<div class="trio">'+
  feature('01   /   Selbina','The Stopped Clock','Bring a Boarding Permit and 200 gil for two tickets. The quest has no job level requirement.','quests','Follow the crossing')+
  feature('02   /   First spells','Learn the rhythm','Start with Regen and Demi I. Learn Slow at 4, Bind at 6 and Regain I at 12.','spells','See prices and sources')+
- feature('03   /   The plaza','Keep your first dagger','The Secondhand Dirk grants Dual Wield in your main hand. Trade it to Clockmaker Mog for your next dagger.','upgrades','Plan your trades')+
+ feature('03   /   The plaza','Start with the Dirk','The Secondhand Dirk grants Dual Wield in your main hand. Clockmaker Mog gives you work orders for better daggers and guns.','upgrades','See the work orders')+
  '</div><div class="split gap">'+picture('meridian')+'<div class="card"><div class="cap">Playing the job</div>'+
  step('I','Set a checkpoint','At level 30, use Rewind before a dangerous move. Use it on the same ally within a minute to recover their saved state, even after a knockout.')+
  step('II','Build Time Magic','Cast your native spells to train their usual school and Time Magic together. Higher skill improves magic accuracy and Regain. <a href="#skills">Check skill caps →</a>')+
@@ -36,21 +36,26 @@ function quests(){
  '</section><aside>'+picture('flux')+'<div class="card gap"><div class="cap">Unlock fanfare</div><h3>Twelve bells, right on time</h3><audio controls preload="none" src="tim-unlock.wav"></audio><p>The fanfare plays once with the Ferryman’s welcome. In game, use <b>/altonisfx on</b> to enable celebration sounds or <b>/altonisfx mute</b> to silence them.</p></div></aside></div>'+
  '<h2 class="space">Where to buy scrolls and gear</h2><div class="duo">'+
  feature('Lv. 1–50','Moogle Cadets','Check the gates in Windurst Woods, Bastok Markets and Southern San d’Oria, the Upper Jeuno entrance in Ru’Lude Gardens or the Mog House exit in Aht Urhgan Whitegate. No plaza win needed.','spells','Browse all 31 scrolls')+
- feature('Port Altonis   /   Lv. 30 trial','Time Mage Mog','Complete <b>Light on the Breakwater</b> and visit the Harbormaster in the Harbor Office. Take your permit and a level 30 or higher main job to the plaza. Clear any existing level restriction. The trial caps participants at 30 for up to ten minutes. Defeat the Lost Timekeeper to open all 58 shop listings.','gear','See the equipment')+
+ feature('Port Altonis   /   Lv. 30 trial','Time Mage Mog','Complete <b>Light on the Breakwater</b> and visit the Harbormaster in the Harbor Office. Take your permit and a level 30 or higher main job to the plaza. Clear any existing level restriction. The trial caps participants at 30 for up to ten minutes. Defeat the Lost Timekeeper to open all 56 shop listings.','gear','See the equipment')+
  '</div><section class="card gap"><h3>Watch the snapshot</h3><p>When the Lost Timekeeper announces a snapshot, count twenty seconds. Once that time passes, it can Rewind at half HP or below. Keep a burst of damage ready. The duel unlocks the shop even if you won on a different job.</p><a href="MOOGLI-75.html#alt-quest">Read the harbor quest guide →</a></section>';
 }
 function upgrades(){
- const rows=[22312,22320,22321,22322].map(id=>data.gear.find(r=>r.id===id));
- const needs=['Finish The Stopped Clock at the Ferryman.','Secondhand Dirk + Mythril Ingot + Brass Sheet','Minute Hand + Darksteel Ingot + Gold Ingot','Hour Hand + Orichalcum Ingot + 120 Kingdom Bounty'];
- return h('From Secondhand Dirk to Aeon Hand','Take the exact items below to Clockmaker Mog in Port Altonis. Each upgrade consumes the previous dagger. The levels below govern equipping the result. You can trade on any job at any level.')+
- '<div class="duo">'+rows.map((r,i)=>'<article class="card"><div class="cap">Step '+(i+1)+' &nbsp; / &nbsp; Lv. '+r.level+'</div><div class="row">'+icon(r)+'<h3>'+r.name+'</h3></div><p><strong>'+needs[i]+'</strong></p><p>'+r.meta+' · '+r.stats.join(' · ')+'</p><p>'+r.text+'</p></article>').join('')+
- '</div><div class="trio gap">'+
- feature('Trading','Keep one slot free','The Mog hands over the new dagger before taking your trade. Leave a free inventory slot and check that you don’t already own the result.','gear','Compare daggers')+
- feature('At sea','Earn 120 bounty points','Moogli in the starboard cabin keeps your tally. A defeated raider earns 2 points and a notorious monster earns 10. The final upgrade spends 120.','quests','Find the ferry')+
- feature('Recovery','Lost the Dirk?','If you hold none of these four daggers, talking to Clockmaker Mog with at least 1,000 gil and a free slot buys a replacement.','weaponskills','Read about Time Vortex')+
- '</div><h2 class="space">Marksmanship and armor</h2><div class="duo">'+
- feature('Lv. 20 / 40 / 60 / 75','A separate purchase at each tier','Buy Epoch Carbine, Stillpoint, Meridian and finally Epoch’s End. You keep your previous weapon. Epoch’s End unlocks Final Hour.','gear','Find prices')+
- feature('Lv. 52–60 / 71–75','Clockwarden and Hourkeeper','Time Mage Mog sells the Artifact and Relic pieces individually after you win the plaza trial. No Artifact trade is required for Relic gear.','art','View the armor')+'</div>';
+ const order=r=>'<article class="card"><div class="cap">Lv. '+r.level+'</div><div class="row">'+icon(r)+'<h3>'+r.name+'</h3></div><p><strong>'+r.source+'</strong></p><p>'+r.meta+' · '+r.stats.join(' · ')+'</p><p>'+r.text+'</p></article>';
+ const rows=(group,test)=>'<div class="duo">'+data.gear.filter(r=>r.group===group&&test(r)).map(order).join('')+'</div>';
+ const early=r=>r.id<22323, eternal=r=>r.id>22322&&!r.name.endsWith('+1'), best=r=>r.name.endsWith('+1');
+ return h('Your weapons are earned','Clockmaker Mog in Port Altonis gives you one work order at a time. Finish the task as a Time Mage, then trade the exact items. Your progress is saved.')+
+ '<div class="trio">'+
+ feature('The ledger','Nothing is lost for good','The Mog writes down every weapon you earn. He replaces lost weapons free unless you already earned the upgrade that consumed them. You always need one free bag slot.','gear','Compare weapons')+
+ feature('Fair fights','What counts','Enemies must be strong enough to give experience. Echoes and support spells count during a battle. Notorious monsters count when your group defeats them in the same area as you.','quests','Find the ferry')+
+ feature('Older characters','Already have some?','Weapons you own are in the ledger from your first login, and so are the ones before them.','weaponskills','Read about Time Vortex')+
+ '</div><h2 class="space">Daggers</h2>'+rows('Daggers',early)+
+ '<h2 class="space">Guns</h2>'+rows('Marksmanship',early)+
+ '<h2 class="space">Level 75 versions</h2>'+rows('Daggers',eternal)+'<div class="gap"></div>'+rows('Marksmanship',eternal)+
+ '<section class="card gap"><h3>Watch the mark</h3><p>Each crown fight gives you three seconds to react. When The Thirteenth Hour uses Stolen Moment, stop hitting it. The marked ally takes your damage for eight seconds unless they get more than 20 yalms away. Delay Rewind and stun Time Vortex. Silence blocks the extra spell hits.</p><p>Against Time Mage Mog, interrupt Long Stop with Delay or Stun. Erase Bind quickly. Final Hour favors bound targets. Dispel Regen and keep Slow up.</p></section>'+
+ '<h2 class="space">The +1 weapons</h2>'+rows('Daggers',best)+'<div class="gap"></div>'+rows('Marksmanship',best)+
+ '<h2 class="space">Points and armor</h2><div class="duo">'+
+ feature('Bounty and Moogle Points','Where they come from','Your Quartermaster in the starboard cabin keeps your bounty tally at sea: 2 points for a raider, 10 for a notorious monster. Each crown costs 200 bounty. Eternals cost 30 Moogle Points, their +1 costs 60 and each crown +1 costs 100. You earn Moogle Points in rematches with Moogles you have beaten.','quests','Find the ferry')+
+ feature('Lv. 52–60 / 71–75','Clockwarden and Hourkeeper','Speak with the Ferryman in Port Altonis at level 50 for The Clockwarden. Lost earned Artifact pieces are replaced free. Hourkeeper pieces drop in Dynamis. See Gear for locations.','art','View the armor')+'</div>';
 }
 function skills(){
  let rows=data.skills.slice().sort((a,b)=>a.group.localeCompare(b.group)||a.name.localeCompare(b.name));

@@ -14,7 +14,9 @@ const reference=window.altonisGearReference;
 const useVanilla=window.altonisVanillaEquipment===true;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFKD').replace(/['’.\u0300-\u036f]/g,'').replace(/[-_/]/g,' ').replace(/\s+/g,' ').trim();
-const jobNames=mask=>jobs.filter((j,i)=>mask&(1<<i)).map(j=>j[0]);
+// Time Mage's place in the job mask is not next to the other 22.
+const jobBit=i=>1<<(jobs[i][2]??i);
+const jobNames=mask=>jobs.filter((j,i)=>mask&jobBit(i)).map(j=>j[0]);
 const jobList=x=>jobNames(x.j);
 const fmt=n=>n.toLocaleString('en-US');
 const slotNames={1:'Main',2:'Sub',3:'Main/Sub',4:'Ranged',8:'Ammo',16:'Head',32:'Body',64:'Hands',128:'Legs',256:'Feet',512:'Neck',1024:'Waist',6144:'Ear',24576:'Ring',32768:'Back'};
@@ -48,6 +50,7 @@ for(const x of items){
  if(x.route)x.from.push('reward');
  if(a.ah)x.from.push('ah');
  x.from.push(x.from.length?'known':'unknown');
+ if((x.j&4194303)===4194303)x.j|=1<<23;
  x.jobs=jobList(x);
  x.search=norm([x.i,x.n,x.db,x.slot,x.s,x.g,x.p,x.t,x.b,x.route,x.originalLevel,x.packName,x.pathName,x.rare?'rare':'',x.ex?'ex':'',x.q===3?'signature':'',...x.from,...a.shop,...a.drop,...a.craft,...a.other,...x.stockLeads].join(' '));
 }
@@ -115,7 +118,7 @@ function resultSet(f){
  const id=/^#?(\d{4,})$/.exec(query)?.[1];
  // An explicit HQ name should not match the normal item just because it has a +1 stat.
  const exact=/\+\d+$/.test(query)&&items.some(x=>norm(x.n)===query);
- return items.filter(x=>matchesTier(x,f.tier)&&x.l>=f.lo&&x.l<=f.hi&&(!f.job||(x.j&(1<<(Number(f.job)-1))))&&
+ return items.filter(x=>matchesTier(x,f.tier)&&x.l>=f.lo&&x.l<=f.hi&&(!f.job||(x.j&jobBit(Number(f.job)-1)))&&
   (!id||x.i===+id)&&(!f.content||x.content===f.content)&&
   (!exact||norm(x.n)===query)&&
   (!f.slot||f.slot===x.g||f.slot===x.s)&&(!f.source||x.from.includes(f.source))&&(!f.race||!x.r)&&(!f.rare||x.rare)&&(!f.ex||x.ex)&&
@@ -172,7 +175,7 @@ function filter(){
 }
 function game(x){
  const flags=[x.rare?'Rare':'',x.ex?'Ex':''].filter(Boolean).join('  ');
- const jobsLine=x.jobs.length===22?'All Jobs':x.jobs.map(esc).join('/<wbr>');
+ const jobsLine=x.jobs.length===jobs.length?'All Jobs':x.jobs.map(esc).join('/<wbr>');
  return '<span class="game">'+pic(x.i)+'<span><span class="flags">'+flags+'</span><span class="name">'+esc(x.n)+'</span><br>['+esc(x.slot)+'] '+esc(x.r||'All Races')+
  '<span class="desc" style="display:block">'+esc(x.t)+'</span><span class="wear">Lv.'+x.l+' '+jobsLine+(x.il?' · Item Lv. '+x.il:'')+'</span></span></span>';
 }
