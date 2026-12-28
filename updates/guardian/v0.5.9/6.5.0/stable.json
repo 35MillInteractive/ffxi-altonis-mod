@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "version": "5.5.0",
+  "mod": "6.5.0",
+  "forever": "v0.5.9",
+  "payload": "236ee601800988fb3285a7b1892cacc88c5fdd68f2381c7467f97206ab51d42d",
+  "inventory": "885957dcbfbc34e2dcd0d0f851ba70d4eaee0f643b62d9a6789c031c128497eb",
+  "bytes": 31170280,
+  "sha256": "7747aff4aab90cdfe975b9641c15af64cb7524a6b308aadfc7d6ddbb49420a0b",
+  "notes": "Check and repair the complete Guardian package in Settings."
+}
