@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "version": "5.5.1",
+  "mod": "6.5.2",
+  "forever": "v0.5.10",
+  "payload": "4c337e13e7f419d357f9d0e590e455127a74bc3936934d91b99ee769f17ee4c0",
+  "inventory": "52da3fb7bf8e421cf172cd09bda969e7548e7c6943311d9c46a645740ceee040",
+  "bytes": 31173019,
+  "sha256": "f298cd91b3a186c47a3a2f77cd71efa6a5005b744f8912841bf03ef5d161dde4",
+  "notes": "Forever v0.5.10 and Altonis 6.5.2. Use Mods to verify Time Mage armor during the update."
+}
