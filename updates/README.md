@@ -6,7 +6,7 @@ The HP multipliers for ordinary and notorious monsters are **1.30×** at Base, *
 
 Trade exactly **500,000 gil** to the goblin for a Timeless Hourglass. Mog Tent and Signal Pearl Bar are separate mods.
 
-**Altonis 6.5.2 is for XI: Forever Offline v0.5.10 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update your world](../README.md#update-your-world)
+**Altonis 6.5.3 is for XI: Forever Offline v0.5.10 on Windows x64 with the English client.** Guardian comes with it. [Which version do I need?](../README.md#which-version-do-i-need) · [New installation](../README.md#new-windows-installation) · [Update your world](../README.md#update-your-world)
 
 **Stay on Forever v0.5.10 until Altonis supports a newer version.** Turn on **Hold updates until my mods support them**. You can still update Altonis on the Mods page.
 
@@ -15,9 +15,9 @@ Trade exactly **500,000 gil** to the goblin for a Timeless Hourglass. Mog Tent a
 
 ## Update an existing world
 
-**On Forever v0.5.10:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.5.2**. If the list looks the same, click **Refresh**. Check your characters and World State.
+**On Forever v0.5.10:** make a backup, then open **Options → Mods → Check for mod updates** and install **6.5.3**. If the list looks the same, click **Refresh**. Check your characters and World State.
 
-**On Forever v0.5.7 or v0.5.9:** make a backup, let Forever update to v0.5.10, then install **6.5.2** on the Mods page before you press PLAY. [Full steps](../README.md#update-your-world)
+**On Forever v0.5.7 or v0.5.9:** make a backup, let Forever update to v0.5.10, then install **6.5.3** on the Mods page before you press PLAY. [Full steps](../README.md#update-your-world)
 
 **On Forever v0.4.28:** update Altonis to **6.3.7** first and make a full backup. [Then follow these steps](../README.md#update-from-forever-v0428)
 

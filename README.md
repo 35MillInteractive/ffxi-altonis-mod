@@ -1,6 +1,6 @@
 # Kingdom of Altonis
 
-**Altonis 6.5.2 · XI: Forever Offline v0.5.10 · Windows x64, English client**
+**Altonis 6.5.3 · XI: Forever Offline v0.5.10 · Windows x64, English client**
 
 **The Tougher enemies setting starts ON.** In Guardian, open the Altonis patch page and use **Tougher enemies** under World rules. Save your choice and press **PLAY** in Forever. You can change equipment bonuses separately.
 
@@ -19,13 +19,14 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 
 ## Which version do I need?
 
-**Almost everyone wants Altonis 6.5.2 with Forever v0.5.10.**
+**Almost everyone wants Altonis 6.5.3 with Forever v0.5.10.**
 
 | You are… | Use |
 | --- | --- |
-| New to Altonis or starting a new world | ✅ **Altonis 6.5.2 + Forever v0.5.10**. [New installation](#new-windows-installation) |
-| On Altonis 6.5.x and Forever v0.5.9 | ✅ Move up to **6.5.2 + v0.5.10**. [Update steps](#update-your-world) |
-| On Altonis 6.4.x and Forever v0.5.7 | ✅ Move up to **6.5.2 + v0.5.10**. [Update steps](#update-your-world) |
+| New to Altonis or starting a new world | ✅ **Altonis 6.5.3 + Forever v0.5.10**. [New installation](#new-windows-installation) |
+| On Altonis 6.5.2 and Forever v0.5.10 | ✅ Choose **Check for mod updates** and install **6.5.3**. [Update steps](#update-your-world) |
+| On Altonis 6.5.x and Forever v0.5.9 | ✅ Move up to **6.5.3 + v0.5.10**. [Update steps](#update-your-world) |
+| On Altonis 6.4.x and Forever v0.5.7 | ✅ Move up to **6.5.3 + v0.5.10**. [Update steps](#update-your-world) |
 | On Altonis 6.3.7 and Forever v0.4.28 | 🪜 Back up, then read [Still on v0.4.28?](#update-from-forever-v0428) |
 | On an Altonis older than 6.3.7 | 🪜 Update Altonis to **6.3.7** first |
 
@@ -37,7 +38,7 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 
 1. **Back up your world.** Log out, close the game, stop the servers, and exit Guardian from its tray icon.
 2. Let Forever update to **v0.5.10**. If it offers anything **newer**, choose **No** and ask us in Discord first.
-3. **Before you press PLAY**, open **Options → Mods → Check for mod updates** and update your mods. Altonis should say **6.5.2**. List looks the same? Click **Refresh**.
+3. **Before you press PLAY**, open **Options → Mods → Check for mod updates** and update your mods. Altonis should say **6.5.3**. List looks the same? Click **Refresh**.
 4. Press **PLAY**. The first start can take a few minutes.
 5. Open Guardian from the mod’s tool button on the Mods page, not from an old shortcut. Check your characters, squad, gear and World State, and keep your backup for a while.
 
@@ -45,7 +46,7 @@ Altonis brings the stories of Wings of the Goddess, Seekers of Adoulin and Rhaps
 
 **Forever says the update is held?** One of your mods has no version for v0.5.10 yet. The message names it. Update that mod, or turn it off, then try again.
 
-**Already on v0.5.10 without Altonis?** Install 6.5.2 on the Mods page before you enter a character.
+**Already on v0.5.10 without Altonis?** Install 6.5.3 on the Mods page before you enter a character.
 
 ## Update from Forever v0.4.28
 
@@ -67,11 +68,11 @@ Guardian’s Backups page shows disk use and lets you keep 3, 5, 10 or all manua
 **Already running Forever v0.5.10?** Back up your world, log out and stop the servers.
 
 1. In Forever open **Options → Mods**. Turn on **Hold updates until my mods support them**.
-2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.5.2**. If the list looks the same, click **Refresh**.
+2. Choose **Add from GitHub** and paste `35MillInteractive/ffxi-altonis-mod`. If Altonis is already listed, choose **Check for mod updates** and install **6.5.3**. If the list looks the same, click **Refresh**.
 3. Confirm that Kingdom of Altonis is on. **Restart the launcher after turning Altonis on**, before you press PLAY. Check your characters and World State.
 4. Open Guardian from the mod’s tool button for your world. The launcher handles installation and removal. Guardian has the stage picker, guides and gear comparisons.
 
-For manual import use **Add a mod** and select [altonis-6.5.2.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.5.2/altonis-6.5.2.zip). Leave it zipped.
+For manual import use **Add a mod** and select [altonis-6.5.3.zip](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/download/v6.5.3/altonis-6.5.3.zip). Leave it zipped.
 
 ## New Windows installation
 
@@ -101,6 +102,16 @@ Download both Windows ZIPs from one row. Both rows are the same v0.5.10 files. T
 ## Guardian updates
 
 Guardian comes with the mod. Open it from the mod’s tool button. Since 5.5.0 it can also check for its own updates under **Settings**, and repair its desktop shortcut. The separate [Guardian Setup 5.4.4](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/setup-5.4.4) is for Forever v0.4.28 worlds. [Update and recovery instructions](updates/README.md)
+
+## What’s new in 6.5.3
+
+- **Adoulin 2-5-1, The Celennia Memorial Library.** Levil now moves the story on once you have read the book. Already read it? Just talk to Levil again.
+- **Face of the Future.** After the Batallia Downs scene you now go to **Xarcabard [S]**, so the quest can finish and **Adieu, Lilisette** opens. Already past that scene? Enter Xarcabard [S] yourself and it carries on.
+- **Job Moogle fights** now last up to **30 minutes** instead of 10.
+- **Stop on bosses.** Bosses used to shrug it off or freeze for the full time. Now, when it lands on a boss, Stop is a Stun of **up to 2 seconds**. Everything else still gets the full Stop. Demi keeps its boss limit on bosses added by other mods too, and Time Mage gun shots no longer Bind them.
+- Includes **Guardian 5.5.2**.
+
+[6.5.3 release notes](https://github.com/35MillInteractive/ffxi-altonis-mod/releases/tag/v6.5.3)
 
 ## What’s new in 6.5.2
 
