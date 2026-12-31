@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "version": "5.6.0",
+  "mod": "6.5.3",
+  "forever": "v0.5.10",
+  "payload": "811bf87038939d114b611effeda7eb3a29e8175b57f27104e9aa25123dfa4a17",
+  "inventory": "341d48307997d3184dbee8df361a3d150543e0cbfea19c9877251d0eb0b62c52",
+  "bytes": 31216227,
+  "sha256": "f83a8b1e039df2f95c8f28a38504f6f36a92b46f1804cb6ec3c31709165db317",
+  "notes": "Guardian 5.6.0. Manage and verify backups, diagnose installation issues, save a support report and roll back Guardian offline."
+}
