@@ -324,3 +324,7 @@ Use Guardian’s World State guide to check milestones and advance one pack at a
 ## Project references
 
 [Kingdom roadmap](kingdom-of-altonis/ROADMAP.md) · [Harbor and ferry prototypes](altonis-pier/) · [Geomancer handbells](power-up-plan/handbells445/README.md) · [Upstream native code license](power-up-plan/mastery75/source/LICENSE)
+
+## Support
+
+Altonis is free and always will be. If you'd like to support my work, you can leave a tip on Ko-fi: https://ko-fi.com/35millinteractive ❤️
